@@ -2150,14 +2150,14 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 /* ---------- 减少动效偏好 ---------- */
 @media (prefers-reduced-motion:reduce){
   /* 温和降级：停掉 ambient/无限循环/庆祝类动效（前庭刺激主因），保留短促的入场/退场/状态过渡（帮助理解状态变化） */
-  .pomo-aurora,.pomo-bokeh,body::after,.ambient,.tuft,.sprout,.sleaf,.pg-butterfly,.wl,.wr,.pg-pollen,.pg-star,.pg-moon,.pg-dew,.pg-firefly,.pg-bird,.pg-bird svg,.pg-bird .wing-l,.pg-bird .wing-r,.pg-bird .wing-l2,.pg-bird .wing-r2,.pg-owl-wrap .owl-body,.pg-owl-wrap .owl-head,.pg-owl-wrap .owl-eye-g,.pg-bug,.pg-bug svg,.pg-cloud,.raindrop,.g-rain .sprout>svg,.pg-sun,.sync-dot.syncing,.pomo-ring.running .pomo-center,.pomo-egg-btn,.pomo-egg-btn.ready .egg-ico,.egg-loading .dot,.ai-msg.ai.typing .dot,.weather-card .w-icon,.pg-scene.merging .sprout:not(.sel),.firework,.firework-flash,.item.completing .check::before,.item.completing .check::after,#ringFg,.pct b,.pomo-ring,.pomo-ring::before,.pomo-ring.running::after,.pomo-tip,.title-leaf{
+  .pomo-aurora,.pomo-bokeh,body::after,.ambient,.tuft,.sprout,.sleaf,.pg-butterfly,.wl,.wr,.pg-pollen,.pg-star,.pg-moon,.pg-dew,.pg-firefly,.pg-bird,.pg-bird svg,.pg-bird .wing-l,.pg-bird .wing-r,.pg-bird .wing-l2,.pg-bird .wing-r2,.pg-owl-wrap .owl-body,.pg-owl-wrap .owl-head,.pg-owl-wrap .owl-eye-g,.pg-bug,.pg-bug svg,.pg-cloud,.raindrop,.g-rain .sprout>svg,.pg-sun,.sync-dot.syncing,.tide-wave,.pomo-egg-btn,.pomo-egg-btn.ready .egg-ico,.egg-loading .dot,.ai-msg.ai.typing .dot,.weather-card .w-icon,.pg-scene.merging .sprout:not(.sel),.firework,.firework-flash,.item.completing .check::before,.item.completing .check::after,#ringFg,.pct b,.pomo-tip,.title-leaf{
     animation:none !important;transition:none !important;
   }
   .mini-backup.needs{animation:none !important;}
   /* SVG 天气动画暂停（保留静态画面，不整体清空） */
   .weather-svg svg,.weather-svg svg *{animation-play-state:paused !important;}
-  /* 番茄环 & 天气卡背景过渡降级为瞬时，避免逐秒 tick 的过渡卡顿 */
-  .pomo-ring #pomoFg,.pomo-ring #pomoGlow{transition:none !important;}
+  /* 水位 & 天气卡过渡降级为瞬时，避免逐秒 tick 的过渡卡顿 */
+  .pomo-tide{transition:none !important;}
   .weather-card{transition:none !important;}
 }
 
@@ -2217,17 +2217,10 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 #pomoMask.break-mode .aurora-green{opacity:0;}
 #pomoMask.break-mode .aurora-warm{opacity:1;}
 /* 专注计时中：小园始终清晰（不再降透明度），氛围层静止；暖雾不再全屏罩内容，改为进度条圆环外圈的暖光晕聚焦 */
-#pomoMask:has(.pomo-ring.running) .pomo-aurora{animation:none;}
-#pomoMask:not(.break-mode):has(.pomo-ring.running) .aurora-green{opacity:.55;}
-#pomoMask:not(.break-mode):has(.pomo-ring.running) .aurora-warm{opacity:0;}
-#pomoMask:has(.pomo-ring.running) .pomo-bokeh{opacity:.22;}
-#pomoMask:has(.pomo-ring.running) .pomo-ring{
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.85),
-    inset 0 -8px 20px rgba(92,115,89,.05),
-    0 22px 48px rgba(92,115,89,.16),
-    0 0 42px rgba(224,170,112,.30);
-}
+#pomoMask.running .pomo-aurora{animation:none;}
+#pomoMask.running:not(.break-mode) .aurora-green{opacity:.5;}
+#pomoMask.running:not(.break-mode) .aurora-warm{opacity:0;}
+#pomoMask.running .pomo-bokeh{opacity:.22;}
 @keyframes auroraDrift{
   0%{transform:translate3d(-2%,-1%,0) scale(1);}
   50%{transform:translate3d(2%,2%,0) scale(1.08);}
@@ -2278,137 +2271,173 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 .pomo-stage{
   flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
-  padding:6px 20px 4px;
+  padding:clamp(8px,2.6vh,26px) 20px 4px;
 }
-.pomo-ring{
-  position:relative;width:min(62vw,252px);height:min(62vw,252px);margin:6px 0 2px;
-  border-radius:50%;
-  background:linear-gradient(150deg, rgba(255,255,255,.5), rgba(255,255,255,.12) 55%, rgba(165,192,162,.14));
-  border:1px solid rgba(255,255,255,.55);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.85),
-    inset 0 -8px 20px rgba(92,115,89,.05),
-    0 22px 48px rgba(92,115,89,.16);
-  backdrop-filter:blur(var(--blur-l)) saturate(180%);-webkit-backdrop-filter:blur(var(--blur-l)) saturate(180%);
-  transition:box-shadow .9s var(--ease);
+/* ---------- 番茄钟主界面（2026-12-03 极简化重构） ----------
+   进度不再是环，改成整页背景水位（.pomo-tide）：底部浅色波纹随时间上涨，涨满即本轮结束。
+   原「4 档节奏 pill + 任务下拉 + 跳过/开始/结束三按钮」全部收进「节奏一行」和「···」，
+   省下来的高度全给下半屏，小园/番茄罐从 118px 长到 ~300px。 */
+.pomo-tide{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  transform:translate3d(0,calc((1 - var(--tide,.04)) * 100%),0);
+  transition:transform .9s linear, opacity .9s linear;
+  will-change:transform,opacity;
+  opacity:calc(.74 + var(--tide,0) * .26); /* 越满越浓，涨满时整页变绿 */
 }
-/* 玻璃反光弧（左上 rim 高光，缓慢旋转成扫光） */
-.pomo-ring::before{
-  content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;z-index:0;
-  background:conic-gradient(from 195deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.5) 45deg, rgba(255,255,255,.12) 70deg, rgba(255,255,255,0) 95deg);
-  filter:blur(3px);
-  animation:ringSweep 14s linear infinite;
+/* 切阶段瞬间归零：不加这个会看到水位从满格「退潮」回底部，像倒放 */
+.pomo-tide.snap{transition:none;}
+.tide-body{
+  position:absolute;left:0;right:0;top:34px;bottom:0;
+  background:linear-gradient(180deg, rgba(158,192,152,.40), rgba(112,150,106,.50) 46%, rgba(80,108,76,.58));
 }
-@keyframes ringSweep{from{transform:rotate(0);}to{transform:rotate(360deg);}}
-/* 专注运行时：外圈呼吸扩散环（休息时暖色） */
-.pomo-ring::after{
-  content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;z-index:0;
-  border:2px solid rgba(165,192,162,.45);opacity:0;
+/* 水面微光：让水体不是一块死色，也不会把上面的玻璃卡衬得发闷 */
+.tide-body::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(58% 34% at 50% 0%, rgba(255,255,255,.26), transparent 72%);
 }
-.pomo-ring.running::after{animation:ringPulse 2.8s var(--ease) infinite;}
-#pomoMask.break-mode .pomo-ring.running::after{border-color:rgba(233,195,145,.5);}
-@keyframes ringPulse{
-  0%{transform:scale(1);opacity:0;}
-  30%{opacity:.65;}
-  100%{transform:scale(1.09);opacity:0;}
+.tide-wave{position:absolute;top:0;left:0;width:200%;height:36px;display:block;fill:rgba(158,192,152,.40);}
+.tide-wave.w1{animation:tideDrift 12s linear infinite;}
+.tide-wave.w2{opacity:.72;fill:rgba(158,192,152,.30);animation:tideDrift 7.5s linear infinite reverse;}
+@keyframes tideDrift{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
+/* 休息：同样的水位换成暖杏色 */
+#pomoMask.break-mode .tide-body{background:linear-gradient(180deg, rgba(233,195,145,.40), rgba(212,164,112,.50) 46%, rgba(186,134,82,.58));}
+#pomoMask.break-mode .tide-wave{fill:rgba(233,195,145,.40);}
+#pomoMask.break-mode .tide-wave.w2{fill:rgba(233,195,145,.30);}
+
+/* 层级：卡片 0 < 水位 1 < 时间/按钮 2
+   卡片若压在水位之上，下半屏几乎全被它盖住，只剩 12px 边距能看到水 —— 等于没做。 */
+.pomo-garden{position:relative;z-index:0;}
+.pomo-top,.pomo-stage{position:relative;z-index:2;}
+
+.pomo-clock{display:flex;flex-direction:column;align-items:center;}
+.pomo-time{
+  font-size:clamp(54px,16vw,70px);font-weight:800;color:var(--ink);line-height:1.02;
+  letter-spacing:-2px;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 0 rgba(255,255,255,.6);
 }
-.pomo-ring svg{display:block;transform:rotate(-90deg);width:100%;height:100%;position:relative;z-index:1;}
-.pomo-ring #pomoFg,#pomoGlow{transition:stroke-dashoffset 1s linear,stroke .5s;}
-.pomo-ring.running #pomoFg{filter:drop-shadow(0 0 14px rgba(165,192,162,.6));}
-.pomo-ring.running .pomo-center{animation:pomoBreath 4.2s ease-in-out infinite;}
-@keyframes pomoBreath{0%,100%{transform:scale(1);}50%{transform:scale(1.035);}}
-.pomo-ring.phase-done{animation:pomoPop .7s var(--ease);}
-@keyframes pomoPop{0%{transform:scale(1);}35%{transform:scale(1.06);}100%{transform:scale(1);}}
-.pomo-center{
-  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:2px;
+.pomo-time.done{animation:pomoPop .7s var(--ease);}
+@keyframes pomoPop{0%{transform:scale(1);}35%{transform:scale(1.07);}100%{transform:scale(1);}}
+.pomo-meta{display:flex;align-items:center;gap:9px;margin-top:5px;}
+.pomo-phase{
+  display:inline-flex;align-items:center;
+  font-size:var(--fs-2);font-weight:700;letter-spacing:1px;color:var(--ink-soft);
 }
+/* 阶段用一个小圆点表示（专注绿 / 休息杏），比整块彩色胶囊安静得多 */
+.pomo-phase::before{
+  content:"";width:6px;height:6px;border-radius:50%;margin-right:6px;
+  background:var(--green-deep);box-shadow:0 0 0 3px rgba(165,192,162,.22);
+  transition:background .4s var(--ease),box-shadow .4s var(--ease);
+}
+.pomo-phase.break::before{background:var(--warm-deep);box-shadow:0 0 0 3px rgba(224,170,112,.24);}
+#pomoMask.running .pomo-phase::before{animation:phaseDot 2.6s ease-in-out infinite;}
+@keyframes phaseDot{0%,100%{box-shadow:0 0 0 3px rgba(165,192,162,.20);}50%{box-shadow:0 0 0 6px rgba(165,192,162,.06);}}
 /* 屏幕常亮徽标：只有真申请到 wake lock 才显示，失败整颗消失（不占位、不抖动） */
-.pomo-wl{display:none;margin-left:2px;font-size:11px;line-height:1;font-style:normal;vertical-align:middle;position:relative;top:-3px;}
+.pomo-wl{display:none;margin-left:4px;font-size:11px;line-height:1;font-style:normal;vertical-align:middle;position:relative;top:-2px;}
 .pomo-phase.wl-on .pomo-wl{display:inline-block;animation:wlBreath 2.6s ease-in-out infinite;}
 @keyframes wlBreath{0%,100%{opacity:.5;}50%{opacity:1;}}
-.pomo-phase{
-  font-size:var(--fs-2);font-weight:800;letter-spacing:3px;color:var(--green-dark);
-  padding:3px 14px;border-radius:var(--radius-pill);margin-bottom:6px;
-  background:linear-gradient(135deg, rgba(255,255,255,.65), rgba(165,192,162,.22));
-  border:1px solid rgba(255,255,255,.7);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 4px 12px rgba(92,115,89,.08);
-}
-.pomo-phase.break{
-  color:var(--warm-deep);
-  background:linear-gradient(135deg, rgba(255,255,255,.7), rgba(224,170,112,.22));
-  border-color:rgba(255,255,255,.75);
-}
-.pomo-time{
-  font-size:52px;font-weight:800;color:var(--ink);line-height:1;letter-spacing:-1px;
-  font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(255,255,255,.65);
-}
-.pomo-sub{font-size:var(--fs-2);color:var(--ink-faint);margin-top:7px;font-weight:600;letter-spacing:.5px;max-width:76%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.5);}
 
-.pomo-presets{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap;justify-content:center;}
-.pomo-presets button{
-  padding:7px 14px;border-radius:var(--radius-pill);font-size:var(--fs-3);font-weight:700;
-  border:1px solid rgba(255,255,255,.6);color:var(--ink-soft);
-  background:linear-gradient(145deg, rgba(255,255,255,.6), rgba(255,255,255,.22));
-  cursor:pointer;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.85), 0 4px 12px rgba(92,115,89,.06);
-  backdrop-filter:blur(var(--blur-m)) saturate(160%);-webkit-backdrop-filter:blur(var(--blur-m)) saturate(160%);
-  transition:transform .18s var(--ease),background .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease);
+.pomo-rhythm{
+  display:inline-flex;align-items:center;gap:2px;padding:2px 0;
+  font-size:var(--fs-2);font-weight:700;letter-spacing:.3px;color:var(--ink-soft);
+  background:none;border:none;cursor:pointer;font-family:inherit;
+  transition:opacity .2s;
 }
-.pomo-presets button.active{
-  background:linear-gradient(135deg, #9cbb96, var(--green-deep) 60%, #6b8563);
-  color:#fff;border-color:rgba(255,255,255,.55);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.5), 0 8px 18px rgba(130,160,126,.38);
-}
-.pomo-presets button:active{transform:scale(.93);}
-.pomo-presets button:disabled{opacity:.45;cursor:not-allowed;}
-
-.pomo-bind{width:100%;max-width:320px;margin:8px 0 2px;}
-.pomo-bind select{
-  width:100%;border:1px solid rgba(255,255,255,.6);border-radius:var(--radius-pill);
-  padding:11px 16px;font-size:var(--fs-3);font-family:var(--font);color:var(--ink);
-  background:linear-gradient(145deg, rgba(255,255,255,.68), rgba(255,255,255,.26));
-  outline:none;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 4px 12px rgba(92,115,89,.05);
-  backdrop-filter:blur(var(--blur-m)) saturate(170%);-webkit-backdrop-filter:blur(var(--blur-m)) saturate(170%);
-  -webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;
+.pomo-rhythm:active{opacity:.55;}
+.pomo-caret{width:7px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.55;}
+.pomo-sub{
+  font-size:var(--fs-1);color:var(--ink-faint);margin-top:6px;font-weight:600;letter-spacing:.5px;
+  max-width:82%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
 }
 
-.pomo-controls{display:flex;align-items:center;gap:18px;margin:16px 0 10px;}
+.pomo-actions{display:flex;align-items:center;justify-content:center;position:relative;width:100%;max-width:340px;margin:18px 0 2px;}
 .pomo-main{
-  width:76px;height:76px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.65);
-  background:linear-gradient(145deg, #bcd4b6 0%, var(--green-deep) 48%, #66815f 100%);
-  color:#fff;font-size:var(--fs-4);font-weight:800;letter-spacing:2px;cursor:pointer;
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.6),
-    0 0 0 7px rgba(165,192,162,.16),
-    0 16px 34px rgba(130,160,126,.42);
-  transition:transform .16s var(--ease),box-shadow .3s;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--font);text-indent:2px;
+  min-width:138px;padding:12px 30px;border-radius:var(--radius-pill);
+  font-size:var(--fs-3);font-weight:800;letter-spacing:1.2px;font-family:inherit;
+  color:#fff;border:none;cursor:pointer;
+  background:linear-gradient(145deg,#6b8563,var(--green-deep) 58%,#4c6248);
+  box-shadow:0 10px 24px rgba(92,115,89,.26), inset 0 1px 0 rgba(255,255,255,.24);
+  transition:transform .16s var(--ease),box-shadow .2s var(--ease),background .35s var(--ease);
 }
-.pomo-main:active{transform:scale(.9);}
-.pomo-main.paused{
-  background:linear-gradient(145deg, #efd3a8 0%, var(--warm-deep) 55%, #b67e45 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.55),
-    0 0 0 7px rgba(224,170,112,.16),
-    0 16px 34px rgba(205,143,84,.4);
-}
-.pomo-side{
-  width:50px;height:50px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.6);
-  background:linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.24));
-  color:var(--ink-soft);font-size:var(--fs-2);font-weight:700;
-  cursor:pointer;font-family:var(--font);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 6px 14px rgba(92,115,89,.08);
+.pomo-main:active{transform:scale(.95);box-shadow:0 4px 12px rgba(92,115,89,.24), inset 0 1px 0 rgba(255,255,255,.2);}
+.pomo-main.paused{background:linear-gradient(145deg,#d9ab7e,var(--warm-deep) 58%,#b07f52);box-shadow:0 10px 24px rgba(190,140,88,.26), inset 0 1px 0 rgba(255,255,255,.26);}
+#pomoMask.break-mode .pomo-main{background:linear-gradient(145deg,#e0b788,var(--warm-deep) 58%,#b98a5c);box-shadow:0 10px 24px rgba(190,140,88,.26), inset 0 1px 0 rgba(255,255,255,.26);}
+/* 「···」永远贴在按钮行右端：不参与居中，主按钮才不会被推歪 */
+.pomo-more{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:50%;padding:0;
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.52);
   backdrop-filter:blur(var(--blur-m)) saturate(170%);-webkit-backdrop-filter:blur(var(--blur-m)) saturate(170%);
-  transition:transform .16s var(--ease),background .2s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px rgba(92,115,89,.10);
+  cursor:pointer;
+  transition:transform .16s var(--ease),opacity .22s var(--ease);
 }
-.pomo-side:active{transform:scale(.88);background:linear-gradient(145deg, rgba(255,255,255,.85), rgba(165,192,162,.35));}
-.pomo-side:disabled{opacity:.4;cursor:not-allowed;}
+.pomo-more i{display:block;width:3px;height:3px;border-radius:50%;background:var(--ink-soft);}
+.pomo-more:active{opacity:.7;}
+.pomo-more.hide{opacity:0;pointer-events:none;}
+
+/* ---------- 节奏面板 / ··· 菜单（共用一套列表） ---------- */
+.rm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.rm-head h3{margin:0;}
+.rm-done{
+  padding:5px 14px;border-radius:var(--radius-pill);border:1px solid rgba(255,255,255,.75);
+  background:rgba(255,255,255,.55);font-family:inherit;font-size:var(--fs-2);font-weight:700;
+  color:var(--ink-soft);cursor:pointer;flex:0 0 auto;
+}
+.rm-done:active{opacity:.6;}
+.rm-list{display:flex;flex-direction:column;gap:9px;}
+.rm-item{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:46px;
+  padding:11px 17px;border-radius:var(--radius-pill);
+  border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.5);
+  font-family:inherit;font-size:var(--fs-3);font-weight:700;color:var(--ink);
+  cursor:pointer;text-align:left;
+  transition:background .22s var(--ease),color .22s var(--ease),transform .16s var(--ease),box-shadow .22s var(--ease);
+}
+.rm-item:active{transform:scale(.98);}
+.rm-item.on{
+  background:linear-gradient(135deg,#8fae85,var(--green-deep) 62%,#6b8563);
+  color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(92,115,89,.22);
+}
+.rm-dot{width:13px;height:13px;border-radius:50%;background:var(--c,#a5c0a2);flex:0 0 auto;box-shadow:inset 0 -1px 2px rgba(0,0,0,.1);}
+.rm-item.on .rm-dot{box-shadow:0 0 0 2.5px rgba(255,255,255,.5);}
+.rm-len{margin-left:auto;font-size:var(--fs-1);font-weight:700;opacity:.6;letter-spacing:.4px;font-variant-numeric:tabular-nums;flex:0 0 auto;}
+.rm-item.on .rm-len{opacity:.92;}
+/* 任务名可能很长：单行省略，别把行高撑破 */
+.rm-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0;}
+.rm-ico{width:17px;height:17px;flex:0 0 auto;opacity:.6;}
+.rm-item.on .rm-ico{opacity:.9;}
+.rm-item.warn{color:#a4553f;}
+.rm-item.warn .rm-ico{opacity:.75;}
+.rm-item[disabled]{opacity:.38;pointer-events:none;}
+.rm-sub{margin-top:3px;padding-top:11px;border-top:1px solid rgba(120,130,115,.14);font-size:var(--fs-1);font-weight:700;color:var(--ink-faint);letter-spacing:.5px;}
+/* 自定义刻度 */
+.rm-custom{margin-top:11px;padding:14px 16px 12px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);}
+.rm-custom-top{display:flex;align-items:baseline;justify-content:space-between;font-size:var(--fs-2);font-weight:700;color:var(--ink-soft);}
+.rm-custom-top b{font-size:21px;font-weight:800;color:var(--green-deep);font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.rm-custom-top em{font-size:11px;font-style:normal;font-weight:700;margin-left:3px;opacity:.7;letter-spacing:.5px;}
+/* 滑杆默认样式（白药丸里一个小点）和玻璃面板完全不搭，自己画轨道和拇指。
+   .sheet input 是 0-1-1，这里用 .sheet #rhythmRange(1-1-0) 压过去并显式清底。 */
+.sheet #rhythmRange{
+  -webkit-appearance:none;appearance:none;width:100%;height:24px;margin:4px 0 2px;
+  background:transparent;border:none;box-shadow:none;padding:0;
+}
+.sheet #rhythmRange::-webkit-slider-runnable-track{
+  height:6px;border-radius:4px;background:rgba(140,170,135,.32);
+  box-shadow:inset 0 1px 2px rgba(92,115,89,.12);
+}
+.sheet #rhythmRange::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:22px;height:22px;border-radius:50%;margin-top:-8px;
+  background:#fff;border:3px solid var(--green-deep);
+  box-shadow:0 3px 8px rgba(92,115,89,.28);
+  transition:transform .15s var(--ease);
+}
+.sheet #rhythmRange:active::-webkit-slider-thumb{transform:scale(1.08);}
+.sheet #rhythmRange::-moz-range-track{height:6px;border-radius:4px;background:rgba(140,170,135,.32);}
+.sheet #rhythmRange::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--green-deep);}
+.rm-custom-hint{font-size:var(--fs-1);color:var(--ink-faint);font-weight:600;letter-spacing:.3px;}
 
 /* ---------- 专注彩蛋（悬浮蛋 + 弹窗） ---------- */
 .pomo-egg-btn{
@@ -2455,27 +2484,31 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* ---------- 港窝小园（会生长的动画场景） ---------- */
 .pomo-garden{
-  flex:0 0 auto;margin:4px 16px calc(10px + var(--safe-b));
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  margin:8px 12px calc(10px + var(--safe-b));
   border-radius:var(--radius);padding:10px 16px 8px;
   border:1px solid transparent;
+  /* 玻璃压薄（2026-12-03）：背景水位要在卡片里透出来，太厚就只剩一片白，看不到水涨 */
   background:
-    linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.28)) padding-box,
-    linear-gradient(135deg, rgba(255,255,255,.9), rgba(165,192,162,.35) 45%, rgba(255,255,255,.6)) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 18px 44px rgba(92,115,89,.12);
-  backdrop-filter:blur(var(--blur-xl)) saturate(190%);-webkit-backdrop-filter:blur(var(--blur-xl)) saturate(190%);
+    linear-gradient(160deg, rgba(255,255,255,.50), rgba(255,255,255,.18)) padding-box,
+    linear-gradient(135deg, rgba(255,255,255,.85), rgba(165,192,162,.32) 45%, rgba(255,255,255,.5)) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 18px 44px rgba(92,115,89,.12);
+  backdrop-filter:blur(var(--blur-m)) saturate(175%);-webkit-backdrop-filter:blur(var(--blur-m)) saturate(175%);
   cursor:pointer;transition:transform .2s var(--ease);
 }
 .pomo-garden:active{transform:scale(.985);}
-.pg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.pg-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
 .pg-title{font-size:var(--fs-3);font-weight:800;color:var(--green-dark);letter-spacing:1px;}
 .pg-count{font-size:var(--fs-2);color:var(--ink-faint);font-weight:600;}
 
-.pg-scene{position:relative;height:118px;overflow:hidden;}
+/* 两个 tab 视图都是纵向 flex 容器：卡片长高时，多出来的高度要传到场景/罐身（缺这行就只剩一片白） */
+.pg-view{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
+.pg-scene{position:relative;flex:1 1 auto;min-height:170px;overflow:hidden;}
 /* 远山 */
 .pg-hills{position:absolute;left:0;right:0;bottom:2px;width:100%;height:46px;z-index:0;}
 /* 土坡 */
 .pg-soil{
-  position:absolute;left:-6px;right:-6px;bottom:0;height:24px;z-index:1;
+  position:absolute;left:-6px;right:-6px;bottom:0;height:clamp(32px,18%,86px);z-index:1;
   border-radius:50% 50% 14px 14px/100% 100% 14px 14px;
   background:linear-gradient(180deg,rgba(130,160,126,.32),rgba(92,115,89,.36));
   box-shadow:inset 0 2px 4px rgba(255,255,255,.28);
@@ -2495,7 +2528,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 /* 小苗（番茄叶子长成） */
 .pg-plants{position:absolute;inset:0;z-index:3;pointer-events:none;}
 .sprout{
-  position:absolute;bottom:7px;width:40px;
+  position:absolute;bottom:14px;width:52px;
   transform-box:fill-box;transform-origin:50% 100%;
   animation:sproutSway 4.4s ease-in-out infinite alternate;
 }
@@ -2592,11 +2625,11 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 }
 @keyframes inviteGlow{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
 .pg-stats{
-  display:flex;justify-content:space-around;margin-top:6px;padding-top:7px;
+  flex:0 0 auto;display:flex;justify-content:space-around;margin-top:6px;padding-top:7px;
   border-top:1px dashed var(--line);font-size:var(--fs-2);color:var(--ink-soft);font-weight:600;
 }
 .pg-stats b{color:var(--green-dark);font-size:var(--fs-3);font-weight:800;margin-right:2px;}
-.pg-hint{text-align:center;font-size:var(--fs-1);color:var(--ink-faint);margin-top:3px;letter-spacing:.5px;}
+.pg-hint{flex:0 0 auto;text-align:center;font-size:var(--fs-1);color:var(--ink-faint);margin-top:3px;letter-spacing:.5px;}
 
 /* ---------- 下半屏双 tab：🌱 小园 / 🍅 番茄罐 ---------- */
 .pomo-tabs{
@@ -2619,7 +2652,8 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* 罐子：整体高度对齐 .pg-scene(126px)，切换 tab 下半屏不跳版
    罐内腔 #pomoJar 是物理引擎容器（overflow:hidden 由 init 再兜一层） */
-.pg-jar{position:relative;height:118px;display:flex;flex-direction:column;align-items:center;}
+.pg-jar{position:relative;flex:1 1 auto;min-height:170px;max-height:clamp(240px,40vh,380px);margin:auto 0;
+  display:flex;flex-direction:column;align-items:center;}
 .jar-lid{
   width:90%;height:11px;flex:0 0 auto;margin-bottom:-2px;position:relative;z-index:2;
   border-radius:5px 5px 2px 2px;
@@ -2751,12 +2785,8 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 @media (max-width:360px){
   .ring .pct b{font-size:26px;}
   .ring-meta{min-width:0;}
-  .pomo-stage{padding:4px 14px 2px;}
-  .pomo-time{font-size:44px;}
-  .pomo-ring{width:min(58vw,220px);height:min(58vw,220px);}
-  .pomo-controls{gap:12px;}
-  .pomo-main{width:64px;height:64px;font-size:14px;}
-  .pomo-side{width:44px;height:44px;font-size:11px;}
+  .pomo-stage{padding-left:14px;padding-right:14px;}
+  .pomo-main{min-width:126px;padding:11px 24px;font-size:13.5px;}
   .pomo-garden{margin-left:12px;margin-right:12px;padding:11px 12px 9px;}
   .pg-hint{font-size:9.5px;}
   .pomo-tab{font-size:11px;padding:2px 7px;}
@@ -4228,54 +4258,39 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   <div class="pomo-bokeh b1"></div>
   <div class="pomo-bokeh b2"></div>
   <div class="pomo-bokeh b3"></div>
+  <!-- 进度 = 背景水位（2026-12-03）。底部水波随已过时间上涨，涨满即本轮结束。
+       用 translate3d 驱动（不重排），--tide 由 pomoPaint 每 250ms 写一次；暂停时水位冻结但水面照旧漂。 -->
+  <div class="pomo-tide" id="pomoTide" aria-hidden="true">
+    <div class="tide-body"></div>
+    <svg class="tide-wave w1" viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path d="M0,20 C75,4 150,36 225,20 C300,4 375,36 450,20 C525,4 600,36 675,20 C750,4 825,36 900,20 C975,4 1050,36 1125,20 C1150,12 1175,14 1200,20 L1200,40 L0,40 Z"/>
+    </svg>
+    <svg class="tide-wave w2" viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path d="M0,20 C100,32 200,8 300,20 C400,32 500,8 600,20 C700,32 800,8 900,20 C1000,32 1100,8 1200,20 L1200,40 L0,40 Z"/>
+    </svg>
+  </div>
   <div class="pomo-top">
     <button class="pomo-iconbtn" onclick="closePomodoro()" aria-label="返回">‹</button>
     <div class="pomo-title">番 茄 钟</div>
     <button class="pomo-iconbtn" onclick="openPomoSettings()" aria-label="设置"><svg class="ico" style="width:17px;height:17px;"><use href="#i-sliders"/></svg></button>
   </div>
   <div class="pomo-stage">
-    <div class="pomo-ring" id="pomoRing">
-      <svg viewBox="0 0 260 260">
-        <defs>
-          <linearGradient id="pomoGradFocus" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#a5c0a2"/>
-            <stop offset="1" stop-color="#5c7359"/>
-          </linearGradient>
-          <linearGradient id="pomoGradBreak" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#e9c391"/>
-            <stop offset="1" stop-color="#cd8f54"/>
-          </linearGradient>
-          <filter id="pomoGlowBlur" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="9"/>
-          </filter>
-        </defs>
-        <circle cx="130" cy="130" r="110" fill="none" stroke="var(--ring-track)" stroke-width="13"/>
-        <circle id="pomoGlow" cx="130" cy="130" r="110" fill="none" stroke="url(#pomoGradFocus)" stroke-width="24"
-          opacity=".4" filter="url(#pomoGlowBlur)" stroke-linecap="round"
-          stroke-dasharray="691.15" stroke-dashoffset="691.15"/>
-        <circle id="pomoFg" cx="130" cy="130" r="110" fill="none" stroke="url(#pomoGradFocus)" stroke-width="13"
-          stroke-linecap="round" stroke-dasharray="691.15" stroke-dashoffset="691.15"/>
-      </svg>
-      <div class="pomo-center">
-        <div class="pomo-phase" id="pomoPhase"><span id="pomoPhaseTxt">准备</span><i class="pomo-wl" id="pomoWl" title="屏幕常亮中">☀️</i></div>
-        <div class="pomo-time" id="pomoTime">25:00</div>
-        <div class="pomo-sub" id="pomoSub">选好节奏，开始专注</div>
+    <div class="pomo-clock">
+      <div class="pomo-time" id="pomoTime">25:00</div>
+      <div class="pomo-meta">
+        <span class="pomo-phase" id="pomoPhase"><span id="pomoPhaseTxt">准备</span><i class="pomo-wl" id="pomoWl" title="屏幕常亮中">☀️</i></span>
+        <button type="button" class="pomo-rhythm" id="pomoRhythm" onclick="openRhythmSheet(event)">
+          <span id="pomoRhythmTxt">学习 25/5</span>
+          <svg class="pomo-caret" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1 L7 6 L2 11"/></svg>
+        </button>
       </div>
+      <div class="pomo-sub" id="pomoSub">选好节奏，开始专注</div>
     </div>
-    <div class="pomo-presets" id="pomoPresets">
-      <button type="button" data-p="study" class="active" onclick="pomoPreset('study')">学习 25/5</button>
-      <button type="button" data-p="deep" onclick="pomoPreset('deep')">深耕 50/10</button>
-      <button type="button" data-p="light" onclick="pomoPreset('light')">轻读 15/3</button>
-      <button type="button" data-p="custom" onclick="pomoPreset('custom')">自定义 ⚙</button>
-    </div>
-    <div class="pomo-bind">
-      <select id="pomoTaskSel" onchange="pomoBindTask(this.value)"></select>
-      <button class="pomo-side" style="flex:0 0 auto;padding:0 12px;white-space:nowrap;" onclick="openCompanionFromPomo()">📹 陪伴</button>
-    </div>
-    <div class="pomo-controls">
-      <button class="pomo-side" id="pomoSkipBtn" onclick="pomoSkip()" disabled>跳过</button>
-      <button class="pomo-main" id="pomoMainBtn" onclick="pomoToggle()">开始</button>
-      <button class="pomo-side" id="pomoEndBtn" onclick="pomoEnd()" disabled>结束</button>
+    <div class="pomo-actions">
+      <button class="pomo-main" id="pomoMainBtn" onclick="pomoToggle()">开始专注</button>
+      <button class="pomo-more" id="pomoMoreBtn" onclick="openPomoMenu(event)" aria-label="更多操作">
+        <i></i><i></i><i></i>
+      </button>
     </div>
   </div>
   <div class="pomo-garden" id="pomoGarden" onclick="pokeGarden(event)">
@@ -4490,6 +4505,39 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
       </div>
       <div class="pg-hint">点罐子摇一摇 · 倾斜手机番茄会滚动</div>
     </div>
+  </div>
+</div>
+
+<!-- 专注节奏（2026-12-03）：点时间下方「学习 25/5 ›」打开。
+     原先是主界面上并排 4 个 pill（390 宽会折成两行、吃掉 50px），现在收进一层。
+     「自定义」展开 1–120 分钟可拖刻度，休息时长按专注的 1/5 自动算。 -->
+<div class="mask" id="rhythmMask" style="z-index:110;">
+  <div class="sheet glass-strong">
+    <div class="rm-head">
+      <h3>专注节奏</h3>
+      <button type="button" class="rm-done" onclick="closeRhythmSheet()">完成</button>
+    </div>
+    <div class="rm-list" id="rhythmList"></div>
+    <div class="rm-custom" id="rhythmCustom" style="display:none;">
+      <div class="rm-custom-top">
+        <span>自定义专注</span>
+        <b><span id="rhythmCustomMin">30</span><em>分钟</em></b>
+      </div>
+      <input type="range" id="rhythmRange" min="1" max="120" step="1" value="30"
+             oninput="rhythmCustomSlide(this.value)" aria-label="自定义专注分钟数">
+      <div class="rm-custom-hint" id="rhythmCustomHint">休息 6 分钟 · 每 4 轮一次长休息</div>
+    </div>
+  </div>
+</div>
+
+<!-- 「···」菜单（2026-12-03）：开始/暂停是一个按钮，跳过/结束/绑定任务/陪伴全收进这里 -->
+<div class="mask" id="pomoMenuMask" style="z-index:110;">
+  <div class="sheet glass-strong">
+    <div class="rm-head">
+      <h3 id="pomoMenuTitle">本轮</h3>
+      <button type="button" class="rm-done" onclick="closePomoMenu()">关闭</button>
+    </div>
+    <div class="rm-list" id="pomoMenuList"></div>
   </div>
 </div>
 
@@ -15838,9 +15886,9 @@ async function importData(ev){
         pomoData = loadPomoData();
         ensurePomoGarden();
         pomoPresetKey = (pomoData.lastPreset==='custom' || POMO_PRESETS[pomoData.lastPreset]) ? pomoData.lastPreset : 'study';
-        document.querySelectorAll('#pomoPresets button').forEach(b=>b.classList.toggle('active', b.dataset.p===pomoPresetKey));
+        renderRhythmLabel();
         pomo.taskId = pomoData.lastTaskId;
-        renderPomoIdle(); renderPomoTaskSel(); renderGarden(); refreshPomoEggBtn();
+        renderPomoIdle(); pomoPruneTask(); renderGarden(); refreshPomoEggBtn();
       }catch(e){ console.error(e); }
       // 回忆相册卡 + 记忆库界面
       try{ albumRenderCard(); }catch(e){}
@@ -21665,7 +21713,6 @@ function aiRemoveCourse(a){
    完成一个专注番茄 → 小园长出一片叶子。
    ============================================================ */
 const POMO_KEY = 'mhm_pomodoro';
-const POMO_C = 691.15; // 2π × 110（计时环周长）
 const POMO_PRESETS = {
   study: {name:'学习', focus:25, short:5},
   deep:  {name:'深耕', focus:50, short:10},
@@ -21800,9 +21847,8 @@ function initPomo(){
   ensurePomoGarden();
   pomoPresetKey = (pomoData.lastPreset==='custom' || POMO_PRESETS[pomoData.lastPreset]) ? pomoData.lastPreset : 'study';
   pomo.taskId = pomoData.lastTaskId;
-  document.querySelectorAll('#pomoPresets button').forEach(b=>b.classList.toggle('active', b.dataset.p===pomoPresetKey));
   renderPomoIdle();
-  renderPomoTaskSel();
+  pomoPruneTask();
   renderGarden();
   initGardenAtmosphere(); // 小园氛围：日夜随真实时间 + 小鸟/瓢虫调度
   // 彩蛋按钮只在番茄钟页面显示（进入时 openPomodoro 里刷新）
@@ -21818,7 +21864,7 @@ function initPomo(){
 /* ---------- 打开 / 关闭 ---------- */
 function openPomodoro(){
   openMask(document.getElementById('pomoMask'));
-  renderPomoTaskSel();
+  pomoPruneTask();
   renderGarden('wake'); // 整园苏醒：所有植物错峰破土
   setTimeout(()=>{ const b=document.getElementById('pgPlants'); if(b) b.querySelectorAll('.sprout.grow').forEach(el=>el.classList.remove('grow')); }, 2200);
   gardenTimePhase();  // 打开小园时校准时段（夜晚/晨光即时生效）
@@ -21835,34 +21881,134 @@ function closePomodoro(){
   hidePomoEggBtn(); // 彩蛋按钮只在番茄钟页面出现
 }
 
-/* ---------- 预设 ---------- */
-function pomoPreset(key){
-  if(key==='custom'){ pomoCustomPending = true; openPomoSettings(); return; }
+/* ---------- 专注节奏（2026-12-03：4 个 pill 收进底部面板） ---------- */
+const RHYTHM_TINT = { study:'#e8cf7a', deep:'#d97b4f', light:'#a8bd63', custom:'#8fa9b8' };
+function pomoPreset(key){ setRhythm(key); }   // 旧调用点兼容
+function setRhythm(key, keepOpen){
+  if(key==='custom'){
+    pomoPresetKey = 'custom'; pomoData.lastPreset = 'custom'; savePomoData();
+    renderRhythmList(); renderRhythmLabel();
+    const cu = document.getElementById('rhythmCustom'); if(cu) cu.style.display = '';
+    rhythmCustomSlide(pomoData.settings.focus, true);
+    if(pomo.phase==='idle') renderPomoIdle();
+    return;
+  }
   if(!POMO_PRESETS[key]) return;
   pomoPresetKey = key;
   pomoData.lastPreset = key; savePomoData();
-  document.querySelectorAll('#pomoPresets button').forEach(b=>b.classList.toggle('active', b.dataset.p===key));
+  renderRhythmList(); renderRhythmLabel();
+  const cu = document.getElementById('rhythmCustom'); if(cu) cu.style.display = 'none';
   if(pomo.phase==='idle') renderPomoIdle();
+  if(!keepOpen) closeRhythmSheet();   // 选完即收
 }
+function openRhythmSheet(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  renderRhythmList();
+  const isCustom = (pomoPresetKey==='custom');
+  const cu = document.getElementById('rhythmCustom'); if(cu) cu.style.display = isCustom ? '' : 'none';
+  if(isCustom) rhythmCustomSlide(pomoData.settings.focus, true);
+  openMask(document.getElementById('rhythmMask'));
+}
+function closeRhythmSheet(){ closeMask(document.getElementById('rhythmMask')); }
+function renderRhythmList(){
+  const box = document.getElementById('rhythmList');
+  if(!box) return;
+  const s = pomoData.settings;
+  const rows = ['study','deep','light'].map(k=>{
+    const p = POMO_PRESETS[k];
+    return `<button type="button" class="rm-item${pomoPresetKey===k?' on':''}" onclick="setRhythm('${k}')">
+      <i class="rm-dot" style="--c:${RHYTHM_TINT[k]}"></i>
+      <span class="rm-txt">${p.name}</span>
+      <span class="rm-len">${p.focus} / ${p.short}</span></button>`;
+  }).join('');
+  box.innerHTML = rows + `<button type="button" class="rm-item${pomoPresetKey==='custom'?' on':''}" onclick="setRhythm('custom')">
+      <i class="rm-dot" style="--c:${RHYTHM_TINT.custom}"></i>
+      <span class="rm-txt">自定义</span>
+      <span class="rm-len" id="rhythmCustomLen">${s.focus} / ${s.short}</span></button>`;
+}
+/* 拖动时只改 UI，松手才落盘（每分钟都在写 localStorage 会卡手） */
+function rhythmCustomSlide(v, silent){
+  const min = Math.max(1, Math.min(120, parseInt(v,10)||30));
+  const short = Math.max(1, Math.round(min/5));
+  pomoData.settings.focus = min;
+  pomoData.settings.short = short;
+  const m = document.getElementById('rhythmCustomMin'); if(m) m.textContent = min;
+  const len = document.getElementById('rhythmCustomLen'); if(len) len.textContent = min + ' / ' + short; // 列表里那行也要跟着走
+  const hint = document.getElementById('rhythmCustomHint');
+  if(hint) hint.textContent = `休息 ${short} 分钟 · 每 ${pomoData.settings.every} 轮一次长休息`;
+  if(!silent){
+    pomoPresetKey = 'custom'; pomoData.lastPreset = 'custom';
+    renderRhythmLabel();
+    if(pomo.phase==='idle') renderPomoIdle();
+  }
+}
+function rhythmCustomCommit(){ savePomoData(); }
 
-/* ---------- 任务绑定（记专注，不勾完成） ---------- */
-function renderPomoTaskSel(){
-  const sel = document.getElementById('pomoTaskSel');
-  if(!sel) return;
+/* ---------- 任务绑定（记专注，不勾完成） ----------
+   原生下拉已删除（2026-12-03），任务列表改在「···」菜单第二级里选。 */
+function pomoPruneTask(){
   const todayTasks = tasks.filter(t=>!t.done && t.cat!=='mood' && isTodayTask(t));
-  let html = '<option value="">不绑定任务，自由专注</option>';
-  todayTasks.forEach(t=>{
-    const pc = t.pomoCount ? `（已专注 ${t.pomoCount} 次）` : '';
-    html += `<option value="${t.id}">${escHtml(t.title)}${pc}</option>`;
-  });
-  sel.innerHTML = html;
-  if(pomo.taskId && todayTasks.some(t=>t.id===pomo.taskId)) sel.value = pomo.taskId;
-  else pomo.taskId = null;
+  if(pomo.taskId && !todayTasks.some(t=>t.id===pomo.taskId)) pomo.taskId = null;
 }
 function pomoBindTask(v){
   pomo.taskId = v || null;
   pomoData.lastTaskId = pomo.taskId; savePomoData();
   if(pomo.phase==='idle') renderPomoIdle();
+  renderPomoMenu('tasks');   // 菜单停在任务页，勾选状态跟着变
+}
+
+/* ---------- 「···」菜单（2026-12-03：跳过/结束/绑定任务/陪伴都收进这里） ---------- */
+function openPomoMenu(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  renderPomoMenu('');
+  openMask(document.getElementById('pomoMenuMask'));
+}
+function closePomoMenu(){ closeMask(document.getElementById('pomoMenuMask')); }
+function renderPomoMenu(view){
+  const box = document.getElementById('pomoMenuList');
+  const title = document.getElementById('pomoMenuTitle');
+  if(!box) return;
+  if(view==='tasks'){
+    if(title) title.textContent = '绑定任务';
+    const todayTasks = tasks.filter(t=>!t.done && t.cat!=='mood' && isTodayTask(t));
+    let html = `<button type="button" class="rm-item${!pomo.taskId?' on':''}" onclick="pomoBindTask('')">
+        <span class="rm-txt">不绑定，自由专注</span></button>`;
+    if(todayTasks.length){
+      html += todayTasks.map(t=>`<button type="button" class="rm-item${pomo.taskId===t.id?' on':''}" onclick="pomoBindTask('${t.id}')">
+          <span class="rm-txt">${escHtml(t.title)}</span>
+          <span class="rm-len">${t.pomoCount ? '已 '+t.pomoCount+' 次' : ''}</span></button>`).join('');
+    }else{
+      html += `<div class="rm-sub">今天没有待办任务</div>`;
+    }
+    html += `<button type="button" class="rm-item" onclick="renderPomoMenu('')">
+        <span class="rm-txt">返回</span><span class="rm-len">‹</span></button>`;
+    box.innerHTML = html;
+    return;
+  }
+  const active = (pomo.phase!=='idle' && pomo.phase!=='between');
+  if(title) title.textContent = active ? '本轮' : '准备';
+  let html = '';
+  if(active){
+    html += `<button type="button" class="rm-item" onclick="pomoMenuAct('skip')">
+        <span class="rm-txt">跳过本段</span><span class="rm-len">不计成果</span></button>`;
+    html += `<button type="button" class="rm-item warn" onclick="pomoMenuAct('end')">
+        <span class="rm-txt">结束本轮</span><span class="rm-len">${pomo.phase==='focus'?'按已完成结算':''}</span></button>`;
+  }
+  html += `<button type="button" class="rm-item" onclick="renderPomoMenu('tasks')">
+      <span class="rm-txt">绑定任务</span><span class="rm-len">${pomo.taskId?'已绑':'›'}</span></button>`;
+  html += `<button type="button" class="rm-item" onclick="pomoMenuAct('companion')">
+      <span class="rm-txt">一起陪伴</span><span class="rm-len">›</span></button>`;
+  box.innerHTML = html;
+}
+function pomoMenuAct(what){
+  closePomoMenu();
+  setTimeout(()=>{
+    try{
+      if(what==='skip') pomoSkip();
+      else if(what==='end') pomoEnd();
+      else if(what==='companion' && window.openCompanionFromPomo) window.openCompanionFromPomo();
+    }catch(e){ console.error(e); }
+  }, 60);
 }
 
 /* ---------- 计时引擎 ---------- */
@@ -21905,6 +22051,7 @@ function pomoStartPhase(phase){
   clearInterval(pomo.timer);
   pomo.timer = setInterval(pomoTick, 250);
   if(phase==='focus') pomoWakeRequest(); else pomoWakeRelease(); // 专注保持亮屏，休息放它熄
+  pomoTide(0, true); // 新一段从底部重新蓄水
   pomoUI();
   pomoPaint(pomo.remainMs);
 }
@@ -21921,8 +22068,8 @@ function pomoPhaseDone(){
   const wasFocus = pomo.phase==='focus';
   if(wasFocus){ pomo.cycle++; pomoRecordFocus(); }
   pomoAlert(wasFocus);
-  const ring = document.getElementById('pomoRing');
-  ring.classList.remove('phase-done'); void ring.offsetWidth; ring.classList.add('phase-done');
+  const tEl = document.getElementById('pomoTime');
+  if(tEl){ tEl.classList.remove('done'); void tEl.offsetWidth; tEl.classList.add('done'); }
   const d = pomoDurations();
   const next = wasFocus ? ((pomo.cycle % d.every === 0) ? 'long' : 'short') : 'focus';
   if(wasFocus) ttsSpeak(next==='long' ? '这一轮完成啦，好好休息一会儿。' : '这一轮完成啦，休息片刻。');
@@ -22454,29 +22601,51 @@ function pomoNotify(wasFocus){
 
 /* ---------- UI 绘制 ---------- */
 function phaseTxt(){ return document.getElementById('pomoPhaseTxt') || document.getElementById('pomoPhase'); }
+
+/* 进度 = 背景水位（2026-12-03）。已过比例换算成 --tide，CSS 用 translate3d 整层位移（不重排）。
+   底部常留 4% 水面（idle 也不至于空荡荡），再按比例涨到 100%。 */
+function pomoTide(pct, snap){
+  const el = document.getElementById('pomoTide');
+  if(!el) return;
+  const p = Math.max(0, Math.min(1, pct||0));
+  if(snap){
+    el.classList.add('snap');
+    el.style.setProperty('--tide', (0.04 + p*0.96).toFixed(4));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('snap')));
+    return;
+  }
+  el.style.setProperty('--tide', (0.04 + p*0.96).toFixed(4));
+}
 function paintPhase(phase){
   const el = document.getElementById('pomoPhase');
-  const fg = document.getElementById('pomoFg');
-  const glow = document.getElementById('pomoGlow');
   const mask = document.getElementById('pomoMask');
   if(mask) mask.classList.toggle('break-mode', phase!=='focus');
-  const stroke = phase==='focus' ? 'url(#pomoGradFocus)' : 'url(#pomoGradBreak)';
-  if(phase==='focus'){
-    phaseTxt().textContent = '专注'; el.classList.remove('break');
-  }else{
-    phaseTxt().textContent = phase==='long' ? '长休息' : '短休息'; el.classList.add('break');
+  if(el){
+    el.classList.toggle('break', phase!=='focus');
+    phaseTxt().textContent = phase==='focus' ? '专注' : (phase==='long' ? '长休息' : '短休息');
   }
-  fg.setAttribute('stroke', stroke);
-  if(glow) glow.setAttribute('stroke', stroke);
+}
+/* 一行节奏的文案：「学习 25/5」「自定义 40/8」 */
+function renderRhythmLabel(){
+  const el = document.getElementById('pomoRhythmTxt');
+  if(!el) return;
+  const d = pomoDurations();
+  if(pomoPresetKey==='custom' || !POMO_PRESETS[pomoPresetKey]){
+    el.textContent = `自定义 ${d.focus}/${d.short}`;
+  }else{
+    const p = POMO_PRESETS[pomoPresetKey];
+    el.textContent = `${p.name} ${p.focus}/${p.short}`;
+  }
 }
 function renderPomoIdle(){
   const d = pomoDurations();
   const phase = pomo.pendingNext || 'focus';
   const min = phase==='focus' ? d.focus : (phase==='long' ? d.long : d.short);
   paintPhase(phase);
+  if(!pomo.pendingNext) phaseTxt().textContent = '准备'; // 还没开跑，写「专注」是在说假话
   document.getElementById('pomoTime').textContent = String(min).padStart(2,'0')+':00';
-  document.getElementById('pomoFg').style.strokeDashoffset = POMO_C;
-  const g0 = document.getElementById('pomoGlow'); if(g0) g0.style.strokeDashoffset = POMO_C;
+  pomoTide(0);
+  renderRhythmLabel();
   const subEl = document.getElementById('pomoSub');
   const t = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
   subEl.textContent = pomo.pendingNext
@@ -22486,36 +22655,30 @@ function renderPomoIdle(){
 function pomoUI(){
   pomoWakeBadge(); // 徽标跟着 phase/running 走，暂停立刻灭
   const main = document.getElementById('pomoMainBtn');
-  const skip = document.getElementById('pomoSkipBtn');
-  const end = document.getElementById('pomoEndBtn');
-  const ring = document.getElementById('pomoRing');
+  const mask = document.getElementById('pomoMask');
   const subEl = document.getElementById('pomoSub');
+  if(mask) mask.classList.toggle('running', !!pomo.running && pomo.phase!=='idle' && pomo.phase!=='between');
   if(pomo.phase==='idle'){
-    main.textContent = '开始'; main.classList.remove('paused');
-    skip.disabled = true; end.disabled = true;
-    ring.classList.remove('running');
+    main.textContent = '开始专注'; main.classList.remove('paused');
     document.title = pomoOrigTitle;
     renderPomoIdle();
     return;
   }
-  skip.disabled = false; end.disabled = false;
   if(pomo.phase==='between'){
     main.textContent = '…'; main.classList.remove('paused');
-    ring.classList.remove('running');
     return;
   }
   paintPhase(pomo.phase);
   const t = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
   if(pomo.running){
     main.textContent = '暂停'; main.classList.remove('paused');
-    ring.classList.add('running');
   }else{
     main.textContent = '继续'; main.classList.add('paused');
-    ring.classList.remove('running');
   }
   subEl.textContent = pomo.phase==='focus'
     ? (t ? `专注中 · ${String(t.title).slice(0,14)}` : `第 ${pomo.cycle+1} 个番茄`)
     : '休息一下，喝口水';
+  renderRhythmLabel();
 }
 function pomoPaint(remain){
   const total = pomo.totalMs || 1;
@@ -22523,8 +22686,7 @@ function pomoPaint(remain){
   const mm = String(Math.floor(secs/60)).padStart(2,'0');
   const ss = String(secs%60).padStart(2,'0');
   document.getElementById('pomoTime').textContent = mm+':'+ss;
-  document.getElementById('pomoFg').style.strokeDashoffset = POMO_C * (remain/total);
-  const g1 = document.getElementById('pomoGlow'); if(g1) g1.style.strokeDashoffset = POMO_C * (remain/total);
+  pomoTide(1 - remain/total);
   if(pomo.running) document.title = `${mm}:${ss} · ${pomo.phase==='focus'?'专注中':'休息中'}`;
 }
 
@@ -22681,7 +22843,10 @@ function renderGarden(animateId){
   let html = '';
   plants.forEach((p,i)=>{
     const left = 4 + (i*37)%89;
-    const width = (p.level>=2 ? 40 : 34) + (i%4)*4;
+    // 场景长高到 ~380px 后，全挤在底边会显得空：错成三排（后高前低）
+    const row = i % 3;
+    const bottom = 14 + row*16;
+    const width = ((p.level>=2 ? 50 : 44) + (i%4)*4) * (row===2 ? 1 : 0.94);
     const delay = ((i%6)*0.3).toFixed(2);
     const selIdx = pomoSel.indexOf(p.id);
     const sel = selIdx>=0 ? ` sel" data-idx="${selIdx+1}` : '';
@@ -22689,7 +22854,7 @@ function renderGarden(animateId){
     const grow = (isNew || animateId==='wake') ? ' grow' : '';
     // wake 模式：整园错峰破土（每株 70ms），新叶照旧只弹新株
     const wakeDelay = animateId==='wake' ? (0.15 + i*0.07).toFixed(2) : delay;
-    html += `<div class="sprout lv${p.level}${sel}${grow}" data-pid="${p.id}" style="left:${left}%;width:${width}px;animation-delay:${wakeDelay}s;" onclick="pomoSelectPlant('${p.id}', event)">${plantSVG(p,i)}</div>`;
+    html += `<div class="sprout lv${p.level}${sel}${grow}" data-pid="${p.id}" style="left:${left}%;bottom:${bottom}px;width:${Math.round(width)}px;animation-delay:${wakeDelay}s;" onclick="pomoSelectPlant('${p.id}', event)">${plantSVG(p,i)}</div>`;
   });
   if((pomoData.streak||0) >= 7) html += cloverSVG();
   if(pomoData.sessions.length >= 100) html += flowerSVG();
@@ -22902,10 +23067,11 @@ function mergeFly(picked, done){
   setTimeout(done, animated ? 670 : 0);
 }
 function flyLeaf(rec){
-  const ring = document.getElementById('pomoRing');
+  // 起点用大时间数字的中心（原来取计时环中心，环已下线）
+  const from = document.getElementById('pomoTime') || document.getElementById('pomoClock');
   const scene = document.getElementById('pgScene');
-  if(!ring || !scene){ renderGarden(true); return; }
-  const r = ring.getBoundingClientRect();
+  if(!from || !scene){ renderGarden(true); return; }
+  const r = from.getBoundingClientRect();
   const g = scene.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'fly-leaf';
@@ -25820,7 +25986,7 @@ function savePomoSettings(){
     pomoPresetKey = 'custom';
     pomoData.lastPreset = 'custom';
     pomoCustomPending = false;
-    document.querySelectorAll('#pomoPresets button').forEach(b=>b.classList.toggle('active', b.dataset.p==='custom'));
+    renderRhythmLabel(); renderRhythmList();
   }
   savePomoData();
   if(!_setSaving) closeSettings(); // 组合保存时由 saveSettings 统一收尾
@@ -26521,8 +26687,10 @@ body.comp-live::after{animation-play-state:paused;}
   }
   function openCompanionFromPomo(){
     let title='';
-    const sel=document.getElementById('pomoTaskSel');
-    if(sel && sel.value){ const opt=sel.options[sel.selectedIndex]; if(opt) title=opt.text; }
+    if(pomo.taskId){
+      const t = tasks.find(x=>x.id===pomo.taskId);
+      if(t) title = t.title;
+    }
     openCompanion(title);
   }
   function closeCompanion(){ compStop(); const m=document.getElementById('compMask'); if(m) m.style.display='none'; }
