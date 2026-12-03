@@ -22317,28 +22317,52 @@ var TomatoPhysics = (function(){
     for(var i=0;i<KEYS.length;i++){ if(Math.abs(KEYS[i]-m)<Math.abs(best-m)) best=KEYS[i]; }
     return SIZE_BY_MIN[best];
   }
-  function sizeForMin(min){ return baseSize(min)+(Math.random()*4-2); } /* 同档 ±2px 抖动，避免死板 */
-  function faceKey(){ return ['bean','happy','chibi'][Math.floor(Math.random()*3)]; }
-  function add(soft, sizeOverride, scale){
+  function sizeForMin(min, look){ return baseSize(min)+(look?look.jitter:(Math.random()*4-2)); } /* 同档 ±2px 抖动，避免死板 */
+  /* ---------- 长相由记录时间决定（2026-12-03） ----------
+     以前每次进罐子都现掷一次骰子：同一颗番茄今天红、明天绿，尺寸也跟着 ±2px 抖，
+     看着像每次换了一批货（叶子原话「每次进去番茄的颜色都是不一样的…既然出现了以后就是固定的」）。
+     现在拿 session 的 ts 当种子做确定性哈希：随机出现，出现之后就永远是这一颗。
+     配色比例沿用原来的 红 48% / 橙 30% / 黄 14% / 绿 8%，只是从 Math.random 换成哈希。
+     ⚠️ 用无符号运算（Math.imul + >>>0），别用 `<<` —— 中文字符码位会让它变负数。 */
+  function hash32(seed){
+    var s=String(seed==null?'':seed), h=2166136261>>>0;
+    for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+    return h>>>0;
+  }
+  var FACES=['bean','happy','chibi'];
+  function lookFor(seed){
+    if(seed==null) return null;
+    var h=hash32(seed), t=(h%1000)/1000;
+    return {
+      face: FACES[(h>>>13)%3],
+      color: t<.48?'red':(t<.78?'orange':(t<.92?'yellow':'green')),
+      jitter: ((h>>>7)%41)/10 - 2          /* -2 ~ +2 px */
+    };
+  }
+  function add(soft, sizeOverride, scale, look){
     scale = scale || 1;
     var size=(sizeOverride||(46+Math.random()*14))*scale, r=size*.36, d=document.createElement('div');
     d.style.cssText='position:absolute;left:0;top:0;will-change:transform;pointer-events:none';
-    d.innerHTML=TomatoArt.tomato(size, faceKey()); el.appendChild(d);
+    d.innerHTML=TomatoArt.tomato(size, look?look.face:null, look?look.color:null); el.appendChild(d);
     ps.push({el:d,size:size,r:r,m:r*r,x:r+Math.random()*(Math.max(W,2*r+2)-2*r),y:-30-Math.random()*90,
       vx:soft?0:(Math.random()-.5)*3,vy:soft?0:Math.random()*1.5,sq:0,rot:(Math.random()-.5)*20,
       rest:false,supported:false,sleep:0});
     if(soft){ ps[ps.length-1].y=-10-Math.random()*10; } /* 温和投放：罐口低空，落地不抽 */
   }
-  function setCount(n, minutesArr, scale){
+  function setCount(n, sessArr, scale){
     W=el?el.clientWidth:0; H=el?el.clientHeight:0;
     var i=0;
-    while(ps.length<n){ var m=minutesArr&&minutesArr[i]; add(false, m?sizeForMin(m):null, scale); i++; }
+    while(ps.length<n){
+      var s=sessArr&&sessArr[i], look=s?lookFor(s.ts):null;
+      add(false, s?sizeForMin(s.min||25, look):null, scale, look);
+      i++;
+    }
     while(ps.length>n){ ps.pop().el.remove(); }
   }
-  function rebuild(minutesArr, scale){
+  function rebuild(sessArr, scale){
     ps.forEach(function(p){ p.el.remove(); });
     ps=[]; collisions=0;
-    setCount((minutesArr||[]).length, minutesArr, scale);
+    setCount((sessArr||[]).length, sessArr, scale);
     start();
   }
   function start(){
@@ -22419,7 +22443,11 @@ var TomatoPhysics = (function(){
     el.style.overflow='hidden';
     W=el.clientWidth; H=el.clientHeight;
   }
-  function dropOne(minutes, scale){ add(true, minutes?sizeForMin(minutes):null, scale); }
+  /* dropOne 收到的是一条 session（不是分钟数）：长相要跟它的 ts 走 */
+  function dropOne(ses, scale){
+    var look = ses ? lookFor(ses.ts) : null;
+    add(true, ses?sizeForMin(ses.min||25, look):null, scale, look);
+  }
   function shake(power){
     power=power||1; G.x=0;G.y=BASEG; wakeAll();
     ps.forEach(function(p){p.vx+=(Math.random()-.5)*11*power;p.vy-=(4+Math.random()*6)*power;});
@@ -22474,15 +22502,16 @@ var JarModule = (function(){
     var e2=document.getElementById('pgWeekMin'); if(e2) e2.textContent=sumMin;
     var e3=document.getElementById('pgJarStreak'); if(e3) e3.textContent=(pomoData&&pomoData.streak)||0;
   }
-  /* 与会话记录对齐（幂等）：多出来就补落，变少（跨周翻页）就重建 */
+  /* 与会话记录对齐（幂等）：多出来就补落，变少（跨周翻页）就重建。
+     传 session 而不是分钟数：每颗番茄的长相要按自己的 ts 算，重建后不能变脸。 */
   function sync(){
     if(!ready||!el) return;
-    var arr=weekMins(), cur=TomatoPhysics.getCount(), k=scaleFor(arr);
-    if(arr.length===cur){ paintStats(); return; }
-    if(arr.length>cur && Math.abs(k-lastScale)<=0.08){
-      for(var i=cur;i<arr.length;i++) TomatoPhysics.dropOne(arr[i], k);
+    var ses=weekSessions(), arr=weekMins(), cur=TomatoPhysics.getCount(), k=scaleFor(arr);
+    if(ses.length===cur){ paintStats(); return; }
+    if(ses.length>cur && Math.abs(k-lastScale)<=0.08){
+      for(var i=cur;i<ses.length;i++) TomatoPhysics.dropOne(ses[i], k);
     }else{
-      TomatoPhysics.rebuild(arr, k);
+      TomatoPhysics.rebuild(ses, k);
     }
     lastScale=k;
     paintStats();
@@ -22493,7 +22522,7 @@ var JarModule = (function(){
     if(el!==box){
       el=box; TomatoPhysics.init(box); ready=true;
       lastScale=scaleFor(weekMins());
-      TomatoPhysics.rebuild(weekMins(), lastScale);
+      TomatoPhysics.rebuild(weekSessions(), lastScale);
     }else{
       sync(); TomatoPhysics.start();
     }
