@@ -2157,7 +2157,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   /* SVG 天气动画暂停（保留静态画面，不整体清空） */
   .weather-svg svg,.weather-svg svg *{animation-play-state:paused !important;}
   /* 水位 & 天气卡过渡降级为瞬时，避免逐秒 tick 的过渡卡顿 */
-  .pomo-tide{transition:none !important;}
+  .pomo-tide .tide-clip{transition:none !important;}
   .weather-card{transition:none !important;}
 }
 
@@ -2192,6 +2192,8 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
     radial-gradient(65% 50% at 50% -6%, rgba(165,192,162,.30), transparent 62%),
     radial-gradient(50% 40% at 92% 12%, rgba(224,170,112,.12), transparent 58%),
     radial-gradient(80% 55% at 50% 112%, rgba(165,192,162,.26), transparent 64%);
+  /* auto 只是安全网：正常机型内容刚好一屏、滚不动（水位那层已单独裁掉，不再撑高页面）；
+     只在极小屏/超大字号撑破时才允许滚，避免底部统计被裁掉看不见 */
   overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
 }
 #pomoMask.show{display:flex;animation:pageIn .48s var(--ease) both;}
@@ -2277,15 +2279,25 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
    进度不再是环，改成整页背景水位（.pomo-tide）：底部浅色波纹随时间上涨，涨满即本轮结束。
    原「4 档节奏 pill + 任务下拉 + 跳过/开始/结束三按钮」全部收进「节奏一行」和「···」，
    省下来的高度全给下半屏，小园/番茄罐从 118px 长到 ~300px。 */
+/* 水位容器：只负责裁剪。
+   ⚠️ 位移必须放在内层 .tide-clip 上，不能放在这里 ——
+   父级 #pomoMask 带着 pageIn 的 transform（animation-fill-mode:both 会永久保留），
+   于是 fixed 子元素的包含块变成 mask 而不是视口，translate 出去的盒子会参与布局：
+   水位在 4% 时这一层往下挪了近一屏，页面 scrollHeight 从 844 变 1654，
+   用户往下滑就看见一大块空的淡绿色（还会误以为是水漫到了页面外）。 */
 .pomo-tide{
   position:fixed;inset:0;z-index:1;pointer-events:none;
+  overflow:hidden;
+}
+.tide-clip{
+  position:absolute;inset:0;
   transform:translate3d(0,calc((1 - var(--tide,.04)) * 100%),0);
   transition:transform .9s linear, opacity .9s linear;
   will-change:transform,opacity;
   opacity:calc(.74 + var(--tide,0) * .26); /* 越满越浓，涨满时整页变绿 */
 }
 /* 切阶段瞬间归零：不加这个会看到水位从满格「退潮」回底部，像倒放 */
-.pomo-tide.snap{transition:none;}
+.pomo-tide.snap .tide-clip{transition:none;}
 .tide-body{
   position:absolute;left:0;right:0;top:34px;bottom:0;
   background:linear-gradient(180deg, rgba(158,192,152,.40), rgba(112,150,106,.50) 46%, rgba(80,108,76,.58));
@@ -2503,7 +2515,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* 两个 tab 视图都是纵向 flex 容器：卡片长高时，多出来的高度要传到场景/罐身（缺这行就只剩一片白） */
 .pg-view{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
-.pg-scene{position:relative;flex:1 1 auto;min-height:170px;overflow:hidden;}
+.pg-scene{position:relative;flex:1 1 auto;min-height:130px;overflow:hidden;}
 /* 远山 */
 .pg-hills{position:absolute;left:0;right:0;bottom:2px;width:100%;height:46px;z-index:0;}
 /* 土坡 */
@@ -2652,7 +2664,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* 罐子：整体高度对齐 .pg-scene(126px)，切换 tab 下半屏不跳版
    罐内腔 #pomoJar 是物理引擎容器（overflow:hidden 由 init 再兜一层） */
-.pg-jar{position:relative;flex:1 1 auto;min-height:170px;max-height:clamp(240px,40vh,380px);margin:auto 0;
+.pg-jar{position:relative;flex:1 1 auto;min-height:130px;max-height:clamp(240px,40vh,380px);margin:auto 0;
   display:flex;flex-direction:column;align-items:center;}
 .jar-lid{
   width:90%;height:11px;flex:0 0 auto;margin-bottom:-2px;position:relative;z-index:2;
@@ -4261,13 +4273,15 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   <!-- 进度 = 背景水位（2026-12-03）。底部水波随已过时间上涨，涨满即本轮结束。
        用 translate3d 驱动（不重排），--tide 由 pomoPaint 每 250ms 写一次；暂停时水位冻结但水面照旧漂。 -->
   <div class="pomo-tide" id="pomoTide" aria-hidden="true">
-    <div class="tide-body"></div>
-    <svg class="tide-wave w1" viewBox="0 0 1200 40" preserveAspectRatio="none">
-      <path d="M0,20 C75,4 150,36 225,20 C300,4 375,36 450,20 C525,4 600,36 675,20 C750,4 825,36 900,20 C975,4 1050,36 1125,20 C1150,12 1175,14 1200,20 L1200,40 L0,40 Z"/>
-    </svg>
-    <svg class="tide-wave w2" viewBox="0 0 1200 40" preserveAspectRatio="none">
-      <path d="M0,20 C100,32 200,8 300,20 C400,32 500,8 600,20 C700,32 800,8 900,20 C1000,32 1100,8 1200,20 L1200,40 L0,40 Z"/>
-    </svg>
+    <div class="tide-clip">
+      <div class="tide-body"></div>
+      <svg class="tide-wave w1" viewBox="0 0 1200 40" preserveAspectRatio="none">
+        <path d="M0,20 C75,4 150,36 225,20 C300,4 375,36 450,20 C525,4 600,36 675,20 C750,4 825,36 900,20 C975,4 1050,36 1125,20 C1150,12 1175,14 1200,20 L1200,40 L0,40 Z"/>
+      </svg>
+      <svg class="tide-wave w2" viewBox="0 0 1200 40" preserveAspectRatio="none">
+        <path d="M0,20 C100,32 200,8 300,20 C400,32 500,8 600,20 C700,32 800,8 900,20 C1000,32 1100,8 1200,20 L1200,40 L0,40 Z"/>
+      </svg>
+    </div>
   </div>
   <div class="pomo-top">
     <button class="pomo-iconbtn" onclick="closePomodoro()" aria-label="返回">‹</button>
@@ -13424,7 +13438,15 @@ function openSettings(tab){
   initPomoSettingsFields();
   try{ initImgSettingsFields(); }catch(e){}   // 生图设置（conn 页底部）
   applySetTab(true);
-  openMask(document.getElementById('setMask'));
+  /* 层级：设置中心默认 86（要压在 AI 页 70 之上、各记忆弹窗 9x 之下）。
+     但番茄钟全屏页是 z-index:100 —— 从番茄钟右上角进来时设置中心整块被盖住，
+     症状就是「点了设置毫无反应」（其实已经打开了，只是看不见）。
+     这里按「当前是否在番茄钟里」抬到 120，别的入口维持 86，不写死。 */
+  const setEl = document.getElementById('setMask');
+  const pm = document.getElementById('pomoMask');
+  const inPomo = !!(pm && pm.classList.contains('show'));
+  if(setEl) setEl.style.zIndex = inPomo ? '120' : '86';
+  openMask(setEl);
 }
 function switchSetTab(tab){
   if(!SET_TAB_SAVE[tab]) return;
@@ -22329,7 +22351,8 @@ var TomatoPhysics = (function(){
    ============================================================ */
 var JarModule = (function(){
   var ready=false, active=false, el=null, lastScale=1, tiltOn=false;
-  var tiltMark={x:null,y:null,t:0};
+  var tiltMark={x:null,y:null,t:0,sx:null,sy:null}; /* x/y=平滑值，sx/sy=上一次真正下发的值 */
+  var tiltZero=null, tiltSamples=[];                 /* 自动校准出来的「自然握持角」 */
 
   function weekStartTs(){
     var d=new Date(), day=(d.getDay()+6)%7; /* 周一=0 */
@@ -22402,23 +22425,50 @@ var JarModule = (function(){
        罐子没激活就直接返回——切过去时 activate() 会 sync 一次，不会漏也不会重复。 */
     if(ready && active) sync();
   }
+  /* ---------- 重力感应（2026-12-03 重做「上下」） ----------
+     旧版：gy = BASEG*(1+clamp((beta-45)/90, ±.55))，再配一条「变化 <0.05 就整条丢弃」的死区。
+     三件事叠在一起，手机上就是「左右能动、上下完全没反应」：
+       ① 基准 45° 是手机平放桌面的角度，竖握其实在 70~85°，一进来就顶在饱和区；
+       ② ±.55 让重力只在 0.19G~0.65G 之间动，番茄只是落得慢一点快一点，看不出方向；
+       ③ 死区 0.05 比实际操作产生的差值（约 0.03）还大 ⇒ 大部分倾斜被丢掉，一次都没下发。
+     新版：以「打开番茄罐那一刻的握持角」当 0 点自动校准（不猜角度），
+     前后倾 ±30° 映射到 -0.29G ~ +1.13G —— 手机仰起来番茄失重往上飘，压下去砸得更快。
+     0 点只在每次进入罐子时重校，不做「静止两秒就漂回中间」：
+     否则举着手机不动它自己会飘回去，看着像坏了。 */
   function onOrient(e){
     if(!active) return;
+    var bt=(typeof e.beta==='number' && isFinite(e.beta))?e.beta:null;
+    if(bt===null) return;
+    var gm=(typeof e.gamma==='number' && isFinite(e.gamma))?e.gamma:0;
+    if(tiltZero===null){
+      /* 前 6 个读数取平均当 0 点：刚进页面时手还在动，单点容易偏 */
+      tiltSamples.push(bt);
+      if(tiltSamples.length<6) return;
+      var sum=0; for(var i=0;i<tiltSamples.length;i++) sum+=tiltSamples[i];
+      tiltZero=sum/tiltSamples.length; tiltSamples=[];
+      tiltMark.x=null; tiltMark.y=null;
+    }
     var now=Date.now();
-    if(now-tiltMark.t<90) return; /* 节流 90ms：别每秒 60 次唤醒物理 */
+    if(now-tiltMark.t<60) return; /* 节流 60ms：别每秒 60 次唤醒物理 */
     tiltMark.t=now;
-    var gm=Math.max(-1,Math.min(1,(e.gamma||0)/50));
-    var bt=(e.beta||0);
-    var gx=gm*BASEG_X();
-    var gy=TomatoPhysics.BASEG*(1+Math.max(-.55,Math.min(.55,(bt-45)/90)));
-    if(tiltMark.x!==null && Math.abs(gx-tiltMark.x)<.05 && Math.abs(gy-tiltMark.y)<.05) return;
-    tiltMark.x=gx; tiltMark.y=gy;
-    TomatoPhysics.setGravity(gx,gy);
+    var d=Math.max(-1,Math.min(1,(bt-tiltZero)/30));
+    var tx=Math.max(-1,Math.min(1,gm/50))*TomatoPhysics.BASEG*1.05;
+    var ty=TomatoPhysics.BASEG*(1+1.7*d);
+    /* 上浮端封顶 -0.18G：反重力再大就会「嗖」一下糊到罐口（像被吸上去），
+       轻一点才是水里的漂浮感；下压端不封顶，压得越狠落得越快 */
+    if(ty<-0.18) ty=-0.18;
+    /* 低通：传感器抖 ±1° 不该让整罐番茄跟着颤；
+       死区只留 0.012（旧版 0.05 把小幅上下全吃了） */
+    tiltMark.x=(tiltMark.x===null)?tx:tiltMark.x+(tx-tiltMark.x)*.4;
+    tiltMark.y=(tiltMark.y===null)?ty:tiltMark.y+(ty-tiltMark.y)*.4;
+    if(tiltMark.sx!==null && Math.abs(tiltMark.x-tiltMark.sx)<.012 && Math.abs(tiltMark.y-tiltMark.sy)<.012) return;
+    tiltMark.sx=tiltMark.x; tiltMark.sy=tiltMark.y;
+    TomatoPhysics.setGravity(tiltMark.x, tiltMark.y);
   }
-  function BASEG_X(){ return TomatoPhysics.BASEG*1.05; }
   function startTilt(){
     if(tiltOn) return;
     tiltOn=true;
+    tiltZero=null; tiltSamples=[]; /* 每次进罐子都按当下的握持姿势重新校准 */
     try{
       if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function'){
         DeviceOrientationEvent.requestPermission().then(function(r){
@@ -22433,7 +22483,8 @@ var JarModule = (function(){
   function stopTilt(){
     tiltOn=false;
     try{ window.removeEventListener('deviceorientation', onOrient); }catch(e){}
-    tiltMark.x=null; tiltMark.y=null;
+    tiltMark={x:null,y:null,t:0,sx:null,sy:null};
+    tiltZero=null; tiltSamples=[];
     try{ TomatoPhysics.setGravity(0, TomatoPhysics.BASEG); }catch(e){} /* 复位，别把倾斜姿态留到下次 */
   }
   document.addEventListener('visibilitychange', function(){
