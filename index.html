@@ -2323,6 +2323,10 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:2px;
 }
+/* 屏幕常亮徽标：只有真申请到 wake lock 才显示，失败整颗消失（不占位、不抖动） */
+.pomo-wl{display:none;margin-left:2px;font-size:11px;line-height:1;font-style:normal;vertical-align:middle;position:relative;top:-3px;}
+.pomo-phase.wl-on .pomo-wl{display:inline-block;animation:wlBreath 2.6s ease-in-out infinite;}
+@keyframes wlBreath{0%,100%{opacity:.5;}50%{opacity:1;}}
 .pomo-phase{
   font-size:var(--fs-2);font-weight:800;letter-spacing:3px;color:var(--green-dark);
   padding:3px 14px;border-radius:var(--radius-pill);margin-bottom:6px;
@@ -2451,8 +2455,8 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* ---------- 港窝小园（会生长的动画场景） ---------- */
 .pomo-garden{
-  flex:0 0 auto;margin:4px 16px calc(14px + var(--safe-b));
-  border-radius:var(--radius);padding:12px 16px 10px;
+  flex:0 0 auto;margin:4px 16px calc(10px + var(--safe-b));
+  border-radius:var(--radius);padding:10px 16px 8px;
   border:1px solid transparent;
   background:
     linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.28)) padding-box,
@@ -2466,7 +2470,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .pg-title{font-size:var(--fs-3);font-weight:800;color:var(--green-dark);letter-spacing:1px;}
 .pg-count{font-size:var(--fs-2);color:var(--ink-faint);font-weight:600;}
 
-.pg-scene{position:relative;height:126px;overflow:hidden;}
+.pg-scene{position:relative;height:118px;overflow:hidden;}
 /* 远山 */
 .pg-hills{position:absolute;left:0;right:0;bottom:2px;width:100%;height:46px;z-index:0;}
 /* 土坡 */
@@ -2572,7 +2576,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 /* 合成模式 */
 .pg-merge-btn{
   border:1px solid var(--green-mid);background:var(--green-soft);color:var(--green-dark);
-  border-radius:var(--radius-pill);padding:4px 12px;font-size:var(--fs-2);font-weight:700;cursor:pointer;
+  border-radius:var(--radius-pill);padding:3px 10px;font-size:var(--fs-2);font-weight:700;cursor:pointer;
   font-family:var(--font);transition:transform .18s var(--ease),background .18s var(--ease),box-shadow .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease);flex:0 0 auto;
 }
 .pg-merge-btn:active{transform:scale(.92);}
@@ -2588,11 +2592,65 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 }
 @keyframes inviteGlow{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
 .pg-stats{
-  display:flex;justify-content:space-around;margin-top:8px;padding-top:9px;
+  display:flex;justify-content:space-around;margin-top:6px;padding-top:7px;
   border-top:1px dashed var(--line);font-size:var(--fs-2);color:var(--ink-soft);font-weight:600;
 }
 .pg-stats b{color:var(--green-dark);font-size:var(--fs-3);font-weight:800;margin-right:2px;}
-.pg-hint{text-align:center;font-size:var(--fs-1);color:var(--ink-faint);margin-top:5px;letter-spacing:.5px;}
+.pg-hint{text-align:center;font-size:var(--fs-1);color:var(--ink-faint);margin-top:3px;letter-spacing:.5px;}
+
+/* ---------- 下半屏双 tab：🌱 小园 / 🍅 番茄罐 ---------- */
+.pomo-tabs{
+  display:flex;gap:2px;padding:2px;flex:0 0 auto;
+  border-radius:var(--radius-pill);
+  background:rgba(165,192,162,.16);border:1px solid rgba(165,192,162,.3);
+}
+.pomo-tab{
+  border:none;background:none;font-family:var(--font);cursor:pointer;line-height:1.5;
+  font-size:11px;font-weight:700;color:var(--ink-soft);white-space:nowrap;
+  padding:1px 8px;border-radius:var(--radius-pill);
+  transition:background .22s var(--ease),color .22s var(--ease),box-shadow .22s var(--ease),transform .16s var(--ease);
+}
+.pomo-tab.on{background:#fff;color:var(--green-dark);box-shadow:0 2px 7px rgba(92,115,89,.18);}
+.pomo-tab:active{transform:scale(.95);}
+.pg-head-r{display:flex;align-items:center;gap:8px;min-width:0;}
+.pg-head-r .pg-count{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* 彩蛋悬浮球固定在右下，正好压住头行末尾：它在时让出右侧 42px，别互相叠字 */
+#pomoMask.egg-on .pg-head{padding-right:50px;}
+
+/* 罐子：整体高度对齐 .pg-scene(126px)，切换 tab 下半屏不跳版
+   罐内腔 #pomoJar 是物理引擎容器（overflow:hidden 由 init 再兜一层） */
+.pg-jar{position:relative;height:118px;display:flex;flex-direction:column;align-items:center;}
+.jar-lid{
+  width:90%;height:11px;flex:0 0 auto;margin-bottom:-2px;position:relative;z-index:2;
+  border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,#e8cda6,#d4b183 55%,#bd9668);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 5px rgba(140,110,70,.22);
+}
+.jar-cavity{
+  position:relative;flex:1;width:86%;overflow:hidden;
+  border-radius:6px 6px 24px 24px/6px 6px 30px 30px;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(226,240,232,.42));
+  border:1px solid rgba(255,255,255,.78);border-top-color:rgba(165,192,162,.3);
+  box-shadow:inset 0 2px 6px rgba(165,192,162,.18),inset 0 -8px 14px rgba(165,192,162,.14);
+}
+/* 玻璃高光：斜向一道，纯装饰层，不参与物理、不吃点击 */
+.jar-cavity::after{
+  content:'';position:absolute;left:7%;top:-8%;width:24%;height:118%;z-index:4;
+  pointer-events:none;border-radius:50%;transform:rotate(8deg);
+  background:linear-gradient(105deg,rgba(255,255,255,.42),rgba(255,255,255,0));
+}
+/* 空罐占位：:empty 只在没有番茄时命中，落第一颗后自动消失 */
+.jar-cavity:empty::before{
+  content:'本周还没有番茄，完成一个就落一颗';
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  text-align:center;font-size:var(--fs-2);color:var(--ink-faint);z-index:1;
+}
+.jar-base{
+  width:88%;height:9px;flex:0 0 auto;margin-top:-2px;position:relative;z-index:2;
+  border-radius:0 0 10px 10px;
+  background:linear-gradient(180deg,#dcc5a4,#bd9d76);
+  box-shadow:0 3px 7px rgba(140,110,70,.2);
+}
 /* 飞叶（完成番茄时从环沿弧线落进小园，WAAPI 驱动） */
 .fly-leaf{
   position:fixed;z-index:120;pointer-events:none;
@@ -2701,6 +2759,8 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   .pomo-side{width:44px;height:44px;font-size:11px;}
   .pomo-garden{margin-left:12px;margin-right:12px;padding:11px 12px 9px;}
   .pg-hint{font-size:9.5px;}
+  .pomo-tab{font-size:11px;padding:2px 7px;}
+  .pg-head-r{gap:6px;}
 }
 /* 全屏页（AI 助理 / 番茄钟）退场：置于 .show 规则之后，同特异性下 closing 胜出 */
 #aiMask.closing,#pomoMask.closing{display:flex;animation:pageOut .34s var(--ease) both;}
@@ -4197,7 +4257,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
           stroke-linecap="round" stroke-dasharray="691.15" stroke-dashoffset="691.15"/>
       </svg>
       <div class="pomo-center">
-        <div class="pomo-phase" id="pomoPhase">准备</div>
+        <div class="pomo-phase" id="pomoPhase"><span id="pomoPhaseTxt">准备</span><i class="pomo-wl" id="pomoWl" title="屏幕常亮中">☀️</i></div>
         <div class="pomo-time" id="pomoTime">25:00</div>
         <div class="pomo-sub" id="pomoSub">选好节奏，开始专注</div>
       </div>
@@ -4220,12 +4280,16 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   </div>
   <div class="pomo-garden" id="pomoGarden" onclick="pokeGarden(event)">
     <div class="pg-head">
-      <div class="pg-title">港窝小园</div>
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div class="pomo-tabs" role="tablist" aria-label="下半屏视图">
+        <button type="button" class="pomo-tab on" id="pomoTabGarden" role="tab" aria-selected="true" onclick="pomoSwitchTab('garden',event)">🌱 小园</button>
+        <button type="button" class="pomo-tab" id="pomoTabJar" role="tab" aria-selected="false" onclick="pomoSwitchTab('jar',event)">🍅 番茄罐</button>
+      </div>
+      <div class="pg-head-r" id="pgHeadGarden">
         <button class="pg-merge-btn" id="pgMergeBtn" onclick="pomoToggleMerge(event)">✨ 合成</button>
-        <div class="pg-count" id="pgCount">还没叶子，完成一个番茄试试</div>
+        <div class="pg-count" id="pgCount">还没叶子</div>
       </div>
     </div>
+    <div class="pg-view" id="pgViewGarden">
     <div class="pg-scene" id="pgScene">
       <span class="pg-sky" aria-hidden="true"></span>
       <span class="pg-sun" aria-hidden="true"></span>
@@ -4412,6 +4476,20 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
       <span><b id="pgMin">0</b>累计分钟</span>
     </div>
     <div class="pg-hint">点小园刮风 · 「✨ 合成」3 株同级 → 更高级</div>
+    </div><!-- /#pgViewGarden -->
+    <div class="pg-view" id="pgViewJar" style="display:none;">
+      <div class="pg-jar">
+        <div class="jar-lid"></div>
+        <div class="jar-cavity" id="pomoJar" onclick="jarPoke(event)"></div>
+        <div class="jar-base"></div>
+      </div>
+      <div class="pg-stats">
+        <span><b id="pgWeek">0</b>本周番茄</span>
+        <span><b id="pgWeekMin">0</b>本周分钟</span>
+        <span><b id="pgJarStreak">0</b>连续天数</span>
+      </div>
+      <div class="pg-hint">点罐子摇一摇 · 倾斜手机番茄会滚动</div>
+    </div>
   </div>
 </div>
 
@@ -21729,7 +21807,12 @@ function initPomo(){
   initGardenAtmosphere(); // 小园氛围：日夜随真实时间 + 小鸟/瓢虫调度
   // 彩蛋按钮只在番茄钟页面显示（进入时 openPomodoro 里刷新）
   hidePomoEggBtn();
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && pomo.running) pomoTick(); });
+  document.addEventListener('visibilitychange', ()=>{
+    if(!document.hidden && pomo.running){
+      pomoTick();
+      if(pomo.phase==='focus') pomoWakeRequest(); // 回前台：系统已自动释放，重新申请
+    }
+  });
 }
 
 /* ---------- 打开 / 关闭 ---------- */
@@ -21742,9 +21825,12 @@ function openPomodoro(){
   gardenWeather();    // 打开小园时同步真实天气（雨天即时生效）
   if(pomo.phase==='idle') renderPomoIdle();
   refreshPomoEggBtn(); // 有未看的彩蛋就在番茄钟页里亮出 🥚
+  // 上次停在番茄罐就接着看罐子：等一整帧让容器有尺寸再激活（否则测到 0×0）
+  if(pomoTabCur==='jar') requestAnimationFrame(()=>{ try{ JarModule.activate(); }catch(e){ console.error(e); } });
 }
 function closePomodoro(){
   // 只收起页面：计时在后台继续走，阶段完成照样提醒+长叶子
+  try{ JarModule.deactivate(); }catch(e){ console.error(e); } // 页面收起必须停 rAF，省电
   closeMask(document.getElementById('pomoMask'));
   hidePomoEggBtn(); // 彩蛋按钮只在番茄钟页面出现
 }
@@ -21800,6 +21886,7 @@ function pomoToggle(){
     clearInterval(pomo.timer);
     pomo.timer = setInterval(pomoTick, 250);
   }
+  if(pomo.running && pomo.phase==='focus') pomoWakeRequest(); else pomoWakeRelease();
   pomoUI();
 }
 function pomoStartPhase(phase){
@@ -21817,6 +21904,7 @@ function pomoStartPhase(phase){
   pomo.running = true; pomo.paused = false;
   clearInterval(pomo.timer);
   pomo.timer = setInterval(pomoTick, 250);
+  if(phase==='focus') pomoWakeRequest(); else pomoWakeRelease(); // 专注保持亮屏，休息放它熄
   pomoUI();
   pomoPaint(pomo.remainMs);
 }
@@ -21829,6 +21917,7 @@ function pomoTick(){
 function pomoPhaseDone(){
   clearInterval(pomo.timer);
   pomo.running = false; pomo.paused = false;
+  pomoWakeRelease();
   const wasFocus = pomo.phase==='focus';
   if(wasFocus){ pomo.cycle++; pomoRecordFocus(); }
   pomoAlert(wasFocus);
@@ -21854,6 +21943,7 @@ function pomoSkip(){
   if(pomo.phase==='idle') return;
   clearInterval(pomo.timer);
   pomo.running = false; pomo.paused = false;
+  pomoWakeRelease();
   // 跳过不计成果（不长叶子、不计入 cycle）
   const d = pomoDurations();
   const next = pomo.phase==='focus'
@@ -21867,6 +21957,7 @@ function pomoEnd(){
   const doReset = ()=>{
     clearInterval(pomo.timer);
     pomo.phase='idle'; pomo.running=false; pomo.paused=false; pomo.cycle=0; pomo.pendingNext=null;
+    pomoWakeRelease();
     pomoUI();
     toast('本次番茄已结束');
   };
@@ -21878,6 +21969,414 @@ function pomoEnd(){
   }else doReset();
 }
 
+/* ============================================================
+   番茄罐 · 造型（TomatoArt）/ 物理（TomatoPhysics）
+   造型路径与物理参数来自《番茄罐整合-交接文档》定稿，一字未改；
+   仅增加三处整合必需的能力：① 暂停开关（切走即停，省电硬要求）
+   ② 尺寸缩放（一周几十颗时按罐内容积自动缩，避免顶穿罐盖）
+   ③ rebuild（周一翻页/重进罐子时重建）
+   ============================================================ */
+var TomatoArt = (function () {
+  var BASE = {
+    leafD:'#5C7359', leafM:'#7A9A72', leafL:'#9DBB93',
+    vein:'rgba(92,115,89,.55)', face:'#6B5D4A', cheek:'#E8897A'
+  };
+  /* 成熟度配色：全部低饱和，沿用定稿陶土橘质感。别改回高饱和（会像苹果） */
+  var PAL = {
+    red:    {body:'#DE946A', light:'#F3C8A5', edge:'#C67B52'},
+    orange: {body:'#DBA171', light:'#F2DAC0', edge:'#BC825A'},
+    yellow: {body:'#D8B673', light:'#EEDCB0', edge:'#B39455'},
+    green:  {body:'#A6B06A', light:'#CFD79C', edge:'#7E8A4E'}
+  };
+  var BODY = 'M50 24 C38 23 28 27 21 34 C15 40 13 48 14 57 C15 69 24 83 37 87 '+
+             'C44 89 56 89 63 87 C76 83 85 69 86 57 C87 48 85 40 79 34 C72 27 62 23 50 24 Z';
+  var uid = 0;
+  function f(n){ return n.toFixed(1); }
+  function sideLeaves(C){
+    var up=3, dn=37, tipL=13, tipR=89;
+    return '<path d="M50 25 Q48 16 50 9" stroke="'+C.leafD+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>'+
+      '<path d="M49 25 Q33 '+f(up)+' '+f(tipL)+' 18 Q33 '+f(dn)+' 49 27 Z" fill="'+C.leafM+'"/>'+
+      '<path d="M49 25 Q34 19 22 20" stroke="'+C.vein+'" stroke-width="1.2" fill="none"/>'+
+      '<path d="M51 25 Q69 '+f(up)+' '+f(tipR)+' 18 Q69 '+f(dn)+' 51 27 Z" fill="'+C.leafL+'"/>'+
+      '<path d="M51 25 Q68 19 80 20" stroke="'+C.vein+'" stroke-width="1.2" fill="none"/>';
+  }
+  function midLeaf(C){
+    var ml=32, mr=68;
+    var mid = '<path d="M50 24 Q'+ml+' 6 50 0 Q'+mr+' 8 50 24 Z" fill="'+C.leafM+'"/>'+
+              '<path d="M50 22 L50 6" stroke="'+C.vein+'" stroke-width="1.2" fill="none"/>';
+    return '<g transform="translate(0,4) rotate(12 50 24)">'+mid+'</g>';
+  }
+  function faceMarkup(k,C){
+    var dx=-4.5, dy=-5.5, lift=1.6;
+    var lx=37+dx, rx=59+dx, ey=56+dy, my=66+dy, mc=72.5+dy, c1=32+dx, c2=68+dx, cy=63+dy;
+    var cheek='<circle cx="'+f(c1)+'" cy="'+f(cy)+'" r="4.2" fill="'+C.cheek+'" opacity=".45"/>'+
+              '<circle cx="'+f(c2)+'" cy="'+f(cy)+'" r="4.2" fill="'+C.cheek+'" opacity=".45"/>';
+    var m='<path d="M'+f(lx+7)+' '+f(my)+' Q'+f(lx+13)+' '+f(mc)+' '+f(rx+1)+' '+f(my-0.8)+
+          '" stroke="'+C.face+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    if(k==='bean')
+      return cheek+'<circle cx="'+f(lx+3)+'" cy="'+f(ey)+'" r="2.8" fill="'+C.face+'"/>'+
+                   '<circle cx="'+f(rx+3)+'" cy="'+f(ey)+'" r="2.8" fill="'+C.face+'"/>'+m;
+    if(k==='happy')
+      return cheek+'<path d="M'+f(lx)+' '+f(ey-lift)+' q4 -7 8 0" stroke="'+C.face+'" stroke-width="2.8" fill="none" stroke-linecap="round"/>'+
+                   '<path d="M'+f(rx)+' '+f(ey)+' q4 -7 8 0" stroke="'+C.face+'" stroke-width="2.8" fill="none" stroke-linecap="round"/>'+m;
+    return cheek+'<ellipse cx="'+f(lx+3)+'" cy="'+f(ey-lift)+'" rx="3.6" ry="4.2" fill="'+C.face+'"/>'+
+      '<circle cx="'+f(lx+1.8)+'" cy="'+f(ey-lift-1.4)+'" r="1.15" fill="#fff" opacity=".9"/>'+
+      '<ellipse cx="'+f(rx+3)+'" cy="'+f(ey)+'" rx="3.6" ry="4.2" fill="'+C.face+'"/>'+
+      '<circle cx="'+f(rx+1.8)+'" cy="'+f(ey-1.4)+'" r="1.15" fill="#fff" opacity=".9"/>'+
+      '<path d="M'+f(lx+5)+' '+f(my)+' Q'+f(lx+13)+' '+f(mc+1)+' '+f(rx+3)+' '+f(my)+
+      '" stroke="'+C.face+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }
+  function tomato(size, faceKey, colorKey){
+    var id='tg'+(uid++);
+    var k = faceKey || 'mix';
+    if(k==='mix') k = ['bean','happy','chibi'][Math.floor(Math.random()*3)];
+    /* 成熟度配色：红 48% / 橙红 30% / 黄 14% / 绿 8%；可显式指定 */
+    var ck = colorKey;
+    if(!ck){ var t=Math.random(); ck = t<.48?'red':(t<.78?'orange':(t<.92?'yellow':'green')); }
+    var C = Object.assign({}, BASE, PAL[ck]||PAL.red);
+    return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg">'+
+      '<defs><radialGradient id="'+id+'" cx="34%" cy="27%" r="76%">'+
+      '<stop offset="0" stop-color="'+C.light+'"/><stop offset="1" stop-color="'+C.body+'"/></radialGradient></defs>'+
+      '<path d="'+BODY+'" fill="url(#'+id+')"/>'+
+      '<path d="'+BODY+'" fill="none" stroke="'+C.edge+'" stroke-width="1.2" opacity=".28"/>'+
+      '<ellipse cx="35" cy="38" rx="11" ry="6" fill="#fff" opacity=".32" transform="rotate(-22 35 38)"/>'+
+      faceMarkup(k,C)+ sideLeaves(C) + midLeaf(C) +
+      '</svg>';
+  }
+  return { tomato:tomato, colors:Object.assign({},BASE,PAL.red), palettes:PAL };
+})();
+
+var TomatoPhysics = (function(){
+  var W=0,H=0, ps=[], collisions=0, el=null, running=false, rafId=null;
+  /* 参数锁死：REST .9 / G .42 / FRIC .99 / WALL .62 / SLEEP 1.0 / SLOP .4 / SLEEPFRAMES 8。
+     之前试过 4 种改休眠与支撑判定的方案，全部适得其反（抽动 0→56 次），别动。 */
+  var G={x:0,y:.42}, REST=.9, WALL=.62, FRIC=.99, SLEEP=1.0, SLOP=.4, SLEEPFRAMES=8;
+  var BASEG=.42;
+  /* 时长→尺寸：专注越久番茄越大（25→46px … 60→70px，差约 50%） */
+  var SIZE_BY_MIN={25:46,30:51,40:57,45:63,60:70};
+  var KEYS=[25,30,40,45,60];
+  function baseSize(min){
+    var m=Number(min)||25, best=KEYS[0];
+    for(var i=0;i<KEYS.length;i++){ if(Math.abs(KEYS[i]-m)<Math.abs(best-m)) best=KEYS[i]; }
+    return SIZE_BY_MIN[best];
+  }
+  function sizeForMin(min){ return baseSize(min)+(Math.random()*4-2); } /* 同档 ±2px 抖动，避免死板 */
+  function faceKey(){ return ['bean','happy','chibi'][Math.floor(Math.random()*3)]; }
+  function add(soft, sizeOverride, scale){
+    scale = scale || 1;
+    var size=(sizeOverride||(46+Math.random()*14))*scale, r=size*.36, d=document.createElement('div');
+    d.style.cssText='position:absolute;left:0;top:0;will-change:transform;pointer-events:none';
+    d.innerHTML=TomatoArt.tomato(size, faceKey()); el.appendChild(d);
+    ps.push({el:d,size:size,r:r,m:r*r,x:r+Math.random()*(Math.max(W,2*r+2)-2*r),y:-30-Math.random()*90,
+      vx:soft?0:(Math.random()-.5)*3,vy:soft?0:Math.random()*1.5,sq:0,rot:(Math.random()-.5)*20,
+      rest:false,supported:false,sleep:0});
+    if(soft){ ps[ps.length-1].y=-10-Math.random()*10; } /* 温和投放：罐口低空，落地不抽 */
+  }
+  function setCount(n, minutesArr, scale){
+    W=el?el.clientWidth:0; H=el?el.clientHeight:0;
+    var i=0;
+    while(ps.length<n){ var m=minutesArr&&minutesArr[i]; add(false, m?sizeForMin(m):null, scale); i++; }
+    while(ps.length>n){ ps.pop().el.remove(); }
+  }
+  function rebuild(minutesArr, scale){
+    ps.forEach(function(p){ p.el.remove(); });
+    ps=[]; collisions=0;
+    setCount((minutesArr||[]).length, minutesArr, scale);
+    start();
+  }
+  function start(){
+    if(!el) return;
+    W=el.clientWidth; H=el.clientHeight;
+    if(!W||!H){ running=false; return; }   /* 不可见时不起跑，免得算坏坐标 */
+    if(running) return;
+    running=true; wakeAll(); step();
+  }
+  function pause(){ running=false; if(rafId){ cancelAnimationFrame(rafId); rafId=null; } }
+  function wake(p){p.rest=false;p.supported=false;p.sleep=0;}
+  function wakeAll(){ps.forEach(wake);}
+  function boundarySupport(p,gx,gy){
+    if(gy>.1 && p.y>=H-p.r-1) return true;
+    if(gy<-.1 && p.y<=p.r+1) return true;
+    if(gx>.1 && p.x>=W-p.r-1) return true;
+    if(gx<-.1 && p.x<=p.r+1) return true;
+    return false;
+  }
+  function step(){
+    if(!running) return;
+    W=el.clientWidth; H=el.clientHeight;
+    if(!W||!H){ pause(); return; }
+    var gl=Math.hypot(G.x,G.y)||1, gx=G.x/gl, gy=G.y/gl;
+    for(var i=0;i<ps.length;i++) ps[i].supported=false;
+    for(var i=0;i<ps.length;i++){
+      var p=ps[i];
+      if(p.rest){if(boundarySupport(p,gx,gy))p.supported=true;p.sq*=.85;continue;}
+      p.vx+=G.x; p.vy+=G.y; p.x+=p.vx; p.y+=p.vy; p.vx*=FRIC; p.vy*=FRIC;
+      if(p.x<p.r){p.x=p.r;if(p.vx<-SLEEP)p.vx=-p.vx*WALL;else p.vx=0;if(gx<-.1)p.supported=true;}
+      if(p.x>W-p.r){p.x=W-p.r;if(p.vx>SLEEP)p.vx=-p.vx*WALL;else p.vx=0;if(gx>.1)p.supported=true;}
+      if(p.y<p.r){p.y=p.r;if(p.vy<-SLEEP)p.vy=-p.vy*WALL;else p.vy=0;if(gy<-.1)p.supported=true;}
+      if(p.y>H-p.r){p.y=H-p.r;if(p.vy>SLEEP)p.vy=-p.vy*WALL;else p.vy=0;p.vx*=.86;if(gy>.1)p.supported=true;}
+      p.sq*=.85; p.rot+=p.vx*.35;
+    }
+    for(var i=0;i<ps.length;i++)for(var j=i+1;j<ps.length;j++){
+      var a=ps[i],b=ps[j];
+      var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,min=a.r+b.r;
+      if(d2>(min+2)*(min+2)||d2===0)continue;
+      var d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=min-d-SLOP;
+      var dot=nx*gx+ny*gy;
+      if(d<min+1){
+        if(dot>.5 && (b.rest||b.supported||boundarySupport(b,gx,gy))) a.supported=true;
+        if(dot<-.5 && (a.rest||a.supported||boundarySupport(a,gx,gy))) b.supported=true;
+      }
+      if(d>=min||(a.rest&&b.rest))continue;
+      var ma=a.m,mb=b.m;
+      var af=a.rest?0:(b.rest?1:.5), bf=b.rest?0:(a.rest?1:.5);
+      if(ov>0){a.x-=nx*ov*af;a.y-=ny*ov*af;b.x+=nx*ov*bf;b.y+=ny*ov*bf;}
+      var rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny;
+      if(vn>0)continue;
+      if(-vn<SLEEP){
+        var js=-vn/(1/ma+1/mb);
+        if(!a.rest){a.vx-=js*nx/ma;a.vy-=js*ny/ma;}
+        if(!b.rest){b.vx+=js*nx/mb;b.vy+=js*ny/mb;}
+        continue;
+      }
+      a.rest=false;b.rest=false;a.sleep=0;b.sleep=0;
+      var imp=-(1+REST)*vn/(1/ma+1/mb);
+      a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;
+      var s=Math.min(1,-vn/8);a.sq=Math.max(a.sq,s);b.sq=Math.max(b.sq,s);
+      collisions++;
+    }
+    for(var i=0;i<ps.length;i++){
+      var p=ps[i];
+      if(p.rest){if(!p.supported){p.rest=false;p.sleep=0;}}
+      else{
+        if(p.supported && (p.vx*p.vx+p.vy*p.vy)<.3){p.sleep++;if(p.sleep>=SLEEPFRAMES){p.rest=true;p.vx=0;p.vy=0;}}
+        else p.sleep=0;
+      }
+      p.el.style.transform='translate('+(p.x-p.size/2)+'px,'+(p.y-p.size/2)+'px) rotate('+p.rot.toFixed(1)+'deg) scale('+(1+p.sq*.09)+')';
+    }
+    if(running) rafId=requestAnimationFrame(step);
+  }
+  function init(container){
+    el=container;
+    el.style.position=el.style.position||'relative';
+    el.style.overflow='hidden';
+    W=el.clientWidth; H=el.clientHeight;
+  }
+  function dropOne(minutes, scale){ add(true, minutes?sizeForMin(minutes):null, scale); }
+  function shake(power){
+    power=power||1; G.x=0;G.y=BASEG; wakeAll();
+    ps.forEach(function(p){p.vx+=(Math.random()-.5)*11*power;p.vy-=(4+Math.random()*6)*power;});
+  }
+  function setGravity(x,y){G.x=x;G.y=y;wakeAll();}
+  function setRest(v){REST=v;wakeAll();}
+  return {init:init,start:start,pause:pause,rebuild:rebuild,dropOne:dropOne,shake:shake,
+          setGravity:setGravity,setRest:setRest,BASEG:BASEG,baseSize:baseSize,
+          isRunning:function(){return running;},
+          getCount:function(){return ps.length;},getCollisions:function(){return collisions;}};
+})();
+
+/* ============================================================
+   番茄罐 · 模块层（数据派生 / 落罐 / tab 生命周期）
+   不新增任何 localStorage 字段：本周番茄全部由 pomoData.sessions 的 min 派生，
+   周一 00:00 起算（周一清空语义纯靠派生，不动历史数据）。
+   ============================================================ */
+var JarModule = (function(){
+  var ready=false, active=false, el=null, lastScale=1, tiltOn=false;
+  var tiltMark={x:null,y:null,t:0};
+
+  function weekStartTs(){
+    var d=new Date(), day=(d.getDay()+6)%7; /* 周一=0 */
+    d.setHours(0,0,0,0); d.setDate(d.getDate()-day);
+    return d.getTime();
+  }
+  function weekSessions(){
+    if(!pomoData || !Array.isArray(pomoData.sessions)) return [];
+    var ws=weekStartTs(), now=Date.now()+60000;
+    return pomoData.sessions.filter(function(s){
+      var t=new Date(s.ts).getTime();
+      return t>=ws && t<=now;
+    });
+  }
+  function weekMins(){ return weekSessions().map(function(s){ return s.min||25; }); }
+  function measure(){
+    return { w:Math.max(el?el.clientWidth:0,240), h:Math.max(el?el.clientHeight:0,90) };
+  }
+  /* 罐内容积自适应：目标填充率 42%，几十颗时整体缩小而不是顶穿罐盖 */
+  function scaleFor(arr){
+    var g=measure(), sum=0;
+    for(var i=0;i<arr.length;i++){ var s=TomatoPhysics.baseSize(arr[i]), r=s*.36; sum+=Math.PI*r*r; }
+    if(!sum) return 1;
+    var k=Math.sqrt((g.w*g.h*0.42)/sum);
+    return Math.max(.40, Math.min(1, k));
+  }
+  function paintStats(){
+    var arr=weekMins();
+    var sumMin=arr.reduce(function(a,b){ return a+(Number(b)||0); },0);
+    var e1=document.getElementById('pgWeek'); if(e1) e1.textContent=arr.length;
+    var e2=document.getElementById('pgWeekMin'); if(e2) e2.textContent=sumMin;
+    var e3=document.getElementById('pgJarStreak'); if(e3) e3.textContent=(pomoData&&pomoData.streak)||0;
+  }
+  /* 与会话记录对齐（幂等）：多出来就补落，变少（跨周翻页）就重建 */
+  function sync(){
+    if(!ready||!el) return;
+    var arr=weekMins(), cur=TomatoPhysics.getCount(), k=scaleFor(arr);
+    if(arr.length===cur){ paintStats(); return; }
+    if(arr.length>cur && Math.abs(k-lastScale)<=0.08){
+      for(var i=cur;i<arr.length;i++) TomatoPhysics.dropOne(arr[i], k);
+    }else{
+      TomatoPhysics.rebuild(arr, k);
+    }
+    lastScale=k;
+    paintStats();
+  }
+  function activate(){
+    var box=document.getElementById('pomoJar');
+    if(!box || !box.clientWidth){ return; } /* 还没显示出来就别 init，否则坐标全零 */
+    if(el!==box){
+      el=box; TomatoPhysics.init(box); ready=true;
+      lastScale=scaleFor(weekMins());
+      TomatoPhysics.rebuild(weekMins(), lastScale);
+    }else{
+      sync(); TomatoPhysics.start();
+    }
+    active=true;
+    paintStats();
+    startTilt();
+    /* 进罐轻晃一下（power .55：只唤醒不惊吓，3 秒内收敛） */
+    setTimeout(function(){ if(active){ try{ TomatoPhysics.shake(.55); }catch(e){} } }, 80);
+  }
+  function deactivate(){
+    active=false;
+    try{ TomatoPhysics.pause(); }catch(e){}
+    stopTilt();
+  }
+  function drop(min){
+    /* sessions 已经含本次记录，交给 sync() 补齐这一颗（多退少补 + 按需修正整体尺寸）。
+       罐子没激活就直接返回——切过去时 activate() 会 sync 一次，不会漏也不会重复。 */
+    if(ready && active) sync();
+  }
+  function onOrient(e){
+    if(!active) return;
+    var now=Date.now();
+    if(now-tiltMark.t<90) return; /* 节流 90ms：别每秒 60 次唤醒物理 */
+    tiltMark.t=now;
+    var gm=Math.max(-1,Math.min(1,(e.gamma||0)/50));
+    var bt=(e.beta||0);
+    var gx=gm*BASEG_X();
+    var gy=TomatoPhysics.BASEG*(1+Math.max(-.55,Math.min(.55,(bt-45)/90)));
+    if(tiltMark.x!==null && Math.abs(gx-tiltMark.x)<.05 && Math.abs(gy-tiltMark.y)<.05) return;
+    tiltMark.x=gx; tiltMark.y=gy;
+    TomatoPhysics.setGravity(gx,gy);
+  }
+  function BASEG_X(){ return TomatoPhysics.BASEG*1.05; }
+  function startTilt(){
+    if(tiltOn) return;
+    tiltOn=true;
+    try{
+      if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function'){
+        DeviceOrientationEvent.requestPermission().then(function(r){
+          if(r==='granted' && active) window.addEventListener('deviceorientation', onOrient);
+          else tiltOn=false;
+        }).catch(function(){ tiltOn=false; });
+      }else{
+        window.addEventListener('deviceorientation', onOrient);
+      }
+    }catch(e){ tiltOn=false; }
+  }
+  function stopTilt(){
+    tiltOn=false;
+    try{ window.removeEventListener('deviceorientation', onOrient); }catch(e){}
+    tiltMark.x=null; tiltMark.y=null;
+    try{ TomatoPhysics.setGravity(0, TomatoPhysics.BASEG); }catch(e){} /* 复位，别把倾斜姿态留到下次 */
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ if(active){ try{ TomatoPhysics.pause(); }catch(e){} } }
+    else if(active){ try{ TomatoPhysics.start(); }catch(e){} }
+  });
+  return {
+    activate:activate, deactivate:deactivate, drop:drop, refresh:paintStats,
+    shake:function(p){ try{ TomatoPhysics.shake(p||.9); }catch(e){} },
+    isActive:function(){ return active; }
+  };
+})();
+
+/* 下半屏 tab 切换：小园 / 番茄罐互斥。切走罐子必须先停 rAF 再隐藏，
+   否则容器尺寸变 0，位置会被算坏（返回时整罐挤到左上角）。 */
+var pomoTabCur = 'garden';
+function pomoSwitchTab(tab, ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  var prev = pomoTabCur;
+  var isJar = (tab==='jar');
+  pomoTabCur = isJar ? 'jar' : 'garden';
+  if(prev==='jar' && !isJar){ try{ JarModule.deactivate(); }catch(e){ console.error(e); } }
+  var gv=document.getElementById('pgViewGarden'), jv=document.getElementById('pgViewJar');
+  var gh=document.getElementById('pgHeadGarden');
+  var tg=document.getElementById('pomoTabGarden'), tj=document.getElementById('pomoTabJar');
+  if(gv) gv.style.display = isJar ? 'none' : '';
+  if(jv) jv.style.display = isJar ? '' : 'none';
+  if(gh) gh.style.display = isJar ? 'none' : 'flex';
+  if(tg){ tg.classList.toggle('on', !isJar); tg.setAttribute('aria-selected', String(!isJar)); }
+  if(tj){ tj.classList.toggle('on', isJar); tj.setAttribute('aria-selected', String(isJar)); }
+  if(isJar && prev!=='jar'){ try{ JarModule.activate(); }catch(e){ console.error(e); } }
+  if(navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
+}
+function jarPoke(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  try{ JarModule.shake(.9); }catch(e){}
+  if(navigator.vibrate){ try{ navigator.vibrate(14); }catch(e){} }
+}
+
+/* ---------- 专注时保持亮屏（安卓 Chrome / PWA 原生支持） ----------
+   ⚠️ 小米 MIUI / HyperOS 的「省电模式」会直接拒掉 request，所以必须让用户看得见结果：
+   拿到锁才亮 ☀️，被拒就在阶段位上不显示，并提示一次，免得他以为在亮屏其实早息屏了。 */
+var pomoWakeLock = null;
+var pomoWakePending = false;   // 正在申请：连点开始/暂停不许叠两次 request
+var pomoWakeWarned = false;    // 失败提示只弹一次，别每次开始都吵
+var pomoWakeSeq = 0;           // 申请代次：切后台时 Promise 可能永远不 settle，靠它作废在途请求
+function pomoWakeBadge(){
+  try{
+    const el = document.getElementById('pomoPhase');
+    if(!el) return;
+    const on = pomoWakeLock && !pomoWakeLock.released && pomo.phase==='focus' && pomo.running;
+    el.classList.toggle('wl-on', !!on);
+  }catch(e){}
+}
+function pomoWakeRequest(){
+  try{
+    if(!('wakeLock' in navigator)){ pomoWakeBadge(); return; }
+    if(pomoWakeLock && !pomoWakeLock.released) return;
+    if(pomoWakePending) return;
+    pomoWakePending = true;
+    var seq = ++pomoWakeSeq;
+    // 申请途中切后台时 Promise 可能永远不 settle：3 秒后放行，别把 pending 卡死
+    setTimeout(function(){ if(pomoWakeSeq===seq) pomoWakePending=false; }, 3000);
+    navigator.wakeLock.request('screen').then(function(l){
+      if(pomoWakeSeq!==seq){ try{ l.release(); }catch(e){} return; } // 已被后来的 release 作废，别留下野锁
+      pomoWakePending = false;
+      pomoWakeLock = l;
+      l.addEventListener('release', function(){
+        if(pomoWakeLock===l){ pomoWakeLock=null; pomoWakeBadge(); }
+      });
+      pomoWakeBadge();
+    }).catch(function(){
+      if(pomoWakeSeq!==seq) return;
+      pomoWakePending = false;
+      pomoWakeLock = null;
+      pomoWakeBadge();
+      if(!pomoWakeWarned){
+        pomoWakeWarned = true;
+        try{ toast('系统没放行屏幕常亮，可能中途自动息屏'); }catch(e){}
+      }
+    });
+  }catch(e){ pomoWakePending = false; }
+}
+function pomoWakeRelease(){
+  pomoWakePending = false;
+  pomoWakeSeq++;               // 作废在途申请
+  if(pomoWakeLock){ try{ pomoWakeLock.release(); }catch(e){} pomoWakeLock=null; }
+  pomoWakeBadge();
+}
+
 /* ---------- 完成记录：叶子 / 任务联动 / 连续天数 ---------- */
 function pomoRecordFocus(){
   const d = pomoDurations();
@@ -21886,6 +22385,8 @@ function pomoRecordFocus(){
   pomoData.sessions.push(rec);
   ensurePomoGarden();
   pomoData.garden.push({ id:'p'+Date.now(), level:1, species:pickPomoSpecies(1), kind:rec.kind, min:rec.min, ts:rec.ts });
+  // 番茄罐：本周落一颗（尺寸由本次专注分钟数决定）
+  try{ JarModule.drop(rec.min); }catch(e){ console.error(e); }
   const today = todayStr();
   if(pomoData.lastDate !== today){
     const y = new Date(); y.setDate(y.getDate()-1);
@@ -21952,6 +22453,7 @@ function pomoNotify(wasFocus){
 }
 
 /* ---------- UI 绘制 ---------- */
+function phaseTxt(){ return document.getElementById('pomoPhaseTxt') || document.getElementById('pomoPhase'); }
 function paintPhase(phase){
   const el = document.getElementById('pomoPhase');
   const fg = document.getElementById('pomoFg');
@@ -21960,9 +22462,9 @@ function paintPhase(phase){
   if(mask) mask.classList.toggle('break-mode', phase!=='focus');
   const stroke = phase==='focus' ? 'url(#pomoGradFocus)' : 'url(#pomoGradBreak)';
   if(phase==='focus'){
-    el.textContent = '专注'; el.classList.remove('break');
+    phaseTxt().textContent = '专注'; el.classList.remove('break');
   }else{
-    el.textContent = phase==='long' ? '长休息' : '短休息'; el.classList.add('break');
+    phaseTxt().textContent = phase==='long' ? '长休息' : '短休息'; el.classList.add('break');
   }
   fg.setAttribute('stroke', stroke);
   if(glow) glow.setAttribute('stroke', stroke);
@@ -21982,6 +22484,7 @@ function renderPomoIdle(){
     : (t ? `将专注：${String(t.title).slice(0,14)}` : '选好节奏，开始专注');
 }
 function pomoUI(){
+  pomoWakeBadge(); // 徽标跟着 phase/running 走，暂停立刻灭
   const main = document.getElementById('pomoMainBtn');
   const skip = document.getElementById('pomoSkipBtn');
   const end = document.getElementById('pomoEndBtn');
@@ -22199,9 +22702,11 @@ function renderGarden(animateId){
   document.getElementById('pgToday').textContent = todayN;
   document.getElementById('pgStreak').textContent = pomoData.streak||0;
   document.getElementById('pgMin').textContent = totalMin;
+  // 头行让位给 tab 条，文案压短（原「已收集 N 片叶子」在 360px 屏会被省略号截断）
   document.getElementById('pgCount').textContent = pomoData.sessions.length
-    ? `已收集 ${pomoData.sessions.length} 片叶子`
-    : '还没叶子，完成一个番茄试试';
+    ? `${pomoData.sessions.length} 片叶子`
+    : '还没叶子';
+  try{ JarModule.refresh(); }catch(e){ console.error(e); } // 罐子页三列统计跟着刷新
 }
 
 /* ---------- 小园氛围彩蛋：日夜随真实时间 + 生物访客 ---------- */
@@ -22431,6 +22936,7 @@ function miniLeafSVG(i){
 function pokeGarden(ev){
   const scene = document.getElementById('pgScene');
   if(!scene) return;
+  if(pomoTabCur!=='garden') return; // 罐子 tab 下不刮风（避免看不见的吐司和飞叶）
   if(pomoMergeMode){ pomoSel = []; renderGarden(); return; } // 合成模式下点空白=取消选择
   scene.classList.remove('excited'); void scene.offsetWidth; scene.classList.add('excited');
   if(navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
@@ -22561,13 +23067,16 @@ function showPomoEggBtn(ready){
   if(!btn) return;
   // 只在番茄钟页面显示：页面没开就不亮（完成后台生成时先存着，进页面再亮）
   const page = document.getElementById('pomoMask');
-  if(!page || !page.classList.contains('show')){ btn.style.display = 'none'; return; }
+  if(!page || !page.classList.contains('show')){ btn.style.display = 'none'; if(page) page.classList.remove('egg-on'); return; }
   btn.style.display = 'flex';
+  page.classList.add('egg-on');
   btn.classList.toggle('ready', !!ready);
 }
 function hidePomoEggBtn(){
   const b = document.getElementById('pomoEggBtn');
   if(b){ b.style.display = 'none'; b.classList.remove('ready'); }
+  const page = document.getElementById('pomoMask');
+  if(page) page.classList.remove('egg-on');
 }
 function refreshPomoEggBtn(){
   if(pomoData && pomoData.egg) showPomoEggBtn(!!pomoData.egg.text);
