@@ -21821,6 +21821,32 @@ let pomoMergeMode = false;   // 合成模式开关
 let pomoSel = [];            // 合成模式已选中的植物 id（最多 3 个）
 let pomo = { phase:'idle', running:false, paused:false, endTs:0, remainMs:0, totalMs:0, cycle:0, taskId:null, pendingNext:null, timer:null };
 
+/* ---------- 运行态快照（2026-12-03） ----------
+   以前番茄进度只活在内存 `pomo` 里：PWA 被系统杀掉、闪退、或者手滑关掉，这一段就彻底蒸发，
+   重开是从头开始的「准备」——用户原话「一不小心闪退了，或者关掉了，这个就不作数了」。
+   现在每次开始 / 暂停 / 恢复都把「这一段怎么算」写成一条快照。存的是**绝对时间戳 endTs**，
+   所以中间关了多久都不影响；下次启动由 pomoLiveRestore() 接着算：
+     · 还没到终点 → 续上计时（提示还剩多少）
+     · 离开期间已经走完 → 补上这一笔账（长叶子 / 落罐 / 连击），再回 idle
+   ⚠️ 快照单独一个键，绝不混进 `pomoData`：那个对象要参与备份/恢复/导出，
+      塞临时字段进去会让所有对结构敏感的地方（云端快照、配置档）跟着改。
+   ⚠️ 2 小时以上的旧账直接丢弃：既不续也不补结算。一次专注最长 60 分钟，
+      隔了半天再打开突然"完成"一个番茄，比丢掉更让人莫名其妙。 */
+const POMO_LIVE_KEY = 'mhm_pomo_live';
+const POMO_LIVE_MAX_AGE = 2*3600e3;
+function pomoLiveSave(){
+  try{
+    if(pomo.phase==='idle' || pomo.phase==='between'){ localStorage.removeItem(POMO_LIVE_KEY); return; }
+    localStorage.setItem(POMO_LIVE_KEY, JSON.stringify({
+      v:1, phase:pomo.phase, running:!!pomo.running, paused:!!pomo.paused,
+      endTs:pomo.endTs||0, remainMs:pomo.remainMs||0, totalMs:pomo.totalMs||0,
+      cycle:pomo.cycle||0, taskId:pomo.taskId||null, preset:pomoPresetKey,
+      savedAt:Date.now()
+    }));
+  }catch(e){ console.error(e); }
+}
+function pomoLiveClear(){ try{ localStorage.removeItem(POMO_LIVE_KEY); }catch(e){} }
+
 function loadPomoData(){
   let d = null;
   try{ d = JSON.parse(localStorage.getItem(POMO_KEY)||'null'); }catch(e){}
@@ -21881,6 +21907,58 @@ function initPomo(){
       if(pomo.phase==='focus') pomoWakeRequest(); // 回前台：系统已自动释放，重新申请
     }
   });
+  /* 放在最后：会覆盖上面 renderPomoIdle 画出来的「准备」态 */
+  try{ pomoLiveRestore(); }catch(e){ console.error(e); }
+}
+
+/* 启动时接上上次那一段（实现说明见 POMO_LIVE_KEY 那一段注释） */
+function pomoLiveRestore(){
+  let L = null;
+  try{ L = JSON.parse(localStorage.getItem(POMO_LIVE_KEY)||'null'); }catch(e){}
+  if(!L || !L.phase || L.phase==='idle' || L.phase==='between'){ return false; }
+  const now = Date.now();
+  /* 判「旧」的锚点：跑着的看终点，暂停中的看存盘时刻 */
+  const anchor = L.running ? (L.endTs||L.savedAt||0) : (L.savedAt||0);
+  if(!anchor || now-anchor > POMO_LIVE_MAX_AGE){ pomoLiveClear(); return false; }
+
+  /* 节奏按当时那个来：用户可能已经换过预设，用现在的算会把 25 分钟记成 50 */
+  if(L.preset && (L.preset==='custom' || POMO_PRESETS[L.preset])) pomoPresetKey = L.preset;
+  pomo.cycle = L.cycle||0;
+  if(L.taskId && Array.isArray(tasks) && tasks.some(t=>t.id===L.taskId)) pomo.taskId = L.taskId;
+  pomo.totalMs = L.totalMs || 0;
+
+  if(L.running && L.endTs && now >= L.endTs){
+    /* 离开期间已经跑过终点 ⇒ 这一段其实完成了，补上账再回准备态。
+       先清快照再记账：万一记账过程中又被杀掉，不会下次再来一遍。 */
+    pomo.phase = L.phase;
+    pomoLiveClear();
+    const wasFocus = (L.phase==='focus');
+    if(wasFocus){ pomo.cycle = (L.cycle||0)+1; try{ pomoRecordFocus(); }catch(e){ console.error(e); } }
+    pomo.phase='idle'; pomo.running=false; pomo.paused=false;
+    pomo.pendingNext = null; pomo.endTs=0; pomo.remainMs=0;
+    pomoUI();
+    setTimeout(()=>{ toast(wasFocus ? '上一段专注已经跑完了，已经记上 🌱' : '刚才的休息已经结束啦'); }, 800);
+    return true;
+  }
+
+  pomo.phase = L.phase;
+  pomo.running = !!L.running;
+  pomo.paused = !pomo.running;
+  pomo.endTs = pomo.running ? L.endTs : 0;
+  pomo.remainMs = pomo.running ? Math.max(0, L.endTs-now) : (L.remainMs||pomo.totalMs||0);
+  pomo.pendingNext = null;
+  clearInterval(pomo.timer);
+  if(pomo.running) pomo.timer = setInterval(pomoTick, 250);
+  pomoUI();
+  pomoPaint(pomo.remainMs);
+  const mm = Math.floor(pomo.remainMs/60000);
+  const ss = String(Math.floor(pomo.remainMs%60000/1000)).padStart(2,'0');
+  setTimeout(()=>{
+    toast(pomo.running
+      ? `接着上次的专注，还剩 ${mm}:${ss}`
+      : `上次停在 ${mm}:${ss}，点「继续」接着来`);
+  }, 800);
+  return true;
 }
 
 /* ---------- 打开 / 关闭 ---------- */
@@ -21892,6 +21970,8 @@ function openPomodoro(){
   gardenTimePhase();  // 打开小园时校准时段（夜晚/晨光即时生效）
   gardenWeather();    // 打开小园时同步真实天气（雨天即时生效）
   if(pomo.phase==='idle') renderPomoIdle();
+  /* 关机/闪退回来接着跑的那段，进页面时补申请一次亮屏（系统早把锁收走了） */
+  if(pomo.running && pomo.phase==='focus') pomoWakeRequest();
   refreshPomoEggBtn(); // 有未看的彩蛋就在番茄钟页里亮出 🥚
   // 上次停在番茄罐就接着看罐子：等一整帧让容器有尺寸再激活（否则测到 0×0）
   if(pomoTabCur==='jar') requestAnimationFrame(()=>{ try{ JarModule.activate(); }catch(e){ console.error(e); } });
@@ -21976,6 +22056,7 @@ function pomoBindTask(v){
   pomo.taskId = v || null;
   pomoData.lastTaskId = pomo.taskId; savePomoData();
   if(pomo.phase==='idle') renderPomoIdle();
+  else pomoLiveSave();      // 跑到一半换任务：快照里的归属也要跟着改，否则补结算记到旧任务上
   renderPomoMenu('tasks');   // 菜单停在任务页，勾选状态跟着变
 }
 
@@ -22056,6 +22137,7 @@ function pomoToggle(){
   }
   if(pomo.running && pomo.phase==='focus') pomoWakeRequest(); else pomoWakeRelease();
   pomoUI();
+  pomoLiveSave(); // 暂停要把 remainMs 冻住、继续要把新的 endTs 写进去
 }
 function pomoStartPhase(phase){
   const d = pomoDurations();
@@ -22076,6 +22158,7 @@ function pomoStartPhase(phase){
   pomoTide(0, true); // 新一段从底部重新蓄水
   pomoUI();
   pomoPaint(pomo.remainMs);
+  pomoLiveSave(); // 立刻落盘：这一秒被系统杀掉也能接上
 }
 function pomoTick(){
   const remain = pomo.endTs - Date.now();
@@ -22086,6 +22169,9 @@ function pomoTick(){
 function pomoPhaseDone(){
   clearInterval(pomo.timer);
   pomo.running = false; pomo.paused = false;
+  /* 先清快照再记账：万一记账途中被系统杀掉，下次启动不会把同一段再结算一遍。
+     （auto 连跑时紧接着的 pomoStartPhase 会写一条新的） */
+  pomoLiveClear();
   pomoWakeRelease();
   const wasFocus = pomo.phase==='focus';
   if(wasFocus){ pomo.cycle++; pomoRecordFocus(); }
@@ -22112,6 +22198,7 @@ function pomoSkip(){
   if(pomo.phase==='idle') return;
   clearInterval(pomo.timer);
   pomo.running = false; pomo.paused = false;
+  pomoLiveClear(); // 跳过＝这一段作废，别留快照让人回来"接着跳过"
   pomoWakeRelease();
   // 跳过不计成果（不长叶子、不计入 cycle）
   const d = pomoDurations();
@@ -22126,6 +22213,7 @@ function pomoEnd(){
   const doReset = ()=>{
     clearInterval(pomo.timer);
     pomo.phase='idle'; pomo.running=false; pomo.paused=false; pomo.cycle=0; pomo.pendingNext=null;
+    pomoLiveClear(); // 主动结束＝用户不要了，快照一并清掉，下次不要自己接回来
     pomoWakeRelease();
     pomoUI();
     toast('本次番茄已结束');
