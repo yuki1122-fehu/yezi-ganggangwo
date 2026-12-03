@@ -3902,14 +3902,14 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
         <label>自定义主题内容</label>
         <input type="text" id="psEggCustom" maxlength="60" placeholder="例如：关于小猫的暖心小故事">
       </div>
-      <label style="margin-top:18px;">白噪音（Web Audio 实时合成，零音频文件）</label>
+      <label style="margin-top:18px;">环境音（内置音频，循环播放）</label>
       <select id="psNoise">
         <option value="off">关闭</option>
-        <option value="pink">粉噪 · 专注</option>
         <option value="rain">雨声 · 治愈</option>
         <option value="fire">篝火 · 冬夜</option>
+        <option value="pink">轻音乐 · 专注</option>
       </select>
-      <label>白噪音音量</label>
+      <label>环境音音量</label>
       <input type="range" id="psNoiseVol" min="0" max="100" value="50" style="width:100%;accent-color:var(--green-mid);">
       <p class="hint" style="font-size:11px;color:var(--ink-soft);margin:10px 0 0;line-height:1.6;">「AI 全新生成」= 每次都是模型现写的，严格跟随你在助理设置里自定义的性格；「内置彩蛋」= 用本地彩蛋库（离线也能用）。自定义主题需要选「AI 全新生成」。</p>
     </div><!-- /pane pomo -->
@@ -21906,6 +21906,11 @@ function initPomo(){
       pomoTick();
       if(pomo.phase==='focus') pomoWakeRequest(); // 回前台：系统已自动释放，重新申请
     }
+    /* 环境音被系统掐掉（省电模式 / 被别的 App 抢媒体焦点）后，回前台自动续上。
+       没有手势时 play() 仍可能被拒，静默处理即可，不弹错。 */
+    if(!document.hidden && noiseAudio && noiseAudio.paused && noiseType()!=='off' && !noiseAudioFail[noiseType()]){
+      try{ const p = noiseAudio.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
   });
   /* 放在最后：会覆盖上面 renderPomoIdle 画出来的「准备」态 */
   try{ pomoLiveRestore(); }catch(e){ console.error(e); }
@@ -23459,10 +23464,45 @@ function closePomoEgg(){
   hidePomoEggBtn();
 }
 
-/* ---------- 白噪音（Web Audio 实时合成：粉噪 / 雨声 / 篝火，零音频文件离线可用） ---------- */
-let noiseCtx = null, noiseNodes = null, noiseCrackle = null;
+/* ---------- 环境音：内置 mp3 循环播放（2026-12-03 换源）+ 实时合成白噪音作离线兜底 ----------
+   ⚠️ 三档的 value 沿用历史 key（rain / fire / pink）：pomoData.settings.noise 里存的就是它们，
+   改 key 就得写数据迁移；'pink' 现在指向「轻音乐」，语义靠 NOISE_TRACK 这层映射兜住。 */
+const NOISE_TRACK = { rain:'audio/bgm-rain.mp3', fire:'audio/bgm-fire.mp3', pink:'audio/bgm-music.mp3' };
+let noiseAudio = null, noiseAudioKey = '', noiseAudioFail = {}, noisePrefetched = {};
+let noiseCtx = null, noiseNodes = null, noiseCrackle = null;   // 合成兜底用
+
 function noiseType(){ return (pomoData && pomoData.settings) ? (pomoData.settings.noise || 'off') : 'off'; }
 function noiseVol(){ const v = (pomoData && pomoData.settings && pomoData.settings.noiseVol!=null) ? pomoData.settings.noiseVol : 50; return (v/100)*0.7; }
+
+function noiseEnsureAudio(){
+  if(noiseAudio) return noiseAudio;
+  const a = new Audio();
+  a.loop = true;          // 文件已在 ffmpeg 里做过等功率交叉淡化，接缝听不出来
+  a.preload = 'auto';
+  a.addEventListener('playing', function(){
+    /* 播起来之后再静默补一份「完整文件」进 SW 缓存：
+       ① <audio> 发的是 Range 请求，拿回 206 片段，SW 不能缓存（缓存了下次就只播一段）
+       ② 补这一次普通 GET 后，之后没网也能循环 */
+    const key = noiseAudioKey, url = NOISE_TRACK[key];
+    if(!url || noisePrefetched[key]) return;
+    noisePrefetched[key] = 1;
+    try{ fetch(url, {cache:'force-cache'}).catch(function(){}); }catch(e){}
+  });
+  a.addEventListener('error', function(){
+    const t = noiseAudioKey;
+    if(!t || noiseAudioFail[t]) return;   // 同一次会话只提示一次，别每次存设置都弹
+    noiseAudioFail[t] = 1;
+    noiseStopAudio();
+    toast('环境音没加载出来，先用合成音顶一下');
+    applyNoiseSynth(t);
+  });
+  noiseAudio = a;
+  return a;
+}
+function noiseStopAudio(){
+  if(noiseAudio){ try{ noiseAudio.pause(); }catch(e){} }  // 不置 src=''：保留缓冲，切回来秒开
+}
+
 function noiseBuffer(ctx, seconds, pink){
   const buf = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate*seconds)), ctx.sampleRate);
   const d = buf.getChannelData(0);
@@ -23498,10 +23538,30 @@ function noiseCrackleBurst(){ // 篝火噼啪：随机短爆音 + 带通
 function applyNoise(){
   const type = noiseType();
   if(type==='off'){ noiseStop(); return; }
+  const url = NOISE_TRACK[type];
+  if(!url || noiseAudioFail[type]){ applyNoiseSynth(type); return; }   // 未知档位 / 之前加载失败 ⇒ 走合成
+  try{
+    const a = noiseEnsureAudio();
+    if(noiseAudioKey !== type){
+      noiseStopSynth();       // 合成兜底让位，别两个一起响
+      a.pause();
+      a.src = url;
+      noiseAudioKey = type;
+      a.load();               // 换源后显式 load，某些内核不会自动重载
+    }
+    a.volume = Math.min(1, Math.max(0, noiseVol()));
+    const p = a.play();
+    if(p && p.catch) p.catch(function(){ /* 没手势/被系统拦：静默，别弹错打断用户 */ });
+    return;
+  }catch(e){ applyNoiseSynth(type); return; }
+}
+
+function applyNoiseSynth(type){   // 兜底：原来的 Web Audio 实时合成
+  if(type==='off'){ noiseStopSynth(); return; }
   try{
     if(!noiseCtx) noiseCtx = new (window.AudioContext||window.webkitAudioContext)();
     if(noiseCtx.state==='suspended'){ try{ noiseCtx.resume(); }catch(e){} }
-    noiseStop();
+    noiseStopSynth();
     const ctx = noiseCtx;
     const master = ctx.createGain(); master.gain.value = noiseVol();
     master.connect(ctx.destination);
@@ -23534,6 +23594,10 @@ function applyNoise(){
   }catch(e){ console.error('noise:', e); }
 }
 function noiseStop(){
+  noiseStopAudio();
+  noiseStopSynth();
+}
+function noiseStopSynth(){
   if(noiseCrackle){ clearInterval(noiseCrackle); noiseCrackle = null; }
   if(noiseNodes){
     try{ noiseNodes.src.stop(); noiseNodes.master.disconnect(); if(noiseNodes.lfo) noiseNodes.lfo.stop(); }catch(e){}
