@@ -23531,7 +23531,10 @@ function noiseCrackleBurst(){ // 篝火噼啪：随机短爆音 + 带通
     const s = ctx.createBufferSource(); s.buffer = buf;
     const bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 1200+Math.random()*2800; bp.Q.value = 1.3;
     const g = ctx.createGain(); g.gain.value = 0.4+Math.random()*0.6;
-    s.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    /* 走 master 而不是直连 destination：① 音量跟随设置 ② master.disconnect 能立刻静音，
+       不会出现「已经关了还噼啪一声」 */
+    const out = (noiseNodes && noiseNodes.master) ? noiseNodes.master : ctx.destination;
+    s.connect(bp); bp.connect(g); g.connect(out);
     s.start();
   }catch(e){}
 }
@@ -23559,6 +23562,9 @@ function applyNoise(){
 function applyNoiseSynth(type){   // 兜底：原来的 Web Audio 实时合成
   if(type==='off'){ noiseStopSynth(); return; }
   try{
+    /* ⚠️ 必须先停 mp3：走出兜底可能是「另一档的 mp3 正在播、这一档加载失败」，
+       不 paus 就会两路声音叠在一起（合成雨声 + 上一档篝火同时响）。 */
+    noiseStopAudio();
     if(!noiseCtx) noiseCtx = new (window.AudioContext||window.webkitAudioContext)();
     if(noiseCtx.state==='suspended'){ try{ noiseCtx.resume(); }catch(e){} }
     noiseStopSynth();
@@ -23596,13 +23602,19 @@ function applyNoiseSynth(type){   // 兜底：原来的 Web Audio 实时合成
 function noiseStop(){
   noiseStopAudio();
   noiseStopSynth();
+  /* 把 AudioContext 一起挂起：只 stop 节点的话，上下文仍是 running，
+     系统层面那条音频输出流会一直挂着（耳机指示灯不灭 / 进程一直占着音频设备）。 */
+  try{ if(noiseCtx && noiseCtx.state==='running' && noiseCtx.suspend) noiseCtx.suspend(); }catch(e){}
 }
 function noiseStopSynth(){
   if(noiseCrackle){ clearInterval(noiseCrackle); noiseCrackle = null; }
-  if(noiseNodes){
-    try{ noiseNodes.src.stop(); noiseNodes.master.disconnect(); if(noiseNodes.lfo) noiseNodes.lfo.stop(); }catch(e){}
-    noiseNodes = null;
-  }
+  if(!noiseNodes) return;
+  const n = noiseNodes;
+  noiseNodes = null;      // 先清引用：下面任何一个 stop 抛异常，都不会留下「半死」状态
+  try{ n.src.stop(); }catch(e){}
+  try{ if(n.lfo) n.lfo.stop(); }catch(e){}
+  try{ n.master.gain.value = 0; }catch(e){}
+  try{ n.master.disconnect(); }catch(e){}
 }
 
 /* ---------- 伴学语音（Web Speech API：iOS「婷婷」/ Android 中文声线，声线=音高×语速） ---------- */
