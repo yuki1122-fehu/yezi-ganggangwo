@@ -62,7 +62,10 @@ self.addEventListener('fetch', function(e){
     caches.match(req).then(function(hit){
       if (hit) return hit;
       return fetch(req).then(function(res){
-        if (res.ok){
+        /* ⚠️ 2026-12-03：只缓存完整响应。<audio>/<video> 带 Range 头，拿回的是 206 片段，
+           把片段存进缓存 ⇒ 下次播放只播到片段末尾就断（时长也变成片段长）。
+           环境音的离线副本由页面在 playing 事件后补一次普通 GET 来落缓存。 */
+        if (res.ok && res.status === 200){
           var copy = res.clone();
           caches.open(CACHE).then(function(c){ c.put(req, copy); });
         }
