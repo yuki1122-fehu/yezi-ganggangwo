@@ -2198,6 +2198,11 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 }
 #pomoMask.show{display:flex;animation:pageIn .48s var(--ease) both;}
 /* 液态光晕层：绿（专注）/ 暖杏（休息）双图层淡入淡出 + 慢速漂移 */
+/* 装饰层外壳：只负责裁剪（理由见 HTML 里的注释）。
+   ⚠️ 光有 overflow:hidden 裁不住 —— 子元素是 position:fixed，它的包含块本来是视口
+   （又被 mask 的 transform 拐成 mask），压根不认这个祖先的 overflow。
+   必须加 contain:paint，让 deco 自己成为 fixed 后代的包含块，溢出才会被裁在这里。 */
+.pomo-deco{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:paint;}
 .pomo-aurora{
   position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;
   pointer-events:none;filter:blur(20px);opacity:0;transition:opacity 1.2s var(--ease);
@@ -2271,9 +2276,13 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 }
 .pomo-iconbtn:active{transform:scale(.88);background:linear-gradient(145deg, rgba(255,255,255,.85), rgba(165,192,162,.35));}
 
+/* 竖屏比例（12-04）：上半屏改为「视觉主角」，占满除小园卡片以外的全部高度，
+   数字在其间垂直居中；小园固定 35vh 退成配角。之前 stage 是 flex:0 0 auto（只包内容），
+   小园 flex:1 吃光剩余空间长到 550px，数字挤成一小块 —— 主次完全反过来。 */
 .pomo-stage{
-  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
-  padding:clamp(8px,2.6vh,26px) 20px 4px;
+  flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(20px,4.5vh,42px) 20px clamp(14px,3vh,26px);
+  min-height:44vh;
 }
 /* ---------- 番茄钟主界面（2026-12-03 极简化重构） ----------
    进度不再是环，改成整页背景水位（.pomo-tide）：底部浅色波纹随时间上涨，涨满即本轮结束。
@@ -2294,42 +2303,88 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   transform:translate3d(0,calc((1 - var(--tide,.04)) * 100%),0);
   transition:transform .9s linear, opacity .9s linear;
   will-change:transform,opacity;
-  opacity:calc(.74 + var(--tide,0) * .26); /* 越满越浓，涨满时整页变绿 */
+  opacity:calc(.84 + var(--tide,0) * .16); /* 越满越浓，涨满时整页变绿 */
 }
 /* 切阶段瞬间归零：不加这个会看到水位从满格「退潮」回底部，像倒放 */
 .pomo-tide.snap .tide-clip{transition:none;}
 .tide-body{
-  position:absolute;left:0;right:0;top:34px;bottom:0;
-  background:linear-gradient(180deg, rgba(158,192,152,.40), rgba(112,150,106,.50) 46%, rgba(80,108,76,.58));
+  position:absolute;left:0;right:0;top:32px;bottom:0;
+  border-top:1px solid rgba(255,255,255,.78); /* 水面张力高光：让水波有液体边缘而不是一块色 */
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 -1px 6px rgba(255,255,255,.32);
+  /* ⚠️ 12-04 加深约 30%：番茄钟整页底本身就是淡绿（--bg + 绿 aurora + 底部绿 radial），
+     原来 .36/.48/.56 的水和背景几乎同色 —— 用户「看不清水位」的根在这里，不是卡片挡的。 */
+  background:linear-gradient(180deg, rgba(130,170,124,.56) 0%, rgba(92,138,86,.68) 48%, rgba(62,98,58,.78) 100%);
 }
 /* 水面微光：让水体不是一块死色，也不会把上面的玻璃卡衬得发闷 */
 .tide-body::after{
   content:"";position:absolute;inset:0;
   background:radial-gradient(58% 34% at 50% 0%, rgba(255,255,255,.26), transparent 72%);
 }
-.tide-wave{position:absolute;top:0;left:0;width:200%;height:36px;display:block;fill:rgba(158,192,152,.40);}
+.tide-wave{position:absolute;top:0;left:0;width:200%;height:36px;display:block;fill:rgba(146,178,140,.50);}
 .tide-wave.w1{animation:tideDrift 12s linear infinite;}
-.tide-wave.w2{opacity:.72;fill:rgba(158,192,152,.30);animation:tideDrift 7.5s linear infinite reverse;}
+.tide-wave.w2{opacity:.72;fill:rgba(146,178,140,.38);animation:tideDrift 7.5s linear infinite reverse;}
 @keyframes tideDrift{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
 /* 休息：同样的水位换成暖杏色 */
-#pomoMask.break-mode .tide-body{background:linear-gradient(180deg, rgba(233,195,145,.40), rgba(212,164,112,.50) 46%, rgba(186,134,82,.58));}
+#pomoMask.break-mode .tide-body{
+  border-top:1px solid rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 -1px 6px rgba(255,255,255,.34);
+  /* 休息态同幅加深，两态浓度必须对齐，否则切阶段时水位会「变淡一次」 */
+  background:linear-gradient(180deg, rgba(212,166,112,.56) 0%, rgba(190,138,84,.68) 48%, rgba(158,106,56,.78) 100%);
+}
 #pomoMask.break-mode .tide-wave{fill:rgba(233,195,145,.40);}
 #pomoMask.break-mode .tide-wave.w2{fill:rgba(233,195,145,.30);}
 
-/* 层级：卡片 0 < 水位 1 < 时间/按钮 2
-   卡片若压在水位之上，下半屏几乎全被它盖住，只剩 12px 边距能看到水 —— 等于没做。 */
-.pomo-garden{position:relative;z-index:0;}
+/* 层级：水位 1 < 卡片 2 = 时间/按钮 2
+   12-04 竖屏重排后卡片只有 35vh、四周留出 18/24px 水域，于是把卡片翻到水位**上面**：
+   水在卡片背后涨，玻璃的 backdrop-filter 会把水色和「水线」透上来（下半变绿、上半发白），
+   小园里的植物不再被一层半透明绿压着 —— 这就是「水垫在小园下方、不挡着」。
+   ⚠️ 旧版把卡片压在水下面（z0）是因为它当时高 550px、只剩 12px 边距能见水，压在下面等于没做进度；
+      现在卡片缩到 285px，卡片上方的舞台区 + 左右 18px + 下方 24px 全是可见水域，结论反过来。 */
+.pomo-garden{position:relative;z-index:2;}
 .pomo-top,.pomo-stage{position:relative;z-index:2;}
 
-.pomo-clock{display:flex;flex-direction:column;align-items:center;}
+.pomo-clock{display:flex;flex-direction:column;align-items:center;position:relative;}
+/* 数字柔光垫（12-04）：水位加深后，涨到 80% 以上整页变深绿，而 .pomo-time 是「深墨→深绿」渐变，
+   会和背景糊成一片。这里在时钟背后垫一层椭圆白雾 —— 不是卡片、没有边界、不参与布局，
+   只是把数字周围的底色抬亮，满水时数字依旧立得住，同时又不像贴了块白纸上去。 */
+.pomo-clock::before{
+  content:"";position:absolute;left:50%;top:50%;
+  width:min(330px,88vw);height:min(200px,26vh);
+  transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,255,255,.66), rgba(255,255,255,.30) 56%, transparent 100%);
+  filter:blur(2px);
+  /* 亮度跟着水位走：浅水时几乎看不见，涨到八成才慢慢显出来，
+     避免平时挂着一块白斑，也让「水越满、数字越亮」成为进度的一部分。 */
+  opacity:calc(.32 + var(--tide,0) * .72);
+  transition:opacity .9s linear;
+}
+/* 倒计时：杂志级宋体质感 + 适配水位涨落的通透投影（12-04）
+   ⚠️ 渐变文字走 background-clip:text ⇒ 原来的 text-shadow 必须删：
+   text-fill 透明时 text-shadow 会沿文字轮廓画出一圈灰影，把渐变糊脏。
+   通透感改由 filter:drop-shadow 承担（它吃的是 background-clip 出来的实色字形 alpha）。
+   12-04 二次调整：字号整体放大 ~24%（66→82px）当竖屏主视觉，渐变与柔光原样保留。 */
 .pomo-time{
-  font-size:clamp(54px,16vw,70px);font-weight:800;color:var(--ink);line-height:1.02;
-  letter-spacing:-2px;font-variant-numeric:tabular-nums;
-  text-shadow:0 2px 0 rgba(255,255,255,.6);
+  font-size:clamp(74px,21vw,96px);font-weight:800;line-height:1;letter-spacing:-2.5px;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(165deg,var(--ink) 20%,var(--green-dark) 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(255,255,255,.75));
+  transition:filter .4s var(--ease);
 }
 .pomo-time.done{animation:pomoPop .7s var(--ease);}
 @keyframes pomoPop{0%{transform:scale(1);}35%{transform:scale(1.07);}100%{transform:scale(1);}}
-.pomo-meta{display:flex;align-items:center;gap:9px;margin-top:5px;}
+/* 状态与节奏行：收拢成一块轻盈的磨砂小铭牌（12-04）
+   注：`.pomo-clock` 是 align-items:center 的 flex column ⇒ 这里的 inline-flex 会被 blockify，
+   宽度按内容收窄，不会被拉满整行。 */
+.pomo-meta{
+  display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:4px 14px;
+  border-radius:var(--radius-pill);
+  background:rgba(255,255,255,.42);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 8px rgba(92,115,89,.05);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
 .pomo-phase{
   display:inline-flex;align-items:center;
   font-size:var(--fs-2);font-weight:700;letter-spacing:1px;color:var(--ink-soft);
@@ -2349,31 +2404,45 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 @keyframes wlBreath{0%,100%{opacity:.5;}50%{opacity:1;}}
 
 .pomo-rhythm{
-  display:inline-flex;align-items:center;gap:2px;padding:2px 0;
-  font-size:var(--fs-2);font-weight:700;letter-spacing:.3px;color:var(--ink-soft);
-  background:none;border:none;cursor:pointer;font-family:inherit;
+  display:inline-flex;align-items:center;gap:2px;padding:2px 0 2px 8px;
+  font-size:var(--fs-2);font-weight:700;letter-spacing:.3px;color:var(--green-dark);
+  background:none;border:none;border-left:1px solid rgba(92,115,89,.16);cursor:pointer;font-family:inherit;
   transition:opacity .2s;
 }
 .pomo-rhythm:active{opacity:.55;}
 .pomo-caret{width:7px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.55;}
 .pomo-sub{
-  font-size:var(--fs-1);color:var(--ink-faint);margin-top:6px;font-weight:600;letter-spacing:.5px;
-  max-width:82%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:var(--fs-2);color:var(--ink-soft);margin-top:8px;font-weight:600;letter-spacing:.5px;
+  max-width:86%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   text-shadow:0 1px 0 rgba(255,255,255,.55);
 }
 
-.pomo-actions{display:flex;align-items:center;justify-content:center;position:relative;width:100%;max-width:340px;margin:18px 0 2px;}
+.pomo-actions{display:flex;align-items:center;justify-content:center;position:relative;width:100%;max-width:320px;margin:clamp(22px,3.8vh,34px) 0 4px;}
+/* 主控制按钮：温润玉石感 + 顶部光泽（12-04）
+   ⚠️ 顶部那道 rgba(255,255,255,.22) 渐变是「受光」不是「高光块」，删掉会退回一块死色。
+   ⚠️ 下面 .paused / .break-mode 两个状态是单层渐变，会丢掉这层光泽 —— 切状态时按钮会「变平」，
+      要一致就得把同样的首层渐变补到那两个规则里（目前按原样保留，等真机看）。 */
 .pomo-main{
-  min-width:138px;padding:12px 30px;border-radius:var(--radius-pill);
-  font-size:var(--fs-3);font-weight:800;letter-spacing:1.2px;font-family:inherit;
-  color:#fff;border:none;cursor:pointer;
-  background:linear-gradient(145deg,#6b8563,var(--green-deep) 58%,#4c6248);
-  box-shadow:0 10px 24px rgba(92,115,89,.26), inset 0 1px 0 rgba(255,255,255,.24);
-  transition:transform .16s var(--ease),box-shadow .2s var(--ease),background .35s var(--ease);
+  min-width:152px;padding:14px 36px;border-radius:var(--radius-pill);
+  font-size:var(--fs-4);font-weight:800;letter-spacing:1.5px;font-family:inherit;
+  color:#fff;border:1px solid rgba(255,255,255,.32);cursor:pointer;
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.22) 0%, transparent 45%),
+    linear-gradient(145deg,#748f6c,var(--green-deep) 55%,#4f664b);
+  box-shadow:
+    0 12px 26px rgba(92,115,89,.28),
+    inset 0 1px 1px rgba(255,255,255,.45),
+    inset 0 -2px 4px rgba(45,62,42,.25);
+  transition:transform .16s var(--ease),box-shadow .25s var(--ease),background .35s var(--ease);
 }
-.pomo-main:active{transform:scale(.95);box-shadow:0 4px 12px rgba(92,115,89,.24), inset 0 1px 0 rgba(255,255,255,.2);}
-.pomo-main.paused{background:linear-gradient(145deg,#d9ab7e,var(--warm-deep) 58%,#b07f52);box-shadow:0 10px 24px rgba(190,140,88,.26), inset 0 1px 0 rgba(255,255,255,.26);}
-#pomoMask.break-mode .pomo-main{background:linear-gradient(145deg,#e0b788,var(--warm-deep) 58%,#b98a5c);box-shadow:0 10px 24px rgba(190,140,88,.26), inset 0 1px 0 rgba(255,255,255,.26);}
+.pomo-main:active{
+  transform:scale(.95) translateY(1px);
+  box-shadow:0 5px 14px rgba(92,115,89,.24), inset 0 1px 1px rgba(255,255,255,.3);
+}
+/* 暂停 / 休息两态：配色各自保留，但必须带上与主态同款的「受光层 + 内高光」，
+   否则切状态时按钮会突然变平（transition:background .35s 会把丢层的过程演给人看）。 */
+.pomo-main.paused{background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,transparent 45%),linear-gradient(145deg,#d9ab7e,var(--warm-deep) 58%,#b07f52);box-shadow:0 12px 26px rgba(190,140,88,.28), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 4px rgba(150,100,60,.22);}
+#pomoMask.break-mode .pomo-main{background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,transparent 45%),linear-gradient(145deg,#e0b788,var(--warm-deep) 58%,#b98a5c);box-shadow:0 12px 26px rgba(190,140,88,.28), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -2px 4px rgba(150,100,60,.22);}
 /* 「···」永远贴在按钮行右端：不参与居中，主按钮才不会被推歪 */
 .pomo-more{
   position:absolute;right:0;top:50%;transform:translateY(-50%);
@@ -2495,17 +2564,32 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .egg-loading-hint{text-align:center;font-size:var(--fs-2);color:var(--ink-soft);margin-top:8px;}
 
 /* ---------- 港窝小园（会生长的动画场景） ---------- */
+/* 竖屏比例（12-04）：卡片从 flex:1（吃满剩余，实测长到 550px）改成固定 clamp(225,35vh,285)，
+   并把左右留白 12→18px、底部 10→24px 一并加大 —— 这就是「小园往里缩一缩」：
+   卡片四周让出来的那圈才是水位能被看见的地方，卡片本身仍是 z0 在水下面，
+   只是变得更小、更薄，水从它周围透出来，不再像一面墙把水全糊住。
+   ⚠️ 宽度用 calc(100% - 36px) 而不是 margin:0 18px —— 后者在宽屏（412/平板）会把卡片拉得过宽，
+      和 max-width 一起用才能既居中又限宽。 */
 .pomo-garden{
-  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
-  margin:8px 12px calc(10px + var(--safe-b));
-  border-radius:var(--radius);padding:10px 16px 8px;
-  border:1px solid transparent;
-  /* 玻璃压薄（2026-12-03）：背景水位要在卡片里透出来，太厚就只剩一片白，看不到水涨 */
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.50), rgba(255,255,255,.18)) padding-box,
-    linear-gradient(135deg, rgba(255,255,255,.85), rgba(165,192,162,.32) 45%, rgba(255,255,255,.5)) border-box;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 18px 44px rgba(92,115,89,.12);
-  backdrop-filter:blur(var(--blur-m)) saturate(175%);-webkit-backdrop-filter:blur(var(--blur-m)) saturate(175%);
+  flex:0 0 auto;height:clamp(225px,35vh,285px);display:flex;flex-direction:column;
+  width:calc(100% - 36px);max-width:430px;margin:0 auto calc(24px + var(--safe-b));
+  border-radius:var(--radius);padding:11px 15px 9px;
+  /* 定向光学层（12-04）：底用 background-color 单色，光学层走 background-image 两段变量。
+     ⚠️ 别写成 `background:` 简写 —— 简写会把 background-clip/size 一起重置，glass 变量里的
+     多层渐变会被压成一层；也别把 --glass-gloss / --glass-shade 合并成一个变量（那是全局玻璃基线）。
+     ⚠️ 底色 12-04 从 .44 提到 .62：卡片翻到水位之上当「浮着的船板」后，.44 会把背后的整片水
+     透成一层均匀绿雾 —— 既看不出水位（背后全是水，没有色差边界），又把小园里的草和统计文字压灰。
+     提到 .62 后水色只在卡片边缘若隐若现，卡片内部恢复清澈，水位改由卡片左右两侧 20px 的
+     空隙 + 卡片上方舞台区那条横贯全屏的波浪线来读 —— 那才是真正「水垫在小园外面」。 */
+  background-color:rgba(255,255,255,.62);
+  background-image:var(--glass-gloss), var(--glass-shade);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:
+    0 18px 44px rgba(92,115,89,.12),
+    inset 0 1px 0 rgba(255,255,255,.92),
+    inset 1px 0 0 rgba(255,255,255,.4),
+    inset 0 -1px 0 rgba(88,74,48,.1);
+  backdrop-filter:blur(18px) saturate(185%);-webkit-backdrop-filter:blur(18px) saturate(185%);
   cursor:pointer;transition:transform .2s var(--ease);
 }
 .pomo-garden:active{transform:scale(.985);}
@@ -2515,7 +2599,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* 两个 tab 视图都是纵向 flex 容器：卡片长高时，多出来的高度要传到场景/罐身（缺这行就只剩一片白） */
 .pg-view{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
-.pg-scene{position:relative;flex:1 1 auto;min-height:130px;overflow:hidden;}
+.pg-scene{position:relative;flex:1 1 auto;min-height:115px;overflow:hidden;}
 /* 远山 */
 .pg-hills{position:absolute;left:0;right:0;bottom:2px;width:100%;height:46px;z-index:0;}
 /* 土坡 */
@@ -2644,10 +2728,13 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .pg-hint{flex:0 0 auto;text-align:center;font-size:var(--fs-1);color:var(--ink-faint);margin-top:3px;letter-spacing:.5px;}
 
 /* ---------- 下半屏双 tab：🌱 小园 / 🍅 番茄罐 ---------- */
+/* 双 tab：内凹槽底 + 浮起的白色药丸（12-04） */
 .pomo-tabs{
-  display:flex;gap:2px;padding:2px;flex:0 0 auto;
+  display:flex;gap:2px;padding:3px;flex:0 0 auto;
   border-radius:var(--radius-pill);
-  background:rgba(165,192,162,.16);border:1px solid rgba(165,192,162,.3);
+  background:rgba(92,115,89,.08);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 3px rgba(60,75,58,.08);
 }
 .pomo-tab{
   border:none;background:none;font-family:var(--font);cursor:pointer;line-height:1.5;
@@ -2655,7 +2742,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   padding:1px 8px;border-radius:var(--radius-pill);
   transition:background .22s var(--ease),color .22s var(--ease),box-shadow .22s var(--ease),transform .16s var(--ease);
 }
-.pomo-tab.on{background:#fff;color:var(--green-dark);box-shadow:0 2px 7px rgba(92,115,89,.18);}
+.pomo-tab.on{background:rgba(255,255,255,.88);color:var(--green-dark);box-shadow:0 2px 8px rgba(92,115,89,.14),inset 0 1px 0 #fff;}
 .pomo-tab:active{transform:scale(.95);}
 .pg-head-r{display:flex;align-items:center;gap:8px;min-width:0;}
 .pg-head-r .pg-count{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -2664,7 +2751,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* 罐子：整体高度对齐 .pg-scene(126px)，切换 tab 下半屏不跳版
    罐内腔 #pomoJar 是物理引擎容器（overflow:hidden 由 init 再兜一层） */
-.pg-jar{position:relative;flex:1 1 auto;min-height:130px;max-height:clamp(240px,40vh,380px);margin:auto 0;
+.pg-jar{position:relative;flex:1 1 auto;min-height:115px;max-height:185px;margin:auto 0;
   display:flex;flex-direction:column;align-items:center;}
 /* 软木/原木盖子：带微木纹肌理与顶面高光 */
 .jar-lid{
@@ -2861,12 +2948,24 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 @media (max-width:360px){
   .ring .pct b{font-size:26px;}
   .ring-meta{min-width:0;}
-  .pomo-stage{padding-left:14px;padding-right:14px;}
-  .pomo-main{min-width:126px;padding:11px 24px;font-size:13.5px;}
-  .pomo-garden{margin-left:12px;margin-right:12px;padding:11px 12px 9px;}
+  .pomo-stage{padding-left:14px;padding-right:14px;min-height:42vh;padding-top:16px;}
+  .pomo-main{min-width:134px;padding:12px 28px;font-size:13.5px;}
+  /* ⚠️ 别在这里写 margin-left/right —— 卡片宽度是 calc(100% - 36px) + margin:0 auto，
+     再盖一对左右 margin 会让它整体偏出去（右边多留一截）。窄屏只收窄留白本身。 */
+  .pomo-garden{width:calc(100% - 28px);height:clamp(205px,34vh,250px);padding:10px 12px 8px;}
   .pg-hint{font-size:9.5px;}
   .pomo-tab{font-size:11px;padding:2px 7px;}
   .pg-head-r{gap:6px;}
+}
+/* 矮屏（iPhone SE / 小安卓，640~700 高）：35vh 只给出 ~220px 的卡片，
+   实测罐身被压到 121px —— 盖子、瓶颈、底座几乎糊成一条，8 颗番茄摊成一排还溢出罐沿。
+   这里把卡片抬到 44vh，同时从数字身上收一点字号还回去：
+   数字依然是画面里最大的东西，罐子也还是个罐子。
+   ⚠️ 必须放在 max-width:360 那段之后：360×640 会同时命中两条，靠顺序让矮屏结论胜出。 */
+@media (max-height:700px){
+  .pomo-stage{min-height:40vh;padding-top:12px;padding-bottom:10px;}
+  .pomo-time{font-size:clamp(62px,18vw,80px);}
+  .pomo-garden{height:clamp(235px,44vh,300px);}
 }
 /* 全屏页（AI 助理 / 番茄钟）退场：置于 .show 规则之后，同特异性下 closing 胜出 */
 #aiMask.closing,#pomoMask.closing{display:flex;animation:pageOut .34s var(--ease) both;}
@@ -4329,11 +4428,18 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 <!-- 番茄钟 · 港窝小园（全屏沉浸页） -->
 <div id="pomoMask">
-  <div class="pomo-aurora aurora-green"></div>
-  <div class="pomo-aurora aurora-warm"></div>
-  <div class="pomo-bokeh b1"></div>
-  <div class="pomo-bokeh b2"></div>
-  <div class="pomo-bokeh b3"></div>
+  <!-- 装饰层外壳（12-04）：aurora 的漂移动画用 scale(1.08)+3% 位移，几何上会超出视口 ~14~31px。
+       #pomoMask 带着 pageIn 的 transform，里面的 position:fixed 会变成相对 mask 定位、
+       并把溢出算进 mask 的 scrollHeight —— 于是页面能往下滑出一小段空白。
+       这和 12-03 水位层那次是同一个坑（那次撑高 810px），只是量小不容易发现。
+       套一层 overflow:hidden 的 fixed 容器，把溢出裁在装饰层内部即可，视觉零变化。 -->
+  <div class="pomo-deco">
+    <div class="pomo-aurora aurora-green"></div>
+    <div class="pomo-aurora aurora-warm"></div>
+    <div class="pomo-bokeh b1"></div>
+    <div class="pomo-bokeh b2"></div>
+    <div class="pomo-bokeh b3"></div>
+  </div>
   <!-- 进度 = 背景水位（2026-12-03）。底部水波随已过时间上涨，涨满即本轮结束。
        用 translate3d 驱动（不重排），--tide 由 pomoPaint 每 250ms 写一次；暂停时水位冻结但水面照旧漂。 -->
   <div class="pomo-tide" id="pomoTide" aria-hidden="true">
@@ -23090,13 +23196,18 @@ function pomoTide(pct, snap){
   const el = document.getElementById('pomoTide');
   if(!el) return;
   const p = Math.max(0, Math.min(1, pct||0));
+  const v = (0.04 + p*0.96).toFixed(4);
+  /* 同时写到 #pomoMask 上：数字柔光垫（.pomo-clock::before）在 mask 的另一支里，
+     读不到 #pomoTide 的局部变量，只能靠 mask 这一层继承下来。两处必须是同一个值。 */
+  const mask = document.getElementById('pomoMask');
+  if(mask) mask.style.setProperty('--tide', v);
   if(snap){
     el.classList.add('snap');
-    el.style.setProperty('--tide', (0.04 + p*0.96).toFixed(4));
+    el.style.setProperty('--tide', v);
     requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('snap')));
     return;
   }
-  el.style.setProperty('--tide', (0.04 + p*0.96).toFixed(4));
+  el.style.setProperty('--tide', v);
 }
 function paintPhase(phase){
   const el = document.getElementById('pomoPhase');
