@@ -2367,7 +2367,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
    通透感改由 filter:drop-shadow 承担（它吃的是 background-clip 出来的实色字形 alpha）。
    12-04 二次调整：字号整体放大 ~24%（66→82px）当竖屏主视觉，渐变与柔光原样保留。 */
 .pomo-time{
-  font-size:clamp(74px,21vw,96px);font-weight:800;line-height:1;letter-spacing:-2.5px;
+  font-size:clamp(80px,25vw,112px);font-weight:800;line-height:1;letter-spacing:-3px;
   font-variant-numeric:tabular-nums;
   background:linear-gradient(165deg,var(--ink) 20%,var(--green-dark) 100%);
   -webkit-background-clip:text;background-clip:text;
@@ -2764,15 +2764,17 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   display:flex;flex-direction:column;align-items:center;}
 /* 软木/原木盖子：带微木纹肌理与顶面高光 */
 .jar-lid{
-  width:78%;height:12px;flex:0 0 auto;margin-bottom:-1px;position:relative;z-index:3;
-  border-radius:6px 6px 2px 2px;
+  width:78%;height:14px;flex:0 0 auto;margin-bottom:-1px;position:relative;z-index:3;
+  border-radius:8px 8px 3px 3px;
+  /* 木纹走 90deg 细竖条 + 一条暖色主渐变：远看是「一块木头」而不是一条色带 */
   background:
-    repeating-linear-gradient(90deg, rgba(140,100,60,.06) 0px, rgba(140,100,60,.06) 2px, transparent 2px, transparent 7px),
-    linear-gradient(180deg,#ead1ae 0%,#d5b284 58%,#b99163 100%);
+    repeating-linear-gradient(90deg, rgba(128,88,48,.055) 0px, rgba(128,88,48,.055) 1.5px, transparent 1.5px, transparent 6px),
+    linear-gradient(180deg,#f2dfc2 0%,#e2c49c 46%,#cda87c 78%,#bd9468 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.88),
-    inset 0 -1px 2px rgba(110,80,45,.28),
-    0 2px 5px rgba(120,95,60,.22);
+    inset 0 1.5px 0 rgba(255,255,255,.92),
+    inset 0 -2px 3px rgba(110,80,45,.30),
+    0 2px 4px rgba(120,95,60,.20),
+    0 3px 8px rgba(120,95,60,.14);
 }
 /* 玻璃螺纹瓶口/瓶肩过渡（比盖子略窄，向罐身舒展，塑造梅森罐立体轮廓） */
 .jar-neck{
@@ -2793,24 +2795,43 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 /* 罐腔：厚壁玻璃质感 + 边缘内折射遮罩（自然柔化贴壁番茄边缘） */
 .jar-cavity{
   position:relative;flex:1;width:86%;overflow:hidden;cursor:pointer;
-  border-radius:14px 14px 26px 26px / 12px 12px 30px 30px;
+  border-radius:16px 16px 30px 30px / 14px 14px 34px 34px;
+  /* 玻璃分四层叠（12-04 晚重做）：
+     ① 底部厚度：贴着底面往上压一层极淡暖灰 —— 番茄坐在上面才像「隔着玻璃看」
+     ② 暖光池：底心一团暖光，把罐内底色从淡绿页底里推出来
+     ③ 顶部进光：上沿一圈白光，模拟光线从罐口打进来
+     ④ 主体：暖白 → 淡青，保持和全站同一个冷绿底色的亲戚关系 */
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 62%),
-    linear-gradient(180deg, rgba(255,255,255,.46) 0%, rgba(232,243,235,.32) 65%, rgba(212,229,218,.44) 100%);
-  border:1px solid rgba(255,255,255,.82);
-  border-top-color:rgba(255,255,255,.92);
+    linear-gradient(180deg, rgba(198,178,148,0) 64%, rgba(198,178,148,.14) 100%),
+    radial-gradient(ellipse 64% 44% at 50% 102%, rgba(255,243,219,.74) 0%, rgba(255,243,219,0) 72%),
+    radial-gradient(ellipse 92% 40% at 50% -8%, rgba(255,255,255,.88) 0%, rgba(255,255,255,0) 72%),
+    linear-gradient(180deg, rgba(255,253,247,.74) 0%, rgba(243,249,240,.56) 56%, rgba(223,235,221,.64) 100%);
+  /* 描边要看得见：全用白色边框时，罐子会整块消失在淡色页底里 —— 这是第一版最大的问题 */
+  border:1px solid rgba(170,194,172,.30);
   box-shadow:
-    inset 3px 0 6px rgba(255,255,255,.68),
-    inset -3px 0 6px rgba(165,192,162,.24),
-    inset 0 -10px 16px rgba(165,192,162,.18),
-    inset 0 -3px 0 rgba(255,255,255,.55),
-    0 6px 18px rgba(92,115,89,.08);
+    inset 0 0 0 1px rgba(255,255,255,.92),
+    inset 0 14px 20px -14px rgba(116,138,108,.34),
+    inset 0 -14px 20px -10px rgba(150,172,146,.30),
+    inset 7px 0 12px -8px rgba(255,255,255,.95),
+    inset -7px 0 12px -8px rgba(155,180,153,.38),
+    0 1px 0 rgba(255,255,255,.95),
+    0 12px 26px -10px rgba(92,115,89,.20);
 }
-/* 左侧弧形主高光 + 右侧微弱反光边 */
+/* 左右两道光：必须是「软椭圆」不是「竖条」。
+   ⚠️ 第一版用 9% 宽的直线渐变 + border-radius，结果渲染成两条硬边竖条，
+      像贴了两片塑料膜 —— 改 radial + blur 之后才像折射。 */
+.jar-cavity::before,
 .jar-cavity::after{
-  content:'';position:absolute;left:6%;top:3%;width:16%;height:90%;z-index:4;
-  pointer-events:none;border-radius:50%;transform:rotate(5deg);
-  background:linear-gradient(100deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.08) 55%,rgba(255,255,255,0) 100%);
+  content:'';position:absolute;z-index:4;pointer-events:none;border-radius:50%;
+  filter:blur(2.5px);
+}
+.jar-cavity::after{ /* 左侧主高光（宽一点，是主光） */
+  left:4%;top:6%;width:15%;height:86%;transform:rotate(4deg);
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.62) 0%, rgba(255,255,255,.30) 46%, rgba(255,255,255,0) 74%);
+}
+.jar-cavity::before{ /* 右侧弱反光（窄一点，压得住才不假） */
+  right:4%;top:10%;width:9%;height:78%;transform:rotate(-3deg);
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.55) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 76%);
 }
 /* 玻璃内壁边缘柔光层：解决碰撞体小于视觉半径导致的贴壁裁切生硬感，同时保留密集堆叠 */
 .jar-glass-rim{
@@ -2829,6 +2850,30 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .jar-marks span{display:block;height:1px;background:var(--green-dark);border-radius:1px;}
 .jar-marks span:nth-child(odd){width:10px;}
 .jar-marks span:nth-child(even){width:6px;}
+/* 罐内常驻小星星（12-04 晚）：默认就有，不依赖完成度；纯 CSS 四角星，零图片资源。
+   层级 0 —— 在贴纸(z2)、玻璃内壁柔光(z3)、两侧反光(z4) 之下，所以看起来是「封在玻璃里」。
+   颜色走暖金到琥珀（#fff8e8 → #c08a46）：罐内底色是淡绿白，暖金才有对比，别用白色。 */
+.jar-sparkles{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.jar-sparkles i{
+  position:absolute;display:block;width:14px;height:14px;
+  background:radial-gradient(circle at 50% 50%,#FFFDF4 0%,#FFD283 24%,#DD9A3E 62%,#B4732A 100%);
+  clip-path:polygon(50% 0%,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0% 50%,42% 41%);
+  filter:drop-shadow(0 0 5px rgba(198,140,62,.85));
+  opacity:.92;
+  animation:jarStarTwinkle 5.6s ease-in-out infinite;
+}
+/* 位置只落在罐子上半部：下半部留给番茄堆，中间避开空罐提示那行字 */
+.jar-sparkles i:nth-child(1){left:12%;top:20%;width:22px;height:22px;animation-duration:6.4s;}
+.jar-sparkles i:nth-child(2){left:34%;top:10%;width:9px;height:9px;animation-delay:-1.6s;animation-duration:5.2s;}
+.jar-sparkles i:nth-child(3){left:57%;top:15%;width:13px;height:13px;animation-delay:-3.1s;animation-duration:6.8s;}
+.jar-sparkles i:nth-child(4){left:79%;top:27%;width:17px;height:17px;animation-delay:-2.2s;animation-duration:5.9s;}
+.jar-sparkles i:nth-child(5){left:68%;top:37%;width:8px;height:8px;animation-delay:-4.4s;animation-duration:7.2s;}
+.jar-sparkles i:nth-child(6){left:9%;top:40%;width:11px;height:11px;animation-delay:-.8s;animation-duration:6.1s;}
+.jar-sparkles i:nth-child(7){left:41%;top:29%;width:15px;height:15px;animation-delay:-5.3s;animation-duration:7.6s;}
+@keyframes jarStarTwinkle{
+  0%,100%{opacity:.30;transform:scale(.82) rotate(0deg);}
+  50%{opacity:.95;transform:scale(1.08) rotate(12deg);}
+}
 /* 独立空罐提示（解耦 :empty，支持内部存在玻璃层与刻度节点） */
 .jar-empty-tip{
   position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);
@@ -2850,13 +2895,65 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 }
 /* 玻璃厚底 + 原木托垫 */
 .jar-base{
-  width:84%;height:9px;flex:0 0 auto;margin-top:-2px;position:relative;z-index:2;
-  border-radius:2px 2px 11px 11px;
-  background:linear-gradient(180deg,#dfc8a7 0%,#c09f78 100%);
+  width:84%;height:13px;flex:0 0 auto;margin-top:-3px;position:relative;z-index:2;
+  border-radius:3px 3px 50% 50% / 3px 3px 11px 11px;
+  background:linear-gradient(180deg,#e9d4b4 0%,#d3b28a 42%,#bd9a72 82%,#b08c65 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.65),
-    0 4px 9px rgba(120,95,60,.22);
+    inset 0 1.5px 0 rgba(255,255,255,.82),
+    inset 0 -2px 2px rgba(110,80,45,.22),
+    0 6px 12px -4px rgba(120,95,60,.34),
+    0 10px 20px -12px rgba(92,75,50,.30);
 }
+
+/* ---------- 番茄罐模式：去掉卡片边框，罐子独立站在页面上（12-04 晚，对齐参考稿） ----------
+   参考稿里罐子是「一个物件」而不是「卡片里的插图」：没有白卡、没有描边、没有投影，
+   罐子直接立在页面上，木盖/瓶颈/玻璃身/木托垫四层自己撑起体积。
+   ⚠️ 只对番茄罐 tab 生效（#pomoMask.jar-mode）——小园 tab 仍保留卡片，它是「一窗风景」，
+      去卡片就散架了。类名由 pomoSwitchTab() 切换。
+   ⚠️ 背景必须逐个属性清（background-color / background-image 是分开写的，
+      写成 `background:none` 会被随后的单属性覆盖，也可能反过来把 glass 变量清掉）。
+   ⚠️ 高度用 40vh 而不是沿用 35vh：卡片没了、上下 padding 也没了，罐子要吃掉这 5vh 才显得「大」；
+      矮屏（≤700 高）那段媒体查询在后面单独压到 38vh，别在这里写死 px。 */
+#pomoMask.jar-mode .pomo-garden{
+  width:calc(100% - 16px);max-width:430px;
+  height:clamp(300px,40vh,356px);
+  padding:2px 6px 4px;margin-bottom:calc(14px + var(--safe-b));
+  background:none;background-color:transparent;background-image:none;
+  border:none;border-radius:0;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+/* 卡片原先按下去会整体缩 .985：没有卡片之后这一下会连罐子一起缩，物理坐标也跟着抖，关掉 */
+#pomoMask.jar-mode .pomo-garden:active{transform:none;}
+/* tab 居中成一排药丸（参考稿在罐子上方居中） */
+#pomoMask.jar-mode .pg-head{justify-content:center;margin-bottom:10px;}
+/* 满水时 tab 也在水下：槽底从 .08 提到 .55，白色药丸才有底可站 */
+#pomoMask.jar-mode .pomo-tabs{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.85);}
+#pomoMask.jar-mode .pg-jar{max-height:none;margin:0;padding:0 4px;}
+#pomoMask.jar-mode .jar-cavity{width:100%;}
+#pomoMask.jar-mode .jar-lid{width:93%;height:15px;}
+#pomoMask.jar-mode .jar-neck{width:89%;height:9px;}
+#pomoMask.jar-mode .jar-base{width:97%;height:14px;}
+/* 统计：大数字在上、标签在下，三项用点分隔（参考稿版式）；虚线也去掉，卡片的痕迹一点不留 */
+#pomoMask.jar-mode .pg-stats{border-top:none;margin-top:14px;padding-top:0;justify-content:center;gap:24px;}
+#pomoMask.jar-mode .pg-stats span{
+  display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;
+  min-width:70px;font-size:var(--fs-1);color:var(--ink-soft);
+}
+#pomoMask.jar-mode .pg-stats b{font-size:23px;line-height:1.02;margin:0;letter-spacing:.5px;}
+#pomoMask.jar-mode .pg-stats span+span::before{
+  content:'·';position:absolute;left:-13px;top:4px;font-size:17px;color:var(--ink-faint);font-weight:700;
+}
+/* 去卡片之后统计与提示直接压在水面上：水位一高（>60%）绿底会把字吃掉。
+   这里垫一层「没有边界」的白雾（和 .pomo-clock::before 同一套思路），再把提示提亮一档。
+   ⚠️ 雾用负 z-index，靠 .pomo-garden 的 z-index:2 建立层叠上下文托管，
+      所以它压在水的上面、字的下面 —— 别给 .pg-stats 自己加 position/z-index。 */
+#pomoMask.jar-mode .pg-stats,#pomoMask.jar-mode .pg-hint{position:relative;}
+#pomoMask.jar-mode .pg-stats::after,#pomoMask.jar-mode .pg-hint::after{
+  content:'';position:absolute;z-index:-1;pointer-events:none;filter:blur(7px);
+  left:-10px;right:-10px;top:-6px;bottom:-6px;
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.82) 0%, rgba(255,255,255,.46) 58%, rgba(255,255,255,0) 80%);
+}
+#pomoMask.jar-mode .pg-hint{color:var(--ink-soft);}
 /* 飞叶（完成番茄时从环沿弧线落进小园，WAAPI 驱动） */
 .fly-leaf{
   position:fixed;z-index:120;pointer-events:none;
@@ -2973,8 +3070,13 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
    ⚠️ 必须放在 max-width:360 那段之后：360×640 会同时命中两条，靠顺序让矮屏结论胜出。 */
 @media (max-height:700px){
   .pomo-stage{min-height:40vh;padding-top:12px;padding-bottom:10px;}
-  .pomo-time{font-size:clamp(62px,18vw,80px);}
+  .pomo-time{font-size:clamp(66px,22vw,88px);}
   .pomo-garden{height:clamp(235px,44vh,300px);}
+  /* 罐子模式矮屏：卡片没了、上下留白也省了，罐子多吃 2vh 才不至于压成一条；
+     同时把 head/统计 的间距收紧，把高度全让给罐腔（640 高的机器上差 10px 就是一行番茄） */
+  #pomoMask.jar-mode .pomo-garden{height:clamp(268px,46vh,308px);}
+  #pomoMask.jar-mode .pg-head{margin-bottom:6px;}
+  #pomoMask.jar-mode .pg-stats{margin-top:8px;}
 }
 /* 全屏页（AI 助理 / 番茄钟）退场：置于 .show 规则之后，同特异性下 closing 胜出 */
 #aiMask.closing,#pomoMask.closing{display:flex;animation:pageOut .34s var(--ease) both;}
@@ -4690,6 +4792,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
         <div class="jar-lid"></div>
         <div class="jar-neck"></div>
         <div class="jar-cavity" id="pomoJar" onclick="jarPoke(event)">
+          <div class="jar-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="jar-empty-tip" id="jarEmptyTip">本周还没有番茄，完成一个就落一颗</div>
           <div class="jar-marks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="jar-glass-rim" aria-hidden="true"></div>
@@ -22811,7 +22914,10 @@ var TomatoPhysics = (function(){
   /* 物理参数：保留 7 个锁定常量（G / REST / WALL / FRIC / SLEEP / SLOP / SLEEPFRAMES） */
   var G={x:0,y:.42}, REST=.36, WALL=.48, FRIC=.99, SLEEP=1.0, SLOP=.4, SLEEPFRAMES=8;
   var BASEG=.42;
-  var SIZE_BY_MIN={25:46,30:51,40:57,45:63,60:70};
+  /* 12-04 晚：罐子去掉卡片后罐腔从 161 长到 207，番茄按原尺寸只占底部 1/3，显得罐子空。
+     整体放约 13%（46→52…70→78）：约等于罐宽的 16%，和参考稿里番茄与罐身的比例对齐。
+     ⚠️ 尺寸只影响观感，不落库；`sizeForMin` 的 ±2 抖动和拥挤时的 `scaleFor` 会自己配平。 */
+  var SIZE_BY_MIN={25:52,30:58,40:64,45:70,60:78};
   var KEYS=[25,30,40,45,60];
 
   function baseSize(min){
@@ -23317,6 +23423,9 @@ function pomoSwitchTab(tab, ev){
   var prev = pomoTabCur;
   var isJar = (tab==='jar');
   pomoTabCur = isJar ? 'jar' : 'garden';
+  /* 番茄罐模式去卡片（12-04 晚）：版式全挂在 #pomoMask.jar-mode 上，这里只负责切换 */
+  var pmask = document.getElementById('pomoMask');
+  if(pmask) pmask.classList.toggle('jar-mode', isJar);
   if(prev==='jar' && !isJar){ try{ JarModule.deactivate(); }catch(e){ console.error(e); } }
   var gv=document.getElementById('pgViewGarden'), jv=document.getElementById('pgViewJar');
   var gh=document.getElementById('pgHeadGarden');
