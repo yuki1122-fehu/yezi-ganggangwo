@@ -3097,6 +3097,209 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   #pomoMask.jar-mode .pg-head{margin-bottom:6px;}
   #pomoMask.jar-mode .pg-stats{margin-top:8px;}
 }
+
+/* ============================================================
+   番茄钟 · 无边界（12-04 v3）＝ 页面即天空 + 大地贴底 + 整页细雨
+   ------------------------------------------------------------
+   开关：JS 常量 POMO_BORDERLESS（pomoFrame() 写类）。true ⇒ #pomoMask 挂 .gd-earth。
+   只改小园 tab 的版式；番茄罐 tab（.jar-mode）仍走上面那套，一根手指都不碰。
+   ⚠️ 每条都带 :not(.jar-mode)：漏一条，玻璃罐就失去底色、直接浮在夜色上。
+   ⚠️ 这段必须排在上面所有 .pomo-garden / .jar-mode / @media 之后 —— 同为整块改版，
+      靠「更高特异性 + 更晚出现」压住旧规则，不是靠 !important 打架。
+   ============================================================ */
+
+/* —— 结构：卡片整块退场，土坡贴死屏幕底边 —— */
+#pomoMask.gd-earth{
+  transition:background-color .9s var(--ease),background-image .9s var(--ease);
+  /* ⚠️ 土坡左右各出血 4%（.pg-soil left/right:-4%）会把 mask 的 scrollWidth 撑到 403。
+     mask 本身是 overflow-y:auto，x 方向会跟着变 auto ⇒ 页面能被横向拖动。必须钉死。 */
+  overflow-x:hidden;
+}
+#pomoMask.gd-earth:not(.jar-mode) .pomo-garden{
+  width:100%;max-width:none;height:clamp(248px,36vh,320px);
+  margin:0;padding:0;border-radius:0;
+  background:none!important;background-color:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#pomoMask.gd-earth:not(.jar-mode) .pomo-garden:active{transform:none;}
+#pomoMask.gd-earth:not(.jar-mode) .pg-head{
+  position:relative;justify-content:center;padding:0 16px;margin-bottom:4px;
+}
+#pomoMask.gd-earth:not(.jar-mode) .pomo-tabs{
+  background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.85);
+}
+#pomoMask.gd-earth:not(.jar-mode) .pg-head-r{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+}
+#pomoMask.gd-earth:not(.jar-mode) .pg-count{display:none;}
+#pomoMask.gd-earth:not(.jar-mode) .pg-merge-btn{
+  background:rgba(255,255,255,.68);border-color:rgba(255,255,255,.88);
+  box-shadow:0 2px 8px rgba(92,115,89,.08);
+}
+#pomoMask.gd-earth:not(.jar-mode) .pg-merge-btn.active{
+  background:var(--green-deep);color:#fff;border-color:var(--green-deep);
+}
+/* 统计提到大地之上，做成一行极简小字（原来贴在卡片底部） */
+#pomoMask.gd-earth:not(.jar-mode) .pg-stats{
+  order:-1;border-top:none;margin:0 0 2px;padding:2px 16px;
+  justify-content:center;gap:18px;font-size:11px;
+}
+#pomoMask.gd-earth:not(.jar-mode) .pg-stats b{font-size:13px;color:var(--green-dark);margin-right:3px;}
+#pomoMask.gd-earth:not(.jar-mode) .pg-hint{display:none;}
+#pomoMask.gd-earth:not(.jar-mode) .pg-scene{order:1;min-height:140px;overflow-x:clip;overflow-y:visible;}
+
+/* —— 天空盒退场：天色由整页承担，场景里只留远山/云/星 —— */
+#pomoMask.gd-earth .pg-sky{opacity:0!important;}
+/* —— 土坡：左右出血、贴死屏幕最底端，安全区算进坡高 —— */
+#pomoMask.gd-earth:not(.jar-mode) .pg-soil{
+  left:-4%;right:-4%;bottom:0;height:calc(44px + var(--safe-b));
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  background:linear-gradient(180deg,rgba(130,160,126,.34) 0%,rgba(92,115,89,.42) 100%);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.35);
+}
+#pomoMask.gd-earth:not(.jar-mode) .tuft{bottom:calc(8px + var(--safe-b));}
+#pomoMask.gd-earth:not(.jar-mode) .pg-hills{bottom:calc(16px + var(--safe-b));opacity:.75;}
+/* 植物行高是 JS 写的行内 bottom，改不动 ⇒ 抬容器，让它们整体站到安全区之上 */
+#pomoMask.gd-earth:not(.jar-mode) .pg-plants{bottom:var(--safe-b);}
+#pomoMask.gd-earth:not(.jar-mode) .pg-owl-wrap{bottom:calc(8px + var(--safe-b));}
+
+/* —— 统计压在水上时的可读性：无边界白雾（负 z-index 由 .pomo-garden 的 z-index:2 托管） —— */
+#pomoMask.gd-earth:not(.jar-mode) .pg-stats{position:relative;}
+#pomoMask.gd-earth:not(.jar-mode) .pg-stats::after{
+  content:'';position:absolute;z-index:-1;pointer-events:none;filter:blur(10px);
+  left:-14px;right:-14px;top:-6px;bottom:-6px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.88) 0%,rgba(255,255,255,.46) 50%,rgba(255,255,255,0) 76%);
+}
+/* 夜里反过来：白雾会变成一块亮斑。但深蓝雾也试过 —— 雾顶那条边在全宽上是一道可见的横带，
+   所以夜里不用雾，改用字的投影把统计从水面上「拔」起来。 */
+#pomoMask.gd-earth.sky-night:not(.jar-mode) .pg-stats::after{background:none;}
+#pomoMask.gd-earth.sky-night:not(.jar-mode) .pg-stats{text-shadow:0 1px 6px rgba(16,26,44,.5);}
+#pomoMask.gd-earth.sky-night:not(.jar-mode) .pg-stats b{color:#f0f7ec;}
+
+/* ============================================================
+   整页昼夜天色（#pomoMask 自己变成天空，彻底没有分界线）
+   ============================================================ */
+/* 晨光 */
+#pomoMask.gd-earth.sky-dawn{
+  background-color:#f9f1e4;
+  background-image:
+    radial-gradient(75% 52% at 24% 8%, rgba(244,196,140,.42), transparent 65%),
+    radial-gradient(60% 45% at 82% 20%, rgba(232,208,180,.28), transparent 60%),
+    linear-gradient(180deg,#faf0e1 0%,#f5efe3 55%,#ebe7da 100%);
+}
+/* 黄昏 */
+#pomoMask.gd-earth.sky-dusk{
+  background-color:#f4e6da;
+  background-image:
+    radial-gradient(72% 48% at 75% 10%, rgba(232,148,102,.38), transparent 64%),
+    radial-gradient(65% 50% at 20% 24%, rgba(201,168,200,.26), transparent 62%),
+    linear-gradient(180deg,#f3e2d4 0%,#efe4dc 52%,#e6dfd8 100%);
+}
+/* 夜晚：雾霭蓝夜空（比深黑透气），所有浅色玻璃件换成深色磨砂 */
+#pomoMask.gd-earth.sky-night{
+  background-color:#4b5d7c;
+  background-image:
+    radial-gradient(70% 48% at 22% 12%, rgba(126,154,202,.38), transparent 66%),
+    radial-gradient(62% 46% at 84% 28%, rgba(142,168,205,.24), transparent 62%),
+    linear-gradient(180deg,#435472 0%,#526585 52%,#647797 100%);
+}
+#pomoMask.gd-earth.sky-night .aurora-green{opacity:.14;}
+#pomoMask.gd-earth.sky-night .pomo-bokeh{opacity:.05!important;}
+#pomoMask.gd-earth.sky-night .pomo-top{
+  background:linear-gradient(180deg,rgba(64,80,110,.36),rgba(64,80,110,.06));
+  border-bottom-color:rgba(255,255,255,.10);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+#pomoMask.gd-earth.sky-night .pomo-title{
+  background:linear-gradient(135deg,#edf3ea,#c6d8c3);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+#pomoMask.gd-earth.sky-night .pomo-iconbtn{
+  background:rgba(36,48,72,.26);border-color:rgba(255,255,255,.14);color:#e6eee3;
+  box-shadow:0 4px 12px rgba(20,28,46,.16);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#pomoMask.gd-earth.sky-night .pomo-clock::before{opacity:0!important;}
+#pomoMask.gd-earth.sky-night .pomo-time{
+  background:linear-gradient(165deg,#f8faf4 25%,#cde0c9 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 14px rgba(24,34,54,.30));
+}
+#pomoMask.gd-earth.sky-night .pomo-meta{
+  background:rgba(36,48,72,.24);border-color:rgba(255,255,255,.14);box-shadow:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#pomoMask.gd-earth.sky-night .pomo-phase,
+#pomoMask.gd-earth.sky-night .pomo-rhythm,
+#pomoMask.gd-earth.sky-night .pomo-sub{color:#e2ebe0;text-shadow:none;}
+#pomoMask.gd-earth.sky-night .pomo-rhythm{border-left-color:rgba(255,255,255,.16);}
+#pomoMask.gd-earth.sky-night .pomo-more{
+  background:rgba(36,48,72,.26);border-color:rgba(255,255,255,.14);box-shadow:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#pomoMask.gd-earth.sky-night .pomo-more i{background:#e2ebe0;}
+#pomoMask.gd-earth.sky-night .pomo-tabs{
+  background:rgba(36,48,72,.26);border-color:rgba(255,255,255,.14);box-shadow:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#pomoMask.gd-earth.sky-night .pomo-tab{color:#d0dae7;}
+#pomoMask.gd-earth.sky-night .pomo-tab.on{
+  background:rgba(232,242,234,.24);color:#f3f8f1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+#pomoMask.gd-earth.sky-night .pg-merge-btn{
+  background:rgba(36,48,72,.26);border-color:rgba(255,255,255,.14);color:#e6eee3;box-shadow:none;
+}
+#pomoMask.gd-earth.sky-night .pg-stats{color:#dce6da;}
+/* 夜晚水位：浅夜空下保持清透青绿水 + 月光水线 */
+#pomoMask.gd-earth.sky-night .tide-body{
+  border-top:1.5px solid rgba(226,245,232,.80);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 -2px 10px rgba(175,216,188,.26);
+  background:linear-gradient(180deg,rgba(132,178,150,.42) 0%,rgba(96,142,118,.56) 50%,rgba(66,106,88,.68) 100%);
+}
+#pomoMask.gd-earth.sky-night .tide-wave{fill:rgba(154,198,172,.38);}
+#pomoMask.gd-earth.sky-night .tide-wave.w2{fill:rgba(154,198,172,.26);}
+#pomoMask.gd-earth.sky-night .pg-moon{top:6px;left:22px;width:16px;height:16px;}
+#pomoMask.gd-earth.sky-night .pg-soil{
+  background:linear-gradient(180deg,rgba(96,128,106,.48) 0%,rgba(58,84,68,.62) 100%);
+}
+/* 夜间罐 tab：jar-mode 那层白雾是给浅底做的，深蓝天上会变成一块白板 ⇒ 雾直接关掉，
+   改为字投影（同小园统计的理由：雾的顶边会留一道横带） */
+#pomoMask.gd-earth.sky-night.jar-mode .pg-stats::after,
+#pomoMask.gd-earth.sky-night.jar-mode .pg-hint::after{background:none;}
+#pomoMask.gd-earth.sky-night.jar-mode .pg-stats,
+#pomoMask.gd-earth.sky-night.jar-mode .pg-hint{text-shadow:0 1px 6px rgba(16,26,44,.5);}
+#pomoMask.gd-earth.sky-night.jar-mode .pg-hint{color:#c9d6e4;}
+/* 夜里的玻璃罐：罐腔是米白磨砂，放在深蓝天上一整块发亮 ⇒ 压暗一档当「夜里开灯的房间」，
+   罐内空态提示也换成深字，否则白字压白玻璃等于没有 */
+#pomoMask.gd-earth.sky-night.jar-mode .pg-jar{filter:brightness(.84) saturate(.94);}
+#pomoMask.gd-earth.sky-night.jar-mode .jar-empty-tip{color:#5d7468;}
+#pomoMask.gd-earth.sky-night.jar-mode .pg-stats b{color:#eef6ea;}
+
+/* ============================================================
+   整页细雨（.page-rain 在 .pomo-deco 里，从屏幕最顶落到草坡）
+   ⚠️ 场景里那层 .pg-rain 在无边界版直接关掉，否则会双层雨
+   ============================================================ */
+#pomoMask.gd-earth .pg-rain{display:none!important;}
+.page-rain{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  opacity:0;transition:opacity .5s var(--ease);
+}
+#pomoMask.page-raining .page-rain{opacity:1;}
+.page-raindrop{
+  position:absolute;top:-32px;width:1.5px;height:26px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(110,150,195,0),rgba(88,132,182,.38));
+  animation:pageRainFall var(--prd-dur,1.35s) linear infinite;
+}
+#pomoMask.sky-night .page-raindrop{
+  background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.32));
+}
+@keyframes pageRainFall{
+  from{transform:translate3d(0,-30px,0);}
+  to{transform:translate3d(-12px,105vh,0);}
+}
+
 /* 全屏页（AI 助理 / 番茄钟）退场：置于 .show 规则之后，同特异性下 closing 胜出 */
 #aiMask.closing,#pomoMask.closing{display:flex;animation:pageOut .34s var(--ease) both;}
 /* ===== 开屏动画层 =====
@@ -4569,6 +4772,29 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
     <div class="pomo-bokeh b1"></div>
     <div class="pomo-bokeh b2"></div>
     <div class="pomo-bokeh b3"></div>
+    <!-- 整页细雨（无边界版 12-04）：雨从屏幕顶落到草坡，不再只下在卡片里。
+         位置/时长写死，避免每次进入重排；显隐由 #pomoMask.page-raining 控制，
+         跟随真实天气（gardenWeather）。 -->
+    <div class="page-rain" aria-hidden="true">
+        <span class="page-raindrop" style="left:3%;--prd-dur:1.10s;animation-delay:-0.00s;"></span>
+        <span class="page-raindrop" style="left:8.5%;--prd-dur:1.26s;animation-delay:-0.23s;"></span>
+        <span class="page-raindrop" style="left:14%;--prd-dur:1.42s;animation-delay:-0.46s;"></span>
+        <span class="page-raindrop" style="left:19.5%;--prd-dur:1.58s;animation-delay:-0.69s;"></span>
+        <span class="page-raindrop" style="left:25%;--prd-dur:1.74s;animation-delay:-0.92s;"></span>
+        <span class="page-raindrop" style="left:30.5%;--prd-dur:1.10s;animation-delay:-1.15s;"></span>
+        <span class="page-raindrop" style="left:36%;--prd-dur:1.26s;animation-delay:-1.38s;"></span>
+        <span class="page-raindrop" style="left:41.5%;--prd-dur:1.42s;animation-delay:-1.61s;"></span>
+        <span class="page-raindrop" style="left:47%;--prd-dur:1.58s;animation-delay:-0.10s;"></span>
+        <span class="page-raindrop" style="left:52.5%;--prd-dur:1.74s;animation-delay:-0.33s;"></span>
+        <span class="page-raindrop" style="left:58%;--prd-dur:1.10s;animation-delay:-0.56s;"></span>
+        <span class="page-raindrop" style="left:63.5%;--prd-dur:1.26s;animation-delay:-0.79s;"></span>
+        <span class="page-raindrop" style="left:69%;--prd-dur:1.42s;animation-delay:-1.02s;"></span>
+        <span class="page-raindrop" style="left:74.5%;--prd-dur:1.58s;animation-delay:-1.25s;"></span>
+        <span class="page-raindrop" style="left:80%;--prd-dur:1.74s;animation-delay:-1.48s;"></span>
+        <span class="page-raindrop" style="left:85.5%;--prd-dur:1.10s;animation-delay:-1.71s;"></span>
+        <span class="page-raindrop" style="left:91%;--prd-dur:1.26s;animation-delay:-0.20s;"></span>
+        <span class="page-raindrop" style="left:96.5%;--prd-dur:1.42s;animation-delay:-0.43s;"></span>
+    </div>
   </div>
   <!-- 进度 = 背景水位（2026-12-03）。底部水波随已过时间上涨，涨满即本轮结束。
        用 translate3d 驱动（不重排），--tide 由 pomoPaint 每 250ms 写一次；暂停时水位冻结但水面照旧漂。 -->
@@ -22297,7 +22523,15 @@ function pomoLiveRestore(){
 }
 
 /* ---------- 打开 / 关闭 ---------- */
+/* 无边界版式开关（12-04 v3）：true = 页面即天空、大地贴底、整页落雨；false = 回到玻璃卡片版。
+   只影响小园 tab —— 罐 tab 一直走 jar-mode 自己那套，跟这个开关无关。 */
+const POMO_BORDERLESS = true;
+function pomoFrame(){
+  const m = document.getElementById('pomoMask');
+  if(m) m.classList.toggle('gd-earth', POMO_BORDERLESS);
+}
 function openPomodoro(){
+  pomoFrame();
   openMask(document.getElementById('pomoMask'));
   pomoPruneTask();
   renderGarden('wake'); // 整园苏醒：所有植物错峰破土
@@ -23893,6 +24127,9 @@ function gardenTimePhase(){
   else ph='t-night';
   ['t-dawn','t-day','t-dusk','t-night'].forEach(c=>scene.classList.toggle(c, c===ph));
   scene.classList.toggle('t-owl', h>=23 || h<5); // 深夜 23:00-5:00 猫头鹰站上栖木
+  /* 无边界版：整页天色跟场景同一拍（.gd-earth 才生效，关掉开关时这几个类没有选择器接） */
+  const mask = document.getElementById('pomoMask');
+  if(mask) ['sky-dawn','sky-day','sky-dusk','sky-night'].forEach(c=>mask.classList.toggle(c, c==='sky-'+ph.slice(2)));
 }
 // 小园跟随真实天气：读 weatherState（HKO 或 Open-Meteo 后备），有降水 → 小园下雨
 function gardenWeather(){
@@ -23909,6 +24146,9 @@ function gardenWeather(){
     if(!rain && /雨|雪|雷/.test(w.desc||'')) rain = true; // 描述兜底
   }
   scene.classList.toggle('g-rain', rain);
+  /* 无边界版：雨从卡片里放出来，改成整页落雨（场景那层由 CSS 关掉，不会双层） */
+  const mask = document.getElementById('pomoMask');
+  if(mask) mask.classList.toggle('page-raining', rain);
 }
 // 小鸟：随机飞进歇脚再飞走（低频，避免打扰）
 let gardenBirdTimer = null;
