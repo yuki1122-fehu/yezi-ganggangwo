@@ -2764,17 +2764,24 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   display:flex;flex-direction:column;align-items:center;}
 /* 软木/原木盖子：带微木纹肌理与顶面高光 */
 .jar-lid{
-  width:78%;height:14px;flex:0 0 auto;margin-bottom:-1px;position:relative;z-index:3;
-  border-radius:8px 8px 3px 3px;
+  width:78%;height:20px;flex:0 0 auto;margin-bottom:-1px;position:relative;z-index:3;
+  border-radius:10px 10px 4px 4px;
   /* 木纹走 90deg 细竖条 + 一条暖色主渐变：远看是「一块木头」而不是一条色带 */
+  /* 木纹竖条 + 主渐变；14px 时只需要「一块木头」，20px 之后必须交代厚度：
+     上半段偏亮（受光面）、62% 处一道暗线（盖沿的转折）、底部再压深（盖沿下缘）。
+     12-04 二次：木色压深一档、木纹从 .055 提到 .11 —— 原来太浅，20px 的厚盖在浅色
+     罐身上看着像一条奶黄色塑料条，厚度「量」有了但「质」没有。 */
   background:
-    repeating-linear-gradient(90deg, rgba(128,88,48,.055) 0px, rgba(128,88,48,.055) 1.5px, transparent 1.5px, transparent 6px),
-    linear-gradient(180deg,#f2dfc2 0%,#e2c49c 46%,#cda87c 78%,#bd9468 100%);
+    repeating-linear-gradient(90deg, rgba(112,74,38,.085) 0px, rgba(112,74,38,.085) 1px, transparent 1px, transparent 7px),
+    repeating-linear-gradient(90deg, rgba(255,240,214,.14) 3px, rgba(255,240,214,.14) 4px, transparent 4px, transparent 7px),
+    linear-gradient(180deg,#f3e2c4 0%,#e9d0a8 24%,#dcbe8e 50%,#c9a270 72%,#b78c5c 88%,#a97f52 100%);
   box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.92),
-    inset 0 -2px 3px rgba(110,80,45,.30),
-    0 2px 4px rgba(120,95,60,.20),
-    0 3px 8px rgba(120,95,60,.14);
+    inset 0 2px 0 rgba(255,255,255,.95),
+    inset 0 -3px 4px rgba(96,66,34,.36),
+    inset 0 -1px 0 rgba(255,255,255,.26),
+    0 1px 0 rgba(255,255,255,.50),
+    0 3px 5px rgba(110,84,50,.26),
+    0 7px 14px -5px rgba(104,80,48,.26);
 }
 /* 玻璃螺纹瓶口/瓶肩过渡（比盖子略窄，向罐身舒展，塑造梅森罐立体轮廓） */
 .jar-neck{
@@ -2916,7 +2923,8 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
       矮屏（≤700 高）那段媒体查询在后面单独压到 38vh，别在这里写死 px。 */
 #pomoMask.jar-mode .pomo-garden{
   width:calc(100% - 16px);max-width:430px;
-  height:clamp(300px,40vh,356px);
+  /* 43vh：罐身收窄 10% 之后，同样颗数会堆高约一排，罐腔必须跟着长 */
+  height:clamp(318px,43vh,378px);
   padding:2px 6px 4px;margin-bottom:calc(14px + var(--safe-b));
   background:none;background-color:transparent;background-image:none;
   border:none;border-radius:0;box-shadow:none;
@@ -2929,10 +2937,20 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 /* 满水时 tab 也在水下：槽底从 .08 提到 .55，白色药丸才有底可站 */
 #pomoMask.jar-mode .pomo-tabs{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.85);}
 #pomoMask.jar-mode .pg-jar{max-height:none;margin:0;padding:0 4px;}
-#pomoMask.jar-mode .jar-cavity{width:100%;}
-#pomoMask.jar-mode .jar-lid{width:93%;height:15px;}
-#pomoMask.jar-mode .jar-neck{width:89%;height:9px;}
-#pomoMask.jar-mode .jar-base{width:97%;height:14px;}
+/* 罐身收窄（12-04 二次）：从满宽 100% 收到 90%，同时木盖/瓶颈/托垫按同一比例内收，
+   罐子从「矮胖坛子」变回「瘦长玻璃罐」。宽度收窄后碰撞区变窄、番茄会堆得更高，
+   所以 .pomo-garden 的高度同步上调（见上方 43vh）。
+   ⚠️ 三个木件的百分比是「相对罐腔宽度」的，收窄时四个数必须一起动，
+      单独改 cavity 会变成「小罐子扣一个大盖」。 */
+#pomoMask.jar-mode .jar-cavity{width:90%;}
+#pomoMask.jar-mode .jar-lid{width:84%;height:20px;}
+#pomoMask.jar-mode .jar-neck{width:80%;height:9px;}
+#pomoMask.jar-mode .jar-base{width:88%;height:14px;}
+/* 厚盖（12-04）：15px → 20px，光靠「加高」只会变成一条更粗的色带，
+   真正让盖子有厚度的是三件事 ——
+   ① 顶部一道 2px 的倒角高光（刃口反光）
+   ② 底部 3px 内阴影（盖沿压住瓶口的暗部）
+   ③ 盖沿下方那道外投影加长，盖子才「悬」在瓶颈上而不是贴上去 */
 /* 统计：大数字在上、标签在下，三项用点分隔（参考稿版式）；虚线也去掉，卡片的痕迹一点不留 */
 #pomoMask.jar-mode .pg-stats{border-top:none;margin-top:14px;padding-top:0;justify-content:center;gap:24px;}
 #pomoMask.jar-mode .pg-stats span{
@@ -3069,12 +3087,13 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
    数字依然是画面里最大的东西，罐子也还是个罐子。
    ⚠️ 必须放在 max-width:360 那段之后：360×640 会同时命中两条，靠顺序让矮屏结论胜出。 */
 @media (max-height:700px){
-  .pomo-stage{min-height:40vh;padding-top:12px;padding-bottom:10px;}
+  /* 12-04 二次（罐身收窄）：矮屏的罐子本来就比大屏扁，上下这两处 padding 省 6px 给罐腔 */
+  .pomo-stage{min-height:40vh;padding-top:9px;padding-bottom:7px;}
   .pomo-time{font-size:clamp(66px,22vw,88px);}
   .pomo-garden{height:clamp(235px,44vh,300px);}
   /* 罐子模式矮屏：卡片没了、上下留白也省了，罐子多吃 2vh 才不至于压成一条；
      同时把 head/统计 的间距收紧，把高度全让给罐腔（640 高的机器上差 10px 就是一行番茄） */
-  #pomoMask.jar-mode .pomo-garden{height:clamp(268px,46vh,308px);}
+  #pomoMask.jar-mode .pomo-garden{height:clamp(280px,48vh,320px);}
   #pomoMask.jar-mode .pg-head{margin-bottom:6px;}
   #pomoMask.jar-mode .pg-stats{margin-top:8px;}
 }
