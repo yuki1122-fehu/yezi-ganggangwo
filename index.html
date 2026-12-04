@@ -22520,125 +22520,290 @@ function pomoEnd(){
 /* ============================================================
    番茄罐 · 造型（TomatoArt）/ 物理（TomatoPhysics）/ 模块（JarModule）
    v8（2026-12-04）：手账贴纸风 + 顺滑滚落防抖
-     造型：共享 defs、扁平水粉无球体高光、5 种表情、果蒂左右偏转
+     造型：扁平水粉无球体高光、5 种表情、果蒂左右偏转（v8.1 另有 4 款彩蛋贴纸）
      物理：120Hz 时间步长归一化、Q 弹各向异性压扁、多轮支撑传播、
            拥挤度自适应阻尼、戳单颗番茄弹起
      模块：ResizeObserver 尺寸防抖、跨周自动检查、空罐提示独立节点
    外部契约（activate/deactivate/drop/refresh/shake/scale/isActive/poke）
    与 localStorage 字段全部未变 —— 罐内容忍永远由 pomoData.sessions 派生。
    ============================================================ */
+/* v8.1（2026-12-04）：新增 4 款手账贴纸彩蛋（柠檬片 / 曲奇 / 德牧小狼 / 白狐），
+   由 seed 的 hash32 决定，同一颗彩蛋在切页、缩放后不变样；番茄本体造型与 v8 完全一致。 */
 var TomatoArt = (function () {
   var BASE = {
     leafD:'#5A6F56', leafM:'#82A07E', leafL:'#9EB99A',
     ink:'#5A4A3B', cheek:'#E48D7A'
   };
-  /* 保持低饱和定稿色系，转为手账水粉平涂质感（无球体立体渐变高光） */
   var PAL = {
     red:    {body:'#DE946A', edge:'#644E3D'},
     orange: {body:'#DBA171', edge:'#644E3D'},
     yellow: {body:'#D8B673', edge:'#644E3D'},
     green:  {body:'#A6B06A', edge:'#565E42'}
   };
-
-  /* 略带手工不规则感的扁圆番茄轮廓，贴近手账贴纸的松弛感 */
   var BODY = 'M50 30 C41 28 29 29 21 36 C13 43 11 52 13 61 C15 73 25 84 38 87 '+
              'C46 89 55 89 63 87 C76 84 86 73 87 61 C88 51 86 42 78 36 C70 29 58 28 50 30 Z';
 
-  var defsReady = false;
-  function ensureSharedDefs(){
-    if(defsReady || typeof document==='undefined') return;
-    defsReady = true;
-    var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('width','0');
-    svg.setAttribute('height','0');
-    svg.setAttribute('aria-hidden','true');
-    svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
-    /* 极轻微的纸张纤维水粉噪点滤镜，增强手账贴纸肌理（零外部资源） */
-    svg.innerHTML =
-      '<defs>'+
-        '<filter id="tomato-paper-grain" x="-5%" y="-5%" width="110%" height="110%">'+
-          '<feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" result="noise"/>'+
-          '<feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.055 0" in="noise" result="softNoise"/>'+
-          '<feComposite operator="in" in="softNoise" in2="SourceGraphic" result="clippedNoise"/>'+
-          '<feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise"/>'+
-        '</filter>'+
-      '</defs>';
-    (document.body || document.documentElement).appendChild(svg);
-  }
-
   function f(n){ return n.toFixed(1); }
 
-  /* 手账贴纸花萼与微弯小果柄（带深棕手绘勾边） */
   function leavesMarkup(C, tiltDir){
     var flip = tiltDir < 0 ? 'translate(100,0) scale(-1,1)' : '';
-    var stem =
-      '<path d="M49 27 C48 19 52 12 58 9 C60 8 62 10 60 12 C56 15 53 20 53 27 Z" fill="'+C.leafM+'" stroke="'+C.edge+'" stroke-width="2" stroke-linejoin="round"/>';
+    var stem = '<path d="M49 27 C48 19 52 12 58 9 C60 8 62 10 60 12 C56 15 53 20 53 27 Z" fill="'+C.leafM+'" stroke="'+C.edge+'" stroke-width="2" stroke-linejoin="round"/>';
     var leaves =
-      /* 后侧两片小萼叶 */
       '<path d="M48 27 C39 20 31 20 27 23 C31 26 39 28 48 28 Z" fill="'+C.leafL+'" stroke="'+C.edge+'" stroke-width="1.9" stroke-linejoin="round"/>'+
       '<path d="M53 27 C62 20 71 20 75 23 C71 26 62 28 53 28 Z" fill="'+C.leafL+'" stroke="'+C.edge+'" stroke-width="1.9" stroke-linejoin="round"/>'+
-      /* 前侧三片舒展萼叶 */
       '<path d="M49 28 C37 25 27 29 24 35 C30 37 40 35 49 30 Z" fill="'+C.leafM+'" stroke="'+C.edge+'" stroke-width="2" stroke-linejoin="round"/>'+
       '<path d="M51 28 C63 25 74 29 77 35 C71 37 61 35 51 30 Z" fill="'+C.leafM+'" stroke="'+C.edge+'" stroke-width="2" stroke-linejoin="round"/>'+
       '<path d="M50 28 C45 34 45 41 50 44 C55 41 55 34 50 28 Z" fill="'+C.leafM+'" stroke="'+C.edge+'" stroke-width="2" stroke-linejoin="round"/>';
-    return '<g transform="'+flip+'">' + stem + leaves + '</g>';
+    return '<g transform="'+flip+'">'+stem+leaves+'</g>';
   }
 
-  /* 极简豆豆眼小表情（居中比例，缩小后依然清晰） */
-  function faceMarkup(k, C){
-    var lx=39, rx=61, ey=58, my=62.5;
+  function faceMarkup(k, C, opts){
+    opts = opts || {};
+    var lx = opts.lx || 39, rx = opts.rx || 61;
+    var ey = opts.ey || 58, my = opts.my || 62.5;
+    var ink = opts.ink || C.ink;
+    var cheekC = opts.cheek || C.cheek;
+    var cheekOp = opts.cheekOp != null ? opts.cheekOp : '.34';
     var cheek =
-      '<ellipse cx="32.5" cy="63.5" rx="4.2" ry="2.6" fill="'+C.cheek+'" opacity=".34"/>'+
-      '<ellipse cx="67.5" cy="63.5" rx="4.2" ry="2.6" fill="'+C.cheek+'" opacity=".34"/>';
-    var smile = '<path d="M46.2 '+f(my)+' Q50 '+f(my+4.2)+' 53.8 '+f(my)+'" stroke="'+C.ink+'" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
+      '<ellipse cx="'+(lx-6.5)+'" cy="'+(ey+5.5)+'" rx="4.2" ry="2.6" fill="'+cheekC+'" opacity="'+cheekOp+'"/>'+
+      '<ellipse cx="'+(rx+6.5)+'" cy="'+(ey+5.5)+'" rx="4.2" ry="2.6" fill="'+cheekC+'" opacity="'+cheekOp+'"/>';
+    var smile = '<path d="M46.2 '+f(my)+' Q50 '+f(my+4.2)+' 53.8 '+f(my)+'" stroke="'+ink+'" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
 
     if(k==='bean'){
       return cheek+
-        '<circle cx="'+lx+'" cy="'+ey+'" r="2.7" fill="'+C.ink+'"/>'+
-        '<circle cx="'+rx+'" cy="'+ey+'" r="2.7" fill="'+C.ink+'"/>'+smile;
+        '<circle cx="'+lx+'" cy="'+ey+'" r="2.7" fill="'+ink+'"/>'+
+        '<circle cx="'+rx+'" cy="'+ey+'" r="2.7" fill="'+ink+'"/>'+smile;
     }
     if(k==='happy'){
       return cheek+
-        '<path d="M'+(lx-3.2)+' '+(ey+0.8)+' Q'+lx+' '+(ey-3.8)+' '+(lx+3.2)+' '+(ey+0.8)+'" stroke="'+C.ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
-        '<path d="M'+(rx-3.2)+' '+(ey+0.8)+' Q'+rx+' '+(ey-3.8)+' '+(rx+3.2)+' '+(ey+0.8)+'" stroke="'+C.ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+smile;
+        '<path d="M'+(lx-3.2)+' '+(ey+0.8)+' Q'+lx+' '+(ey-3.8)+' '+(lx+3.2)+' '+(ey+0.8)+'" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+        '<path d="M'+(rx-3.2)+' '+(ey+0.8)+' Q'+rx+' '+(ey-3.8)+' '+(rx+3.2)+' '+(ey+0.8)+'" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+smile;
     }
     if(k==='wink'){
       return cheek+
-        '<circle cx="'+lx+'" cy="'+ey+'" r="2.7" fill="'+C.ink+'"/>'+
-        '<path d="M'+(rx-3.2)+' '+(ey+0.8)+' Q'+rx+' '+(ey-3.6)+' '+(rx+3.2)+' '+(ey+0.8)+'" stroke="'+C.ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+smile;
+        '<circle cx="'+lx+'" cy="'+ey+'" r="2.7" fill="'+ink+'"/>'+
+        '<path d="M'+(rx-3.2)+' '+(ey+0.8)+' Q'+rx+' '+(ey-3.6)+' '+(rx+3.2)+' '+(ey+0.8)+'" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+smile;
     }
     if(k==='sleepy'){
       return cheek+
-        '<path d="M'+(lx-3)+' '+(ey-0.5)+' Q'+lx+' '+(ey+3)+' '+(lx+3)+' '+(ey-0.5)+'" stroke="'+C.ink+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
-        '<path d="M'+(rx-3)+' '+(ey-0.5)+' Q'+rx+' '+(ey+3)+' '+(rx+3)+' '+(ey-0.5)+'" stroke="'+C.ink+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
-        '<circle cx="50" cy="'+(my+2.2)+'" r="1.8" fill="'+C.ink+'" opacity=".8"/>';
+        '<path d="M'+(lx-3)+' '+(ey-0.5)+' Q'+lx+' '+(ey+3)+' '+(lx+3)+' '+(ey-0.5)+'" stroke="'+ink+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+        '<path d="M'+(rx-3)+' '+(ey-0.5)+' Q'+rx+' '+(ey+3)+' '+(rx+3)+' '+(ey-0.5)+'" stroke="'+ink+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+        '<circle cx="50" cy="'+(my+2.2)+'" r="1.8" fill="'+ink+'" opacity=".8"/>';
     }
-    /* chibi：大一点的豆豆眼 + 迷你高光点，保持贴纸克制感 */
     return cheek+
-      '<circle cx="'+lx+'" cy="'+ey+'" r="3.2" fill="'+C.ink+'"/>'+
+      '<circle cx="'+lx+'" cy="'+ey+'" r="3.2" fill="'+ink+'"/>'+
       '<circle cx="'+(lx-1)+'" cy="'+(ey-1)+'" r="1.0" fill="#fff" opacity=".88"/>'+
-      '<circle cx="'+rx+'" cy="'+ey+'" r="3.2" fill="'+C.ink+'"/>'+
+      '<circle cx="'+rx+'" cy="'+ey+'" r="3.2" fill="'+ink+'"/>'+
       '<circle cx="'+(rx-1)+'" cy="'+(ey-1)+'" r="1.0" fill="#fff" opacity=".88"/>'+smile;
   }
 
   function tomato(size, faceKey, colorKey, leafTilt){
-    ensureSharedDefs();
     var k = faceKey || 'mix';
     if(k==='mix') k = ['bean','happy','chibi','wink','sleepy'][Math.floor(Math.random()*5)];
     var ck = colorKey;
     if(!ck){ var t=Math.random(); ck = t<.48?'red':(t<.78?'orange':(t<.92?'yellow':'green')); }
     var C = Object.assign({}, BASE, PAL[ck]||PAL.red);
     var tilt = (typeof leafTilt==='number') ? leafTilt : 1;
-
     return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg">'+
-      /* 哑光水粉底色 + 手绘深棕勾边（去除 feTurbulence 滤镜，避免移动时浏览器滤镜重采样导致发抖） */
       '<path d="'+BODY+'" fill="'+C.body+'" stroke="'+C.edge+'" stroke-width="2.2" stroke-linejoin="round"/>'+
-      /* 极淡的一笔手绘短弧高光（替代立体高光球） */
       '<path d="M23 45 Q26 38 33 35" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".32"/>'+
       faceMarkup(k, C) + leavesMarkup(C, tilt) +
     '</svg>';
   }
-  return { tomato:tomato, colors:Object.assign({},BASE,PAL.red), palettes:PAL };
+
+  /* 彩蛋 1：柠檬片（pureObject=true 为纯物件无表情，false 则带表情） */
+  function lemon(size, faceKey, pureObject){
+    var edge = '#644E3D', rind = '#DEC062', pith = '#F7F1DC', pulp = '#EAD07A', pulp2 = '#E2C363';
+    var k = faceKey || 'happy';
+    var wedges = '', cx = 50, cy = 53, rIn = 5.5, rOut = 26.5;
+    for(var i=0;i<8;i++){
+      var a1 = (i*45 + 6) * Math.PI/180, a2 = ((i+1)*45 - 6) * Math.PI/180;
+      var x1 = cx + rIn*Math.cos(a1), y1 = cy + rIn*Math.sin(a1);
+      var x2 = cx + rOut*Math.cos(a1), y2 = cy + rOut*Math.sin(a1);
+      var x3 = cx + rOut*Math.cos(a2), y3 = cy + rOut*Math.sin(a2);
+      var x4 = cx + rIn*Math.cos(a2), y4 = cy + rIn*Math.sin(a2);
+      wedges += '<path d="M'+f(x1)+' '+f(y1)+' L'+f(x2)+' '+f(y2)+' A'+rOut+' '+rOut+' 0 0 1 '+f(x3)+' '+f(y3)+' L'+f(x4)+' '+f(y4)+' Z" fill="'+(i%2===0?pulp:pulp2)+'" stroke="'+edge+'" stroke-width="1.2" stroke-linejoin="round" opacity=".92"/>';
+    }
+    var face = pureObject ? '' :
+      '<ellipse cx="50" cy="56" rx="18" ry="12" fill="'+pith+'" opacity=".68"/>'+
+      faceMarkup(k, BASE, {lx:41, rx:59, ey:54, my:58.5, cheekOp:'.42'});
+
+    return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg">'+
+      '<path d="M50 17 C69 17 85 32 85 53 C85 73 70 88 50 88 C30 88 15 73 15 53 C15 33 31 17 50 17 Z" fill="'+rind+'" stroke="'+edge+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+      '<circle cx="50" cy="53" r="30.5" fill="'+pith+'" stroke="'+edge+'" stroke-width="1.5"/>'+
+      wedges +
+      '<circle cx="50" cy="53" r="3.6" fill="'+pith+'"/>'+
+      '<ellipse cx="38" cy="40" rx="1.6" ry="2.4" transform="rotate(-35 38 40)" fill="'+pith+'" stroke="'+edge+'" stroke-width=".9"/>'+
+      '<ellipse cx="62" cy="65" rx="1.6" ry="2.4" transform="rotate(-35 62 65)" fill="'+pith+'" stroke="'+edge+'" stroke-width=".9"/>'+
+      '<path d="M47 18 C43 11 36 10 33 13 C36 17 42 19 47 18 Z" fill="#9EB99A" stroke="'+edge+'" stroke-width="1.8" stroke-linejoin="round"/>'+
+      '<path d="M23 39 Q27 31 35 27" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".38"/>'+
+      face +
+    '</svg>';
+  }
+
+  /* 彩蛋 2：曲奇饼干（pureObject=true 为纯物件无表情，false 则带表情） */
+  function cookie(size, faceKey, pureObject){
+    var edge = '#644E3D', dough = '#D8AF7C', toast = '#C49660', choc = '#654635';
+    var k = faceKey || 'bean';
+    var body = 'M50 18 C60 17 69 21 76 28 C83 34 86 43 85 53 C86 63 82 72 75 79 '+
+               'C68 85 59 88 50 87 C40 88 31 85 24 78 C17 71 14 62 15 52 '+
+               'C14 42 18 33 25 27 C32 21 41 17 50 18 Z';
+    var chips =
+      '<path d="M31 31 C34 29 38 31 37 35 C36 38 31 38 29 35 C28 33 29 31 31 31 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+      '<path d="M63 29 C67 28 70 31 69 35 C68 38 63 37 61 34 C60 32 61 30 63 29 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+      '<path d="M23 55 C26 53 29 56 28 59 C27 62 23 62 21 59 C20 57 21 56 23 55 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+      '<path d="M73 51 C76 50 79 53 78 57 C77 60 72 59 71 56 C70 54 71 52 73 51 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+      '<path d="M35 73 C39 71 42 74 41 78 C40 81 35 80 33 77 C32 75 33 74 35 73 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+      '<path d="M62 72 C66 71 69 74 67 78 C65 80 61 79 60 76 C59 74 60 73 62 72 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.3"/>';
+    var centerChips = pureObject
+      ? '<path d="M47 46 C51 44 56 47 54 52 C53 56 47 55 45 51 C44 49 45 47 47 46 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.4"/>'+
+        '<path d="M48 63 C51 62 54 64 53 67 C52 69 48 69 47 66 Z" fill="'+choc+'" stroke="'+edge+'" stroke-width="1.2"/>'
+      : faceMarkup(k, BASE, {lx:40, rx:60, ey:52, my:57, cheekOp:'.38'});
+
+    return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg">'+
+      '<path d="'+body+'" fill="'+dough+'" stroke="'+edge+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+      '<path d="M23 68 Q50 85 77 67" stroke="'+toast+'" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".55"/>'+
+      '<circle cx="49" cy="27" r="1.4" fill="'+toast+'" opacity=".75"/>'+
+      '<circle cx="28" cy="43" r="1.2" fill="'+toast+'" opacity=".75"/>'+
+      '<circle cx="71" cy="40" r="1.3" fill="'+toast+'" opacity=".75"/>'+
+      '<circle cx="51" cy="79" r="1.4" fill="'+toast+'" opacity=".75"/>'+
+      chips +
+      '<path d="M24 38 Q28 30 37 26" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".30"/>'+
+      centerChips +
+    '</svg>';
+  }
+
+  /* 彩蛋 3：棕黑小狼（德牧配色 + 紫红眼睛 + 侧尾） */
+  function wolf(size, faceKey){
+    var edge = '#261D1B', furBlack = '#322725', furTan = '#8E5A38', furMuz = '#A66F48';
+    var innerEar = '#C78075', iris = '#9B244F', irisHi = '#EB7BA5';
+    var k = faceKey || 'bean';
+
+    function drawWolfEye(cx, cy, big){
+      var r = big ? 4.9 : 4.4;
+      return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+iris+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+        '<path d="M'+(cx-r*0.58)+' '+(cy+r*0.2)+' Q'+cx+' '+(cy+r*0.85)+' '+(cx+r*0.58)+' '+(cy+r*0.2)+'" fill="'+irisHi+'" opacity=".88"/>'+
+        '<circle cx="'+cx+'" cy="'+(cy-0.2)+'" r="'+(r*0.43)+'" fill="#241017"/>'+
+        '<circle cx="'+(cx-r*0.35)+'" cy="'+(cy-r*0.36)+'" r="'+(r*0.32)+'" fill="#fff"/>'+
+        '<circle cx="'+(cx+r*0.30)+'" cy="'+(cy+r*0.28)+'" r="'+(r*0.16)+'" fill="#fff" opacity=".9"/>';
+    }
+
+    var lx = 38.5, rx = 61.5, ey = 55.5, eyes = '';
+    if(k==='happy'){
+      eyes =
+        '<path d="M'+(lx-4.2)+' '+(ey+1)+' Q'+lx+' '+(ey-4.4)+' '+(lx+4.2)+' '+(ey+1)+'" stroke="#FFF3E8" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+        '<path d="M'+(rx-4.2)+' '+(ey+1)+' Q'+rx+' '+(ey-4.4)+' '+(rx+4.2)+' '+(ey+1)+'" stroke="#FFF3E8" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    }else if(k==='wink'){
+      eyes = drawWolfEye(lx, ey, false) +
+        '<path d="M'+(rx-4.2)+' '+(ey+1)+' Q'+rx+' '+(ey-4.2)+' '+(rx+4.2)+' '+(ey+1)+'" stroke="#FFF3E8" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    }else if(k==='sleepy'){
+      eyes =
+        '<path d="M'+(lx-4)+' '+(ey-0.5)+' Q'+lx+' '+(ey+3.5)+' '+(lx+4)+' '+(ey-0.5)+'" stroke="#FFF3E8" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+        '<path d="M'+(rx-4)+' '+(ey-0.5)+' Q'+rx+' '+(ey+3.5)+' '+(rx+4)+' '+(ey-0.5)+'" stroke="#FFF3E8" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    }else{
+      eyes = drawWolfEye(lx, ey, k==='chibi') + drawWolfEye(rx, ey, k==='chibi');
+    }
+
+    return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg">'+
+      '<path d="M32 76 C17 77 7 66 9 53 C10 46 16 44 20 49 C24 54 27 63 35 70 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M27 72 C19 72 13 65 13 56 C15 58 20 62 27 68 Z" fill="'+furTan+'" opacity=".88"/>'+
+      '<path d="M23 44 C19 29 21 16 26 15 C32 14 39 24 43 33 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M77 44 C81 29 79 16 74 15 C68 14 61 24 57 33 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M25 39 C23 28 24 20 27 19 C31 20 35 27 39 33 Z" fill="'+innerEar+'"/>'+
+      '<path d="M75 39 C77 28 76 20 73 19 C69 20 65 27 61 33 Z" fill="'+innerEar+'"/>'+
+      '<path d="M50 28 C62 28 72 34 77 43 Q84 48 80 54 Q85 60 77 65 C74 75 64 81 50 81 '+
+               'C36 81 26 75 23 65 Q15 60 20 54 Q16 48 23 43 C28 34 38 28 50 28 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M23 56 C28 51 37 52 44 56 C47 52 48 48 50 46 C52 48 53 52 56 56 C63 52 72 51 77 56 '+
+               'Q82 60 76 64.5 C73 73.5 63 79.5 50 79.5 C37 79.5 27 73.5 24 64.5 Q18 60 23 56 Z" fill="'+furTan+'"/>'+
+      '<ellipse cx="50" cy="67" rx="12" ry="8.5" fill="'+furMuz+'" opacity=".84"/>'+
+      '<path d="M41 29 C44 23 49 21 51 25 C54 21 58 24 57 30 L53 35 L50 31 L46 36 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="1.8" stroke-linejoin="round"/>'+
+      '<ellipse cx="29" cy="64" rx="4.2" ry="2.2" fill="#D96E68" opacity=".40"/>'+
+      '<ellipse cx="71" cy="64" rx="4.2" ry="2.2" fill="#D96E68" opacity=".40"/>'+
+      eyes +
+      '<path d="M46.5 61.5 Q50 60 53.5 61.5 Q52.4 64.8 50 65.2 Q47.6 64.8 46.5 61.5 Z" fill="'+edge+'"/>'+
+      '<ellipse cx="48.9" cy="61.7" rx="0.9" ry="0.45" fill="#fff" opacity=".55"/>'+
+      '<path d="M45.5 67.5 Q47.8 70.2 50 68 Q52.2 70.2 54.5 67.5" stroke="'+edge+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '</svg>';
+  }
+
+  /* 彩蛋 4：白色小狐狸（熊猫狐配色 + 灰阶过渡 + 蓝眼睛 + 侧尾） */
+  function fox(size, faceKey){
+    var edge = '#4A3E3A', furWhite = '#FFFDF9', furCream = '#EFE7DC', furBlack = '#342E30';
+    var grayMid = '#8C8487', graySoft = '#CAC3C4', earInner = '#756C6E';
+    var iris = '#3E82CA', irisHi = '#9BD2FF';
+    var k = faceKey || 'bean';
+
+    function drawFoxEye(cx, cy, isLeft, big){
+      var rx = big ? 4.9 : 4.4, ry = big ? 5.1 : 4.5;
+      var tilt = isLeft ? 'rotate(-7 '+cx+' '+cy+')' : 'rotate(7 '+cx+' '+cy+')';
+      return '<g transform="'+tilt+'">'+
+        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+iris+'" stroke="'+edge+'" stroke-width="1.3"/>'+
+        '<path d="M'+(cx-rx*0.6)+' '+(cy+ry*0.2)+' Q'+cx+' '+(cy+ry*0.85)+' '+(cx+rx*0.6)+' '+(cy+ry*0.2)+'" fill="'+irisHi+'" opacity=".9"/>'+
+        '<ellipse cx="'+cx+'" cy="'+(cy-0.2)+'" rx="'+(rx*0.40)+'" ry="'+(ry*0.45)+'" fill="#214670"/>'+
+        '<circle cx="'+(cx-rx*0.36)+'" cy="'+(cy-ry*0.38)+'" r="'+(rx*0.32)+'" fill="#fff"/>'+
+        '<circle cx="'+(cx+rx*0.32)+'" cy="'+(cy+ry*0.28)+'" r="'+(rx*0.16)+'" fill="#fff" opacity=".9"/>'+
+      '</g>';
+    }
+
+    var lx = 37.5, rx = 61.5, ey = 56, eyes = '';
+    if(k==='happy'){
+      eyes =
+        '<path d="M'+(lx-4.2)+' '+(ey+1)+' Q'+lx+' '+(ey-4.5)+' '+(lx+4.2)+' '+(ey+1)+'" stroke="'+edge+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+        '<path d="M'+(rx-4.2)+' '+(ey+1)+' Q'+rx+' '+(ey-4.5)+' '+(rx+4.2)+' '+(ey+1)+'" stroke="'+edge+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    }else if(k==='wink'){
+      eyes = drawFoxEye(lx, ey, true, false) +
+        '<path d="M'+(rx-4.2)+' '+(ey+1)+' Q'+rx+' '+(ey-4.2)+' '+(rx+4.2)+' '+(ey+1)+'" stroke="'+edge+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    }else if(k==='sleepy'){
+      eyes =
+        '<path d="M'+(lx-4)+' '+(ey-0.5)+' Q'+lx+' '+(ey+3.5)+' '+(lx+4)+' '+(ey-0.5)+'" stroke="'+edge+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+        '<path d="M'+(rx-4)+' '+(ey-0.5)+' Q'+rx+' '+(ey+3.5)+' '+(rx+4)+' '+(ey-0.5)+'" stroke="'+edge+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    }else{
+      eyes = drawFoxEye(lx, ey, true, k==='chibi') + drawFoxEye(rx, ey, false, k==='chibi');
+    }
+
+    return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" xmlns="http://www.w3.org/2000/svg">'+
+      '<path d="M68 78 C82 78 92 67 90 54 C88 47 82 46 78 51 C74 56 71 65 65 71 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M74 62 C78 56 83 52 88 53 C90 58 88 66 82 71 C77 73 73 68 74 62 Z" fill="'+grayMid+'" opacity=".65"/>'+
+      '<path d="M80 54 C84 49 88 50 90 55 C87 56 83 57 79 58 Z" fill="'+graySoft+'" opacity=".85"/>'+
+      '<path d="M84 48 C88 48 91 52 90 56 C87 54 84 53 81 54 C82 51 83 49 84 48 Z" fill="'+furWhite+'" opacity=".95"/>'+
+      '<path d="M22 45 C14 31 15 16 21 15 C28 14 38 24 42 33 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M76 45 C84 31 83 16 77 15 C70 14 60 24 56 33 Z" fill="'+furBlack+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M20 35 C23 28 31 27 39 32 L41 34 L22 44 Z" fill="'+grayMid+'" opacity=".72"/>'+
+      '<path d="M78 35 C75 28 67 27 59 32 L57 34 L76 44 Z" fill="'+grayMid+'" opacity=".72"/>'+
+      '<path d="M24 40 C20 31 20 22 23 21 C27 21 33 27 37 33 Z" fill="'+earInner+'"/>'+
+      '<path d="M74 40 C78 31 78 22 75 21 C71 21 65 27 61 33 Z" fill="'+earInner+'"/>'+
+      '<path d="M24 41 C27 35 32 33 38 35" stroke="'+graySoft+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M74 41 C71 35 66 33 60 35" stroke="'+graySoft+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+
+      '<path d="M49 30 C63 30 74 37 78 48 C83 53 84 60 79 66 C74 75 62 82 49 82 '+
+               'C36 82 24 75 19 66 C14 60 15 53 20 48 C24 37 35 30 49 30 Z" fill="'+furWhite+'" stroke="'+edge+'" stroke-width="2.1" stroke-linejoin="round"/>'+
+      '<path d="M24 43 Q30 35 38 34" stroke="'+graySoft+'" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".55"/>'+
+      '<path d="M74 43 Q68 35 60 34" stroke="'+graySoft+'" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".55"/>'+
+      '<path d="M25 71 Q49 84 73 71" stroke="'+furCream+'" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".88"/>'+
+      '<path d="M44 30 C46 25 50 24 51 28 C53 25 56 27 54 31" fill="'+furWhite+'" stroke="'+edge+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<ellipse cx="27.5" cy="62.5" rx="4.6" ry="2.6" fill="#F29B92" opacity=".48"/>'+
+      '<ellipse cx="70.5" cy="62.5" rx="4.6" ry="2.6" fill="#F29B92" opacity=".48"/>'+
+      eyes +
+      '<ellipse cx="49.5" cy="62" rx="2.6" ry="1.8" fill="'+edge+'"/>'+
+      '<ellipse cx="48.7" cy="61.4" rx="0.8" ry="0.45" fill="#fff" opacity=".65"/>'+
+      '<path d="M45.8 66 Q47.7 68.8 49.5 66.5 Q51.3 68.8 53.2 66" stroke="'+edge+'" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '</svg>';
+  }
+
+  /* 统一入口：type 为 'tomato' | 'lemon' | 'cookie' | 'wolf' | 'fox' */
+  function sticker(type, size, faceKey, colorKey, leafTilt){
+    /* 容错：若被误按 (size, type) 顺序调用，自动纠正，避免整罐空白 */
+    if(typeof type==='number'){ var _t=type; type=size; size=_t; }
+    if(type==='lemon')  return lemon(size, faceKey, false);  // 纯物件改为 true
+    if(type==='cookie') return cookie(size, faceKey, false); // 纯物件改为 true
+    if(type==='wolf')   return wolf(size, faceKey);
+    if(type==='fox')    return fox(size, faceKey);
+    return tomato(size, faceKey, colorKey, leafTilt);
+  }
+
+  return {
+    tomato:tomato, lemon:lemon, cookie:cookie, wolf:wolf, fox:fox, sticker:sticker,
+    colors:Object.assign({},BASE,PAL.red), palettes:PAL
+  };
 })();
 
 var TomatoPhysics = (function(){
@@ -22662,10 +22827,15 @@ var TomatoPhysics = (function(){
     return h>>>0;
   }
   var FACES=['bean','happy','chibi','wink','sleepy'];
+  var EGGS=['lemon','cookie','wolf','fox'];
   function lookFor(seed){
     if(seed==null) return null;
     var h=hash32(seed), t=(h%1000)/1000;
+    /* 12% 总彩蛋概率（四种各约 3%），想调高低只改 0.12 即可；kind 参与确定性随机，切页/缩放不变样 */
+    var eggRoll=((h>>>17)%1000)/1000;
+    var kind = eggRoll<0.12 ? EGGS[(h>>>21)%EGGS.length] : 'tomato';
     return {
+      kind: kind,
       face: FACES[(h>>>13)%FACES.length],
       color: t<.48?'red':(t<.78?'orange':(t<.92?'yellow':'green')),
       jitter: ((h>>>7)%41)/10 - 2,
@@ -22687,7 +22857,8 @@ var TomatoPhysics = (function(){
     scale = scale || 1;
     var size=(sizeOverride||(46+Math.random()*14))*scale, r=size*.36, d=document.createElement('div');
     d.style.cssText='position:absolute;left:0;top:0;will-change:transform;pointer-events:none;z-index:2;';
-    d.innerHTML=TomatoArt.tomato(size, look?look.face:null, look?look.color:null, look?look.tilt:1);
+    /* 注意签名是 sticker(type, size, ...)：type 在前、size 在第二 */
+    d.innerHTML=TomatoArt.sticker(look?look.kind:'tomato', size, look?look.face:null, look?look.color:null, look?look.tilt:1);
     el.appendChild(d);
     var spawnX = r+Math.random()*(Math.max(W,2*r+2)-2*r);
     var spawnY = soft ? (-10-Math.random()*10) : (-30-Math.random()*90);
