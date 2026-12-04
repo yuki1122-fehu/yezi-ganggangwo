@@ -2492,7 +2492,13 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .rm-item.warn{color:#a4553f;}
 .rm-item.warn .rm-ico{opacity:.75;}
 .rm-item[disabled]{opacity:.38;pointer-events:none;}
-.rm-sub{margin-top:3px;padding-top:11px;border-top:1px solid rgba(120,130,115,.14);font-size:var(--fs-1);font-weight:700;color:var(--ink-faint);letter-spacing:.5px;}
+.rm-sub{margin-top:3px;padding-top:11px;border-top:1px solid rgba(120,130,115,.14);font-size:var(--fs-2);font-weight:700;color:var(--ink-soft);letter-spacing:.4px;}
+/* 临时任务弹层（12-04）：输入框外观全交给 .sheet input，这里只补排版 */
+.rm-inp{margin-top:2px;}
+.rm-tip{margin-top:10px;font-size:var(--fs-2);line-height:1.7;color:var(--ink-soft);letter-spacing:.3px;}
+/* 确认键：.btn.primary 的 --green-deep(#82a07e) 撑不住白字（约 2.5:1），这里用番茄钟主按钮那套深绿 */
+.rm-acts .btn.primary{background:linear-gradient(145deg,#7d9a75,#5c7359 58%,#4a6046);color:#fff;box-shadow:0 8px 18px rgba(92,115,89,.22),inset 0 1px 0 rgba(255,255,255,.28);}
+.rm-acts{display:flex;gap:9px;margin-top:15px;}
 /* 自定义刻度 */
 .rm-custom{margin-top:11px;padding:14px 16px 12px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);}
 .rm-custom-top{display:flex;align-items:baseline;justify-content:space-between;font-size:var(--fs-2);font-weight:700;color:var(--ink-soft);}
@@ -4727,6 +4733,25 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
       <button type="button" class="rm-done" onclick="closePomoMenu()">关闭</button>
     </div>
     <div class="rm-list" id="pomoMenuList"></div>
+  </div>
+</div>
+
+<!-- 临时任务（12-04）：今天没有待办可绑时，自己填一句「这次复习什么」，只作用于本轮专注 -->
+<div class="mask" id="pomoTempMask" style="z-index:130;">
+  <div class="sheet glass-strong">
+    <div class="rm-head">
+      <h3>这次复习什么</h3>
+      <button type="button" class="rm-done" onclick="closePomoTemp()">取消</button>
+    </div>
+    <input type="text" id="pomoTempInput" class="rm-inp" maxlength="40"
+           placeholder="例如：针灸学 · 经络总论 抄 20 页"
+           enterkeyhint="done"
+           onkeydown="if(event.key==='Enter'){event.preventDefault();pomoTempCommit();}">
+    <div class="rm-tip">只作用于这一轮：不进今日待办、不勾完成，但彩蛋和陪伴会照它说话。做完会留着，换内容点这里改。</div>
+    <div class="rm-acts">
+      <button type="button" class="btn ghost" id="pomoTempClear" onclick="pomoTempClear()" style="flex:0 0 auto;display:none;">清除</button>
+      <button type="button" class="btn primary" onclick="pomoTempCommit()" style="flex:1;">就复习这个</button>
+    </div>
   </div>
 </div>
 
@@ -8582,6 +8607,8 @@ function closeTopOverlay(){
     {id:'memJournalRegenMask', close:closeJournalRegen},
     {id:'memJournalEditMask', close:closeJournalEdit},
     {id:'pomoEggMask', close:closePomoEgg},
+    {id:'pomoTempMask', close:closePomoTemp},
+    {id:'pomoMenuMask', close:closePomoMenu},
     {id:'pomoPlantMask', close:closePomoPlant},
     {id:'setMask', close:closeSettings}, // 2026-10-14：三个设置弹窗已合并为统一设置中心
     {id:'pomoMask', close:closePomodoro},
@@ -22032,6 +22059,9 @@ function loadPomoData(){
   d.lastDate = d.lastDate||'';
   d.lastPreset = d.lastPreset||'study';
   d.lastTaskId = d.lastTaskId||null;
+  d.tempTask = (d.tempTask && typeof d.tempTask==='object' && d.tempTask.title)
+    ? { title:String(d.tempTask.title).slice(0,40), date:String(d.tempTask.date||'') }
+    : null;
   return d;
 }
 function savePomoData(){ try{ localStorage.setItem(POMO_KEY, JSON.stringify(pomoData)); }catch(e){ console.error(e); } }
@@ -22231,13 +22261,85 @@ function rhythmCustomCommit(){ savePomoData(); }
 function pomoPruneTask(){
   const todayTasks = tasks.filter(t=>!t.done && t.cat!=='mood' && isTodayTask(t));
   if(pomo.taskId && !todayTasks.some(t=>t.id===pomo.taskId)) pomo.taskId = null;
+  // 临时任务只认当天：昨天填的「复习到哪」今天不该继续挂着
+  try{ if(pomoData.tempTask && pomoData.tempTask.date !== todayStr()) pomoData.tempTask = null; }catch(e){}
 }
 function pomoBindTask(v){
   pomo.taskId = v || null;
-  pomoData.lastTaskId = pomo.taskId; savePomoData();
+  pomoData.lastTaskId = pomo.taskId;
+  // 与临时任务互斥：绑了真实任务或明说「自由专注」，都不该留着上一轮那句
+  if(pomoData.tempTask) pomoData.tempTask = null;
+  savePomoData();
   if(pomo.phase==='idle') renderPomoIdle();
   else pomoLiveSave();      // 跑到一半换任务：快照里的归属也要跟着改，否则补结算记到旧任务上
   renderPomoMenu('tasks');   // 菜单停在任务页，勾选状态跟着变
+}
+
+/* ---------- 临时任务（12-04）：今天没有待办可绑时，自己填一句「这次复习什么」 ----------
+   刻意不写进 tasks：它不是待办、不该被勾完成、也不进今日任务统计。
+   存在的意义只有一个——让彩蛋 / 陪伴 / 副标题知道「这一轮在做什么」。 */
+function pomoTempGet(){
+  const t = pomoData && pomoData.tempTask;
+  if(!t || !t.title) return '';
+  if(t.date !== todayStr()) return '';
+  return String(t.title);
+}
+function pomoTempSet(title){
+  title = String(title||'').replace(/\s+/g,' ').trim().slice(0,40);
+  if(!title){
+    pomoData.tempTask = null;
+  }else{
+    pomoData.tempTask = { title, date: todayStr() };
+    pomo.taskId = null;             // 临时任务与真实任务互斥，避免两套口径打架
+    pomoData.lastTaskId = null;
+  }
+  savePomoData();
+  if(pomo.phase==='idle') renderPomoIdle();
+  else pomoLiveSave();
+  renderPomoMenu('tasks');
+}
+/* 这一轮「在做什么」的唯一出口：真实任务 > 临时任务 > 空。
+   副标题、彩蛋提示词、陪伴、完成 toast 全走这里，别各写一套。 */
+function pomoFocusLabel(){
+  const t = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
+  if(t && t.title) return { title:String(t.title), temp:false, task:t };
+  const tmp = pomoTempGet();
+  if(tmp) return { title:tmp, temp:true, task:null };
+  return { title:'', temp:false, task:null };
+}
+/* 副标题里截断任务名：宁可加省略号，也别让「抄 20 页」变成「抄 2」 */
+function pomoShort(t, n){
+  t = String(t||'');
+  return t.length > n ? t.slice(0, n) + '…' : t;
+}
+function openPomoTemp(){
+  const inp = document.getElementById('pomoTempInput');
+  const clearBtn = document.getElementById('pomoTempClear');
+  const cur = pomoTempGet();
+  if(inp) inp.value = cur;
+  if(clearBtn) clearBtn.style.display = cur ? 'block' : 'none';
+  openMask(document.getElementById('pomoTempMask'));
+  setTimeout(()=>{
+    try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
+  }, 130);
+}
+function closePomoTemp(){ closeMask(document.getElementById('pomoTempMask')); }
+function pomoTempCommit(){
+  const inp = document.getElementById('pomoTempInput');
+  const title = inp ? inp.value : '';
+  pomoTempSet(title);
+  closePomoTemp();
+  closePomoMenu();
+  const got = pomoTempGet();
+  toast(got ? `这轮就复习「${pomoShort(got,12)}」` : '没有填内容，这轮自由专注');
+}
+function pomoTempClear(){
+  const inp = document.getElementById('pomoTempInput');
+  if(inp) inp.value = '';
+  pomoTempSet('');
+  closePomoTemp();
+  closePomoMenu();
+  toast('已清掉临时任务');
 }
 
 /* ---------- 「···」菜单（2026-12-03：跳过/结束/绑定任务/陪伴都收进这里） ---------- */
@@ -22254,15 +22356,19 @@ function renderPomoMenu(view){
   if(view==='tasks'){
     if(title) title.textContent = '绑定任务';
     const todayTasks = tasks.filter(t=>!t.done && t.cat!=='mood' && isTodayTask(t));
-    let html = `<button type="button" class="rm-item${!pomo.taskId?' on':''}" onclick="pomoBindTask('')">
+    const tmp = pomoTempGet();
+    let html = `<button type="button" class="rm-item${(!pomo.taskId && !tmp)?' on':''}" onclick="pomoBindTask('')">
         <span class="rm-txt">不绑定，自由专注</span></button>`;
     if(todayTasks.length){
       html += todayTasks.map(t=>`<button type="button" class="rm-item${pomo.taskId===t.id?' on':''}" onclick="pomoBindTask('${t.id}')">
           <span class="rm-txt">${escHtml(t.title)}</span>
           <span class="rm-len">${t.pomoCount ? '已 '+t.pomoCount+' 次' : ''}</span></button>`).join('');
     }else{
-      html += `<div class="rm-sub">今天没有待办任务</div>`;
+      html += `<div class="rm-sub">今天没有待办任务，可以自由专注，也可以自己填一个</div>`;
     }
+    html += `<button type="button" class="rm-item${tmp?' on':''}" onclick="openPomoTemp()">
+        <span class="rm-txt">${tmp ? escHtml(tmp) : '填个临时任务（这次复习什么）'}</span>
+        <span class="rm-len">${tmp?'改':'›'}</span></button>`;
     html += `<button type="button" class="rm-item" onclick="renderPomoMenu('')">
         <span class="rm-txt">返回</span><span class="rm-len">‹</span></button>`;
     box.innerHTML = html;
@@ -22270,6 +22376,7 @@ function renderPomoMenu(view){
   }
   const active = (pomo.phase!=='idle' && pomo.phase!=='between');
   if(title) title.textContent = active ? '本轮' : '准备';
+  const f0 = pomoFocusLabel();
   let html = '';
   if(active){
     html += `<button type="button" class="rm-item" onclick="pomoMenuAct('skip')">
@@ -22278,7 +22385,7 @@ function renderPomoMenu(view){
         <span class="rm-txt">结束本轮</span><span class="rm-len">${pomo.phase==='focus'?'按已完成结算':''}</span></button>`;
   }
   html += `<button type="button" class="rm-item" onclick="renderPomoMenu('tasks')">
-      <span class="rm-txt">绑定任务</span><span class="rm-len">${pomo.taskId?'已绑':'›'}</span></button>`;
+      <span class="rm-txt">绑定任务</span><span class="rm-len">${f0.title ? (f0.temp?'临时':'已绑') : '›'}</span></button>`;
   html += `<button type="button" class="rm-item" onclick="pomoMenuAct('companion')">
       <span class="rm-txt">一起陪伴</span><span class="rm-len">›</span></button>`;
   box.innerHTML = html;
@@ -23115,8 +23222,10 @@ function pomoWakeRelease(){
 /* ---------- 完成记录：叶子 / 任务联动 / 连续天数 ---------- */
 function pomoRecordFocus(){
   const d = pomoDurations();
-  const t = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
+  const f = pomoFocusLabel();
+  const t = f.task;                       // 只有真实任务才记 pomoCount；临时任务不进待办统计
   const rec = { ts:new Date().toISOString(), min:d.focus, preset:pomoPresetKey, kind: t ? (t.cat||'free') : 'free' };
+  if(f.title) rec.task = f.title;         // 名字只留档（临时任务/绑定任务都记），番茄罐与统计不读它
   pomoData.sessions.push(rec);
   ensurePomoGarden();
   pomoData.garden.push({ id:'p'+Date.now(), level:1, species:pickPomoSpecies(1), kind:rec.kind, min:rec.min, ts:rec.ts });
@@ -23135,15 +23244,16 @@ function pomoRecordFocus(){
     t.pomoMin = (t.pomoMin||0)+d.focus;
     try{ saveLocal(); renderList(); }catch(e){ console.error(e); }
     toast(`已为「${String(t.title).slice(0,12)}」记下 1 个番茄 🍅`);
+  }else if(f.temp){
+    toast(`记下 1 个番茄 · ${f.title.slice(0,10)} 🍅`);
   }else{
     toast('专注完成，小园长出一片新叶子 🌱');
   }
   flyLeaf(rec);
   pomoMilestone();
-  // 专注彩蛋：完成瞬间后台开始生成（带上本次时长 + 绑定任务名，让提示词更具体）
+  // 专注彩蛋：完成瞬间后台开始生成（带上本次时长 + 这一轮在做什么，提示词才具体）
   if(pomoData.settings.eggOn !== false){
-    const tt = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
-    pomoEggGenerate({ mins: d.focus, taskName: (tt && tt.title) ? String(tt.title).slice(0,30) : '' });
+    pomoEggGenerate({ mins: d.focus, taskName: f.title ? f.title.slice(0,30) : '', taskTemp: f.temp });
   }
 }
 function pomoMilestone(){
@@ -23240,10 +23350,10 @@ function renderPomoIdle(){
   pomoTide(0);
   renderRhythmLabel();
   const subEl = document.getElementById('pomoSub');
-  const t = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
+  const f = pomoFocusLabel();
   subEl.textContent = pomo.pendingNext
     ? (phase==='focus' ? '休息好啦，点开始进入下一个番茄' : '点开始进入休息')
-    : (t ? `将专注：${String(t.title).slice(0,14)}` : '选好节奏，开始专注');
+    : (f.title ? `${f.temp ? '这次复习：' : '将专注：'}${pomoShort(f.title,14)}` : '选好节奏，开始专注');
 }
 function pomoUI(){
   pomoWakeBadge(); // 徽标跟着 phase/running 走，暂停立刻灭
@@ -23262,14 +23372,14 @@ function pomoUI(){
     return;
   }
   paintPhase(pomo.phase);
-  const t = pomo.taskId ? tasks.find(x=>x.id===pomo.taskId) : null;
+  const f = pomoFocusLabel();
   if(pomo.running){
     main.textContent = '暂停'; main.classList.remove('paused');
   }else{
     main.textContent = '继续'; main.classList.add('paused');
   }
   subEl.textContent = pomo.phase==='focus'
-    ? (t ? `专注中 · ${String(t.title).slice(0,14)}` : `第 ${pomo.cycle+1} 个番茄`)
+    ? (f.title ? `专注中 · ${pomoShort(f.title,14)}` : `第 ${pomo.cycle+1} 个番茄`)
     : '休息一下，喝口水';
   renderRhythmLabel();
 }
@@ -23765,10 +23875,11 @@ function pomoEggGenerate(opts){
   const themeDesc = theme==='custom'
     ? ((pomoData.settings.eggCustom && pomoData.settings.eggCustom.trim()) || '随机')
     : (POMO_EGG_THEMES[theme] || '随机');
-  // 本次番茄钟的上下文：时长 + 绑定任务名（没绑任务就用"番茄钟专注任务"），再要一个时沿用
+  // 本次番茄钟的上下文：时长 + 这一轮在做什么（真实任务名 / 临时任务名），再要一个时沿用
   const mins = opts.mins || 25;
   const taskName = opts.taskName || '';
-  pomoData.egg = { text:'', theme, ts:Date.now(), mins, taskName };
+  const taskTemp = !!opts.taskTemp;
+  pomoData.egg = { text:'', theme, ts:Date.now(), mins, taskName, taskTemp };
   pomoData.eggUnread = true;
   savePomoData();
   showPomoEggBtn(false);
@@ -23798,10 +23909,13 @@ function pomoEggGenerate(opts){
   const persona = memIdentity();
   const customHint = theme==='custom' ? '（用户指定主题：「' + themeDesc + '」，请围绕它创作）' : '';
   const completionText = taskName
-    ? '用户刚刚完成了' + mins + '分钟的「' + taskName + '」任务'
+    ? (taskTemp
+        ? '用户刚刚完成了' + mins + '分钟专注，这一轮复习的内容是「' + taskName + '」'
+        : '用户刚刚完成了' + mins + '分钟的「' + taskName + '」任务')
     : '用户刚刚完成了' + mins + '分钟的番茄钟专注任务';
   const messages = [
-    { role:'system', content: persona + '\n\n' + completionText + '，现在请为用户生成一条「番茄钟完成彩蛋」，主题是「' + themeDesc + '」' + customHint + '。\n风格和你的日常性格完全一致（就是你现在的人格设定）。\n要求：只输出彩蛋正文本身，100~200 字，不要开场白、不要标题、不要解释。' },
+    { role:'system', content: persona + '\n\n' + completionText + '，现在请为用户生成一条「番茄钟完成彩蛋」，主题是「' + themeDesc + '」' + customHint + '。\n风格和你的日常性格完全一致（就是你现在的人格设定）。\n要求：只输出彩蛋正文本身，100~200 字，不要开场白、不要标题、不要解释。'
+      + (taskName ? '\n他知道你知道他在复习什么：如果自然，就从「' + taskName + '」这件具体的事说起（别说"我注意到你写了…"这种拆穿式的话，像本来就懂他一样）。' : '') },
     { role:'user', content:'帮我生成一条' + themeDesc + '彩蛋吧！' }
   ];
   let settled = false;
@@ -23869,7 +23983,8 @@ function pomoEggAgain(){
   // 沿用刚完成那次番茄的时长与任务上下文重新生成
   pomoEggGenerate({
     mins: (pomoData.egg && pomoData.egg.mins) || undefined,
-    taskName: (pomoData.egg && pomoData.egg.taskName) || ''
+    taskName: (pomoData.egg && pomoData.egg.taskName) || '',
+    taskTemp: !!(pomoData.egg && pomoData.egg.taskTemp)
   });
   updatePomoEggUI();
 }
@@ -27351,7 +27466,9 @@ body.comp-live::after{animation-play-state:paused;}
   }
   function openCompanionFromPomo(){
     let title='';
-    if(pomo.taskId){
+    const f = (typeof pomoFocusLabel==='function') ? pomoFocusLabel() : null;
+    if(f && f.title) title = f.title;
+    else if(pomo.taskId){
       const t = tasks.find(x=>x.id===pomo.taskId);
       if(t) title = t.title;
     }
