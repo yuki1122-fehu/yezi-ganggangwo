@@ -2343,7 +2343,10 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .pomo-garden{position:relative;z-index:2;}
 .pomo-top,.pomo-stage{position:relative;z-index:2;}
 
-.pomo-clock{display:flex;flex-direction:column;align-items:center;position:relative;}
+/* width:100% 是给副标题用的：.pomo-sub 的 max-width:86% 按父宽算，
+   clock 一旦缩成最窄子元素（铭牌 206px），任务名 12 个字就被 ellipsis 吃掉；
+   撑满舞台后 86% 有 300+px，够放完整的「这次复习：中医诊断学 · 望诊 30 页」。 */
+.pomo-clock{display:flex;flex-direction:column;align-items:center;position:relative;width:100%;}
 /* 数字柔光垫（12-04）：水位加深后，涨到 80% 以上整页变深绿，而 .pomo-time 是「深墨→深绿」渐变，
    会和背景糊成一片。这里在时钟背后垫一层椭圆白雾 —— 不是卡片、没有边界、不参与布局，
    只是把数字周围的底色抬亮，满水时数字依旧立得住，同时又不像贴了块白纸上去。 */
@@ -22307,7 +22310,8 @@ function pomoFocusLabel(){
   if(tmp) return { title:tmp, temp:true, task:null };
   return { title:'', temp:false, task:null };
 }
-/* 副标题里截断任务名：宁可加省略号，也别让「抄 20 页」变成「抄 2」 */
+/* 副标题不做 JS 截断：`.pomo-sub` 自带 max-width + ellipsis，让 CSS 按真实宽度收，
+   比写死 14 字好——「中医诊断学 · 望诊 30 页」够宽时能整句显示。 */
 function pomoShort(t, n){
   t = String(t||'');
   return t.length > n ? t.slice(0, n) + '…' : t;
@@ -23353,7 +23357,7 @@ function renderPomoIdle(){
   const f = pomoFocusLabel();
   subEl.textContent = pomo.pendingNext
     ? (phase==='focus' ? '休息好啦，点开始进入下一个番茄' : '点开始进入休息')
-    : (f.title ? `${f.temp ? '这次复习：' : '将专注：'}${pomoShort(f.title,14)}` : '选好节奏，开始专注');
+    : (f.title ? `${f.temp ? '这次复习：' : '将专注：'}${f.title}` : '选好节奏，开始专注');
 }
 function pomoUI(){
   pomoWakeBadge(); // 徽标跟着 phase/running 走，暂停立刻灭
@@ -23379,7 +23383,7 @@ function pomoUI(){
     main.textContent = '继续'; main.classList.add('paused');
   }
   subEl.textContent = pomo.phase==='focus'
-    ? (f.title ? `专注中 · ${pomoShort(f.title,14)}` : `第 ${pomo.cycle+1} 个番茄`)
+    ? (f.title ? `专注中 · ${f.title}` : `第 ${pomo.cycle+1} 个番茄`)
     : '休息一下，喝口水';
   renderRhythmLabel();
 }
