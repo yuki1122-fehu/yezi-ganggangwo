@@ -25774,9 +25774,12 @@ function pomoSumToggle(){ PomoSummary.toggle(); }
 var PomoStore = (function(){
   var seg = 'all';
   var SEGS = [['all','全部'],['year','今年'],['d90','近 90 天']];
-  var PADL = 36, SIZE = 14, GAP = 5, ROWH = 20, MONTH_GAP = 26;
+  var PADL = 36, MONTH_GAP = 26;
   /* 三档暖橙：不是随机色，是「同一筐番茄晒得深浅不一」的那种差 */
   var SKIN = [['#de8049','#bf6435'],['#d37242','#b2582c'],['#e89a60','#cf7f47']];
+  /* 三张脸（点眼 / 弯眼 / 眯眼）。罐子里是五张，但墙上的番茄小一个数量级，
+     wink 和 chibi 在 15px 里根本分不出来 —— 只留三种差异够大的，远处才看得出「有脸」。 */
+  var INK = 'rgba(78,46,26,.86)';
 
   function inSeg(r){
     if(seg==='all') return true;
@@ -25837,8 +25840,20 @@ var PomoStore = (function(){
     }
     if(empty) empty.style.display = list.length ? 'none' : '';
 
-    /* 分行：一行只放同一个月，换月就新起一行 —— 月份标签才有地方站 */
-    var cols = Math.max(6, Math.floor((W - PADL) / (SIZE + GAP)));
+    /* 分行：一行只放同一个月，换月就新起一行 —— 月份标签才有地方站。
+       尺寸不是写死的：从 26px 往下试，取「墙高不超过 2.4 屏」的最大一档。
+       一百来颗时每张脸都看得清；上千颗时自动缩到 15px 靠密度取胜
+       （再小眼睛就糊成脏点，那就不如不要脸）。 */
+    var wallH = wall.clientHeight || 480;
+    var SIZE = 13, GAP = 5;
+    for(var s=26; s>=13; s--){
+      var g0 = s>=21 ? 9 : (s>=17 ? 7 : 5);
+      var c0 = Math.max(5, Math.floor((W - PADL) / (s + g0)));
+      var rows0 = Math.ceil(list.length / c0);
+      if(rows0 * (s + g0 + 2) + 78 <= wallH * 2.4){ SIZE = s; GAP = g0; break; }
+    }
+    var ROWH = SIZE + GAP + 2;
+    var cols = Math.max(5, Math.floor((W - PADL) / (SIZE + GAP)));
     var lines = [], cur = null, lastM = -1;
     for(var k=0;k<list.length;k++){
       var r = list[k], d = new Date(r.t);
@@ -25880,7 +25895,11 @@ var PomoStore = (function(){
         var rr = SIZE*.5*sc;
         var cxp = PADL + i2*(SIZE+GAP) + SIZE*.5;
         var cyp = ln.y + ROWH*.5;
-        cells.push({x:cxp, y:cyp, r:rr});
+        /* 表情按「第几分钟」做一次散列定下来，同一颗每次重画都是同一张脸。
+           ⚠️ 别用 `Math.floor(t/1000)%3`：整分钟的时间戳 ÷1000 再 %3 恒等于 0
+              （60 是 3 的倍数），整面墙会全是同一张脸 —— 这个坑实测踩过一次。 */
+        var fh = Math.imul(Math.floor(it.t/60000), 2654435761) >>> 0;
+        cells.push({x:cxp, y:cyp, r:rr, face:fh % 3});
         bySkin[i2 % 3].push(cells.length-1);
       }
     }
@@ -25919,12 +25938,57 @@ var PomoStore = (function(){
       ctx.lineTo(c3.x+tw, c3.y-c3.r*0.78);
       ctx.stroke();
     }
-    /* ④ 高光 */
-    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    /* ④ 脸：点眼 / 弯眼 / 眯眼，三种差异够大，缩到 15px 也还能认出「有脸」 */
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.lineCap = 'round';
+    /* ④ 脸：眼睛只有两种（点眼 / 弯眼），差别主要放在嘴上（弧嘴 / 张嘴）。
+       三张脸 = 点眼·笑 / 点眼·张嘴 / 弯眼·笑 —— 这个尺寸下换「眼型+嘴型」比换五种眼型稳。
+       ⚠️ 弯眼弧度别做太大：控制点抬到 1.9 倍、宽度 1.2 倍时，两颗连起来像一道波浪，
+         整面墙看着糊成一片（实测截图）。0.85 倍、0.95 倍才是一双笑眼。 */
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.lineCap = 'round';
+    for(var fc=0;fc<cells.length;fc++){
+      var cf = cells[fc], fr = cf.r;
+      var ey = cf.y - fr*0.14;
+      var dx = fr*0.30;
+      var er = Math.max(.9, fr*0.17);
+      if(cf.face===2){
+        ctx.lineWidth = Math.max(1, fr*0.17);
+        ctx.beginPath();
+        ctx.moveTo(cf.x-dx-er*0.95, ey+er*0.30);
+        ctx.quadraticCurveTo(cf.x-dx, ey-er*0.85, cf.x-dx+er*0.95, ey+er*0.30);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cf.x+dx-er*0.95, ey+er*0.30);
+        ctx.quadraticCurveTo(cf.x+dx, ey-er*0.85, cf.x+dx+er*0.95, ey+er*0.30);
+        ctx.stroke();
+      }else{
+        ctx.beginPath(); ctx.arc(cf.x-dx, ey, er, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(cf.x+dx, ey, er, 0, 6.2832); ctx.fill();
+      }
+      if(cf.face===1){
+        /* 张嘴：实心小半圆 */
+        ctx.beginPath();
+        ctx.arc(cf.x, cf.y+fr*0.28, Math.max(1.1, fr*0.19), 0.16, 2.98);
+        ctx.closePath();
+        ctx.fill();
+      }else{
+        /* 弧嘴（朝下＝在笑） */
+        ctx.lineWidth = Math.max(.9, fr*0.14);
+        ctx.beginPath();
+        ctx.moveTo(cf.x-fr*0.19, cf.y+fr*0.28);
+        ctx.quadraticCurveTo(cf.x, cf.y+fr*0.50, cf.x+fr*0.19, cf.y+fr*0.28);
+        ctx.stroke();
+      }
+    }
+    /* ⑤ 高光：压到左上角，别盖住眼睛 */
+    ctx.fillStyle = 'rgba(255,255,255,.58)';
     for(var h=0;h<cells.length;h++){
       var c4 = cells[h];
       ctx.beginPath();
-      ctx.arc(c4.x - c4.r*0.34, c4.y - c4.r*0.42, Math.max(.7, c4.r*0.24), 0, 6.2832);
+      ctx.arc(c4.x - c4.r*0.50, c4.y - c4.r*0.54, Math.max(.6, c4.r*0.17), 0, 6.2832);
       ctx.fill();
     }
     /* ⑤ 月份标签（只画在左栏，不压番茄）+ 一条细竖线把月份和当月番茄连起来 */
