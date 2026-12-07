@@ -1849,17 +1849,85 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 
 /* ---------- 开关 Switch ---------- */
 /* 开关：轨道内阴影 + 勾选光晕 + 旋钮弹簧（Uiverse Galaxy fresh-moth-58 灵感，MIT） */
-.switch .switch-slider{box-shadow:var(--shadow-inset);}
-.switch .switch-slider::before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s;transition-timing-function:var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.2);}
-.switch input:checked + .switch-slider{background:var(--green-deep);box-shadow:inset 0 2px 4px rgba(0,0,0,.16),0 0 12px var(--green-glow);}
+/* ★ 2026-12-07 控件材质换「液态玻璃」：参考《液态玻璃房间》二档开关（9px 凹槽 + 半透明珠，
+   槽底半透明、内壁上暗下亮、珠子底缘一道暗影），原数值是深色壁纸上的白色系
+   ——白色槽落在米白底上等于不存在，所以整体反相适配：槽改墨绿压深、珠子提亮加落影。 */
+.switch .switch-slider{
+  /* 槽收细成 10px、上下各留 7px：参考稿是「9px 凹槽 + 12px 珠子浮在槽上」，
+     整条 24px 的实心胶囊不是那个东西。inline 的 top/bottom:0 要用 !important 顶掉。 */
+  top:7px!important;bottom:7px!important;
+  transition:background-color .24s var(--ease),background-image .24s var(--ease),box-shadow .24s var(--ease);
+}
+.switch .switch-slider::before{
+  content:"";position:absolute;width:16px;height:16px;border-radius:50%;
+  background:rgba(255,255,255,.94);
+  /* 珠子比槽高，靠负 top 浮在槽上：槽顶在 7px，珠子要落回 4px ⇒ 7-4=3 */
+  top:-3px;left:0;
+  transition:transform .26s var(--ease),background .24s,box-shadow .24s;
+  box-shadow:inset 0 -1.5px 2px rgba(59,69,53,.13),0 1px 2px rgba(59,69,53,.32),0 0 0 .5px rgba(255,255,255,.55);
+}
 /* ★ 2026-10-29：滑块 span 上带内联 background:var(--ink-faint)，类选择器永远压不过内联
    ⇒ 全站开关「开」和「关」长得一模一样（实测 9 个开关开/关都是 rgb(176,181,165)）。
-   这两条用 !important 把状态写死，开关才会真的变色。 */
-.switch input:not(:checked) + .switch-slider{background:var(--ink-faint) !important;}
-.switch input:checked + .switch-slider{background:var(--green-deep) !important;}
-.switch input:checked + .switch-slider::before{transform:translateX(20px);animation:switchPop .36s var(--ease);box-shadow:0 2px 6px rgba(0,0,0,.24),0 0 10px rgba(255,255,255,.5);}
-@keyframes switchPop{0%{transform:translateX(20px) scale(1);}45%{transform:translateX(20px) scale(1.22);}100%{transform:translateX(20px) scale(1);}}
+   这两条用 !important 把状态写死，开关才会真的变色。（2026-12-07 起底色是渐变材质，同样靠 !important 压内联） */
+.switch input:not(:checked) + .switch-slider{
+  background-color:rgba(59,69,53,.10)!important;
+  background-image:linear-gradient(180deg,rgba(59,69,53,.13),rgba(255,255,255,.26))!important;
+  box-shadow:inset 0 1px 2px rgba(59,69,53,.26),inset 0 -1px 1px rgba(255,255,255,.66)!important;
+}
+/* 开态：整槽亮起（鼠尾草绿压进凹槽，仍保留上暗下亮的内壁，别做成一条纯色条） */
+.switch input:checked + .switch-slider{
+  background-color:rgba(126,158,122,.62)!important;
+  background-image:linear-gradient(180deg,rgba(86,116,82,.34),rgba(255,255,255,.20))!important;
+  box-shadow:inset 0 1px 1px rgba(52,74,48,.28),inset 0 -1px 1px rgba(255,255,255,.55),0 0 10px rgba(165,192,162,.34)!important;
+}
+.switch input:checked + .switch-slider::before{transform:translateX(28px);animation:switchPop .36s var(--ease);box-shadow:inset 0 -1.5px 2px rgba(59,69,53,.13),0 2px 6px rgba(59,69,53,.30),0 0 0 .5px rgba(255,255,255,.6);}
+@keyframes switchPop{0%{transform:translateX(28px) scale(1);}45%{transform:translateX(28px) scale(1.14);}100%{transform:translateX(28px) scale(1);}}
+/* 按住时珠子略缩，松手还原；开/关两态都以珠子当时中心为基准 */
+.switch:active input:not(:checked) + .switch-slider::before{transform:scale(.94);}
+.switch:active input:checked + .switch-slider::before{transform:translateX(28px) scale(.94);}
 .switch input:disabled + .switch-slider{opacity:.5;cursor:not-allowed;}
+
+/* ---------- 长滑杆（液态玻璃凹槽 + 半透明珠） ----------
+   参考《液态玻璃房间》长杆：9px 槽、珠子两端各留一个半径、槽内上暗下亮。
+   原数值是深色壁纸上的白色系，这里反相：槽用墨绿压深、珠子近白加落影。
+   ⚠️ 必须清掉 `.sheet input` 的 border/padding/box-shadow（白药丸来源），
+      否则滑杆会连同胶囊壳一起显示；同权重(0-1-1)靠后覆盖。 */
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:22px;margin:2px 0;padding:0;
+  border:none;background:transparent;box-shadow:none;outline:none;cursor:pointer;
+}
+input[type="range"]:focus{border:none;box-shadow:none;}
+input[type="range"]::-webkit-slider-runnable-track{
+  height:9px;border-radius:4.5px;
+  background-color:rgba(59,69,53,.10);
+  background-image:linear-gradient(180deg,rgba(59,69,53,.13),rgba(255,255,255,.30));
+  box-shadow:inset 0 1px 2px rgba(59,69,53,.26),inset 0 -1px 1px rgba(255,255,255,.70);
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:12px;height:12px;border-radius:50%;margin-top:-1.5px;
+  background:rgba(255,255,255,.95);border:none;
+  box-shadow:inset 0 -1.5px 2px rgba(59,69,53,.12),0 1px 2px rgba(59,69,53,.34),0 0 0 .5px rgba(255,255,255,.60);
+  transition:box-shadow .16s var(--ease),background .16s;
+}
+/* 按住时珠子抬起：亮一圈绿雾，比放大尺寸更稳（thumb 放大容易被 input 盒裁掉） */
+input[type="range"]:active::-webkit-slider-thumb{
+  background:rgba(255,255,255,1);
+  box-shadow:inset 0 -1.5px 2px rgba(59,69,53,.12),0 1px 3px rgba(59,69,53,.38),0 0 0 6px rgba(165,192,162,.24);
+}
+input[type="range"]:focus-visible::-webkit-slider-thumb{
+  box-shadow:inset 0 -1.5px 2px rgba(59,69,53,.12),0 1px 2px rgba(59,69,53,.34),0 0 0 3px rgba(165,192,162,.38);
+}
+input[type="range"]::-moz-range-track{
+  height:9px;border-radius:4.5px;background-color:rgba(59,69,53,.10);
+  background-image:linear-gradient(180deg,rgba(59,69,53,.13),rgba(255,255,255,.30));
+  box-shadow:inset 0 1px 2px rgba(59,69,53,.26),inset 0 -1px 1px rgba(255,255,255,.70);
+}
+input[type="range"]::-moz-range-thumb{
+  width:12px;height:12px;border-radius:50%;border:none;background:rgba(255,255,255,.95);
+  box-shadow:inset 0 -1.5px 2px rgba(59,69,53,.12),0 1px 2px rgba(59,69,53,.34);
+}
 .model-guide summary::-webkit-details-marker{display:none;}
 .model-guide[open] summary{color:var(--green-deep);}
 
@@ -1921,8 +1989,13 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .ai-msg .tts-btn{position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:var(--fs-3);line-height:20px;text-align:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.92);box-shadow:0 3px 8px rgba(0,0,0,.18);opacity:.92;z-index:2;transition:opacity .15s,transform .1s;transition-timing-function:var(--ease);-webkit-tap-highlight-color:transparent;}
 .ai-msg .tts-btn:hover,.ai-msg .tts-btn:active{opacity:1;transform:scale(1.12);}
 @keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-.ai-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--green-deep),var(--green));color:#fff;border-bottom-right-radius:6px;box-shadow:0 6px 18px rgba(130,160,126,.34);}
-.ai-msg.ai{align-self:flex-start;background-color:var(--glass-strong);color:var(--ink);border-bottom-left-radius:6px;border:1px solid var(--glass-line);box-shadow:var(--shadow-sm);}
+.ai-msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--green-deep),var(--green));color:#fff;border-bottom-right-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(60,80,56,.18),0 6px 18px rgba(130,160,126,.34);}
+/* ★ 2026-12-07 气泡改「双边高光」（参考《液态玻璃房间》聊天气泡：左上亮边 + 右下更弱的返光）。
+   原教程气泡是深底上的白色系，这里是浅底 + 半透白泡，所以右下的返光换成暖褐细边——
+   两圈都是 .5–.9px 的实边，不是模糊阴影，这才读得出玻璃的「厚」。
+   ⚠️ 不给气泡加 backdrop-filter：消息会长到几百条，每条一层磨砂在安卓上必卡（教程自己也这么劝）。 */
+.ai-msg.ai{align-self:flex-start;background-color:var(--glass-strong);color:var(--ink);border-bottom-left-radius:6px;border:1px solid var(--glass-line);
+  box-shadow:inset .5px .8px 0 rgba(255,255,255,.95),inset -.6px -.9px 0 rgba(88,74,48,.09),0 5px 14px rgba(92,115,89,.10);}
 .ai-msg .ai-sticker{display:inline-block;max-width:132px;max-height:118px;width:auto;height:auto;margin:2px 4px 0 0;vertical-align:middle;border-radius:var(--radius-2xs);box-shadow:0 3px 10px rgba(0,0,0,.14);object-fit:contain;background:#fff;}
 /* 生图气泡（2026-10-29）：图在气泡里，点一下全屏看。max-width 跟着气泡走，别撑破 82% 的限制 */
 /* ⚠️ 这里**不许**用 aspect-ratio 定死比例（2026-10-30）：
@@ -2507,26 +2580,9 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
 .rm-custom-top{display:flex;align-items:baseline;justify-content:space-between;font-size:var(--fs-2);font-weight:700;color:var(--ink-soft);}
 .rm-custom-top b{font-size:21px;font-weight:800;color:var(--green-deep);font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
 .rm-custom-top em{font-size:11px;font-style:normal;font-weight:700;margin-left:3px;opacity:.7;letter-spacing:.5px;}
-/* 滑杆默认样式（白药丸里一个小点）和玻璃面板完全不搭，自己画轨道和拇指。
-   .sheet input 是 0-1-1，这里用 .sheet #rhythmRange(1-1-0) 压过去并显式清底。 */
-.sheet #rhythmRange{
-  -webkit-appearance:none;appearance:none;width:100%;height:24px;margin:4px 0 2px;
-  background:transparent;border:none;box-shadow:none;padding:0;
-}
-.sheet #rhythmRange::-webkit-slider-runnable-track{
-  height:6px;border-radius:4px;background:rgba(140,170,135,.32);
-  box-shadow:inset 0 1px 2px rgba(92,115,89,.12);
-}
-.sheet #rhythmRange::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;
-  width:22px;height:22px;border-radius:50%;margin-top:-8px;
-  background:#fff;border:3px solid var(--green-deep);
-  box-shadow:0 3px 8px rgba(92,115,89,.28);
-  transition:transform .15s var(--ease);
-}
-.sheet #rhythmRange:active::-webkit-slider-thumb{transform:scale(1.08);}
-.sheet #rhythmRange::-moz-range-track{height:6px;border-radius:4px;background:rgba(140,170,135,.32);}
-.sheet #rhythmRange::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--green-deep);}
+/* 2026-12-07：滑杆轨道与拇指统一交给上面的 `input[type="range"]` 液态凹槽规则
+   （原来是 6px 绿轨 + 22px 绿描边珠，和别的滑杆不像一家人）。这里只留番茄钟自己的上下留白。 */
+.sheet #rhythmRange{margin:4px 0 2px;}
 .rm-custom-hint{font-size:var(--fs-1);color:var(--ink-faint);font-weight:600;letter-spacing:.3px;}
 
 /* ---------- 专注彩蛋（悬浮蛋 + 弹窗） ---------- */
