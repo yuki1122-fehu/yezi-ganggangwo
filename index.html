@@ -2969,6 +2969,193 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.82) 0%, rgba(255,255,255,.46) 58%, rgba(255,255,255,0) 80%);
 }
 #pomoMask.jar-mode .pg-hint{color:var(--ink-soft);}
+
+/* ---------- 番茄罐 · 专注总结（12-07） ----------
+   罐子只装「本周」：周一零点一过，玻璃就空了。可那些番茄并没有消失，
+   它们一直在 pomoData.sessions 里躺着 —— 缺的只是一块把它们翻出来的地方。
+   这一块就是那块地方：手柄在罐子正下方，点一下（或往上拉）向下展开。
+   ⚠️ 不新增任何 localStorage 字段：全部由 sessions 现算，和 JarModule 同一套派生思路。
+      罐子照旧只认本周（清空语义是它的一部分），总结负责「留下来的那部分」。
+   ⚠️ 只挂 jar-mode：小园 tab 的版式一根手指都不碰（同上面的铁律）。
+   ⚠️ 展开用 grid-template-rows 0fr→1fr：高度自适应还能过渡，
+      比 max-height 猜数值稳（内容一变长就会被裁）。 */
+#pomoMask.jar-mode .pomo-garden{margin-bottom:0;}
+/* 手柄必须常驻可见 —— 藏到屏幕外的把手＝不存在的把手（用户要的是「下拉能看到」，
+   不是「得先猜它在哪」）。
+   做法：底部多了一个常驻元素，就不能再让罐子按 43vh 写死高度了 —— 那会把统计行顶出屏。
+   改成弹性分配：计时区按内容站定（flex:0 0 auto），罐子吃掉剩下的全部高度，
+   手柄自然落在最底。这样 640 高的 SE、844 的 iPhone、900 的安卓，谁都不会差那 30px。
+   ⚠️ 手柄**不能**用 position:sticky 贴在 wrap 上试过：wrap 里装着七百多高的面板，
+      sticky 把它整个贴到视口底时，面板会从上方爆出去盖住罐子（实测截图整页穿帮）。
+      flex 分配已经保证不溢出，这里只需要一个普通流内元素。
+   ⚠️ jar-mode 下那行「点罐子摇一摇」已搬进面板末尾：一个底边放不下两行小字。 */
+#pomoMask.jar-mode .pg-sum-wrap{position:relative;z-index:3;}
+#pomoMask.jar-mode .pg-hint{display:none;}
+#pomoMask.jar-mode .pomo-stage{flex:0 0 auto;min-height:0;}
+#pomoMask.jar-mode .pomo-garden{flex:1 1 auto;height:auto;min-height:280px;}
+.pg-sum-wrap{
+  position:relative;z-index:1;
+  width:calc(100% - 16px);max-width:430px;
+  margin:6px auto calc(6px + var(--safe-b));
+  display:none;flex:0 0 auto;
+}
+#pomoMask.jar-mode .pg-sum-wrap{display:block;}
+/* 手柄：一条短横杠 + 一行小字（21 世纪的「往下还有东西」） */
+.pg-sum-pull{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  width:100%;padding:5px 0 9px;border:none;background:none;cursor:pointer;
+  font-family:var(--font);color:var(--green-dark);-webkit-tap-highlight-color:transparent;
+}
+/* 白雾：折叠时看不出（背后就是页面底色），展开后手柄浮在卡片上，靠它把字托干净。
+   与 .pg-stats::after 同一套做法 —— 没有边界的一层光，不是一块白板。 */
+.pg-sum-pull::before{
+  content:'';position:absolute;z-index:-1;pointer-events:none;filter:blur(8px);
+  left:-26px;right:-26px;top:-16px;bottom:-10px;
+  background:radial-gradient(ellipse at 50% 56%, rgba(255,255,255,.94) 0%, rgba(255,255,255,.62) 54%, rgba(255,255,255,0) 84%);
+}
+.pgs-grip{display:block;width:34px;height:4px;border-radius:2px;background:rgba(92,115,89,.42);
+  box-shadow:0 1px 0 rgba(255,255,255,.7);
+  transition:width .3s var(--ease),background .3s var(--ease);}
+.pg-sum-pull.on .pgs-grip{width:22px;background:rgba(92,115,89,.5);}
+.pgs-pull-txt{display:flex;align-items:center;gap:4px;font-size:var(--fs-1);font-weight:700;letter-spacing:1px;}
+.pgs-pull-txt svg{width:9px;height:9px;transition:transform .34s var(--ease);}
+.pg-sum-pull.on .pgs-pull-txt svg{transform:rotate(180deg);}
+.pg-sum-pull:active .pgs-grip{background:rgba(92,115,89,.48);}
+.pg-sum{display:grid;grid-template-rows:0fr;opacity:0;
+  transition:grid-template-rows .46s var(--ease),opacity .3s var(--ease);}
+.pg-sum.on{grid-template-rows:1fr;opacity:1;}
+.pgs-clip{overflow:hidden;min-height:0;}
+/* 卡片：白纸要浮起来，底得压深一档（同小园卡片的道理） */
+.pgs-card{
+  margin:2px 0 0;padding:16px 14px 14px;border-radius:22px;
+  background-color:rgba(255,255,255,.86);
+  background-image:var(--glass-gloss),var(--glass-shade);
+  border:1px solid rgba(255,255,255,.84);
+  box-shadow:0 12px 30px rgba(92,115,89,.13),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(88,74,48,.08);
+}
+/* 累计三数 */
+.pgs-hero{display:flex;justify-content:space-between;gap:4px;text-align:center;
+  padding:2px 0 12px;border-bottom:1px dashed rgba(60,70,60,.12);}
+.pgs-hero>div{flex:1;min-width:0;}
+.pgs-hero b{display:block;font-size:23px;line-height:1.05;font-weight:800;color:var(--green-dark);
+  letter-spacing:.4px;font-variant-numeric:tabular-nums;}
+.pgs-hero b em{font-size:11px;font-style:normal;font-weight:700;margin-left:1px;}
+.pgs-hero span{font-size:var(--fs-1);color:var(--ink-soft);}
+/* 区间切换：今日 / 本周 / 本月 / 全部 */
+.pgs-seg{display:flex;gap:3px;padding:3px;margin:12px 0 0;border-radius:var(--radius-pill);
+  background:rgba(92,115,89,.09);border:1px solid rgba(255,255,255,.62);}
+.pgs-seg button{flex:1;border:none;background:none;font-family:var(--font);font-size:11.5px;font-weight:700;
+  color:var(--ink-soft);padding:5px 0;border-radius:var(--radius-pill);cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease),transform .16s var(--ease);}
+.pgs-seg button.on{background:rgba(255,255,255,.94);color:var(--green-dark);box-shadow:0 2px 7px rgba(92,115,89,.13);}
+.pgs-seg button:active{transform:scale(.96);}
+.pgs-range{display:flex;justify-content:space-between;gap:6px;margin-top:11px;text-align:center;}
+.pgs-range>div{flex:1;min-width:0;}
+.pgs-range b{display:block;font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2;}
+.pgs-range b em{font-size:10px;font-style:normal;font-weight:700;color:var(--ink-soft);margin-left:1px;}
+.pgs-range span{font-size:var(--fs-1);color:var(--ink-soft);}
+.pgs-sec{margin-top:16px;}
+.pgs-sec h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin:0 0 8px;font-size:10.5px;font-weight:800;color:var(--green-dark);letter-spacing:1.4px;}
+.pgs-sec h4 em{font-style:normal;font-size:9.5px;letter-spacing:0;font-weight:700;color:var(--ink-faint);}
+/* 近 8 周柱状 */
+.pgs-bars{display:flex;align-items:flex-end;gap:5px;height:84px;}
+.pgs-bar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-end;gap:2px;}
+.pgs-bar em{font-size:9px;font-style:normal;font-weight:700;color:var(--ink-faint);height:11px;line-height:11px;
+  font-variant-numeric:tabular-nums;}
+.pgs-bar i{display:block;width:100%;max-width:20px;min-height:3px;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,#c8dac5,#93b18b);transition:height .5s var(--ease);}
+.pgs-bar.now i{background:linear-gradient(180deg,#eec089,#cd8f54);}
+.pgs-bar.now em{color:var(--warm-deep);}
+.pgs-bar span{font-size:9px;height:11px;line-height:11px;color:var(--ink-faint);}
+.pgs-bar.now span{color:var(--green-dark);font-weight:700;}
+/* 时段：四根矮柱（夜/上午/下午/晚） */
+.pgs-hours{display:flex;align-items:flex-end;gap:8px;height:64px;}
+.pgs-hour{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;}
+.pgs-hour i{display:block;width:100%;max-width:38px;min-height:3px;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,rgba(224,170,112,.85),rgba(205,143,84,.7));transition:height .5s var(--ease);}
+.pgs-hour em{font-size:9px;font-style:normal;font-weight:700;color:var(--ink-faint);height:11px;line-height:11px;}
+.pgs-hour span{font-size:9px;height:11px;line-height:11px;color:var(--ink-soft);}
+/* 内容分布 */
+.pgs-dist{margin:0;padding:0;list-style:none;}
+.pgs-dist li{margin-bottom:9px;}
+.pgs-dist li:last-child{margin-bottom:0;}
+.pgs-dist .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;
+  font-size:11.5px;color:var(--ink);}
+.pgs-dist .t span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pgs-dist .t em{flex:0 0 auto;font-style:normal;font-weight:700;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;}
+.pgs-dist .b{height:7px;border-radius:4px;background:rgba(92,115,89,.1);overflow:hidden;}
+.pgs-dist .b i{display:block;height:100%;border-radius:4px;background:var(--c,#a5c0a2);
+  transition:width .5s var(--ease);}
+/* 最近记录 */
+.pgs-log{margin:0;padding:0;list-style:none;}
+.pgs-log li{display:flex;align-items:baseline;gap:8px;padding:7px 0;
+  border-bottom:1px solid rgba(60,70,60,.06);font-size:11.5px;}
+.pgs-log li:last-child{border-bottom:none;padding-bottom:0;}
+.pgs-log .d{flex:0 0 auto;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+.pgs-log .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
+.pgs-log .m{flex:0 0 auto;color:var(--green-dark);font-weight:700;font-variant-numeric:tabular-nums;}
+.pgs-empty{text-align:center;padding:20px 8px 16px;font-size:var(--fs-2);color:var(--ink-faint);line-height:1.8;}
+.pgs-empty b{display:block;font-size:var(--fs-3);color:var(--green-dark);margin-bottom:2px;}
+.pgs-tip{margin-top:13px;padding-top:10px;border-top:1px dashed rgba(60,70,60,.1);
+  text-align:center;font-size:9.5px;color:var(--ink-faint);letter-spacing:.4px;}
+/* 面板里的入口：一行字，不做成按钮 —— 它不该跟「今日/本周」抢注意力 */
+.pgs-store{margin-top:12px;}
+.pgs-store a{display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:9px 0;border-radius:14px;text-decoration:none;cursor:pointer;
+  font-size:var(--fs-2);font-weight:700;color:var(--green-dark);
+  background:rgba(165,192,162,.16);border:1px solid rgba(165,192,162,.34);
+  transition:background .2s var(--ease),transform .16s var(--ease);}
+.pgs-store a:active{transform:scale(.985);background:rgba(165,192,162,.26);}
+.pgs-store a em{font-style:normal;color:var(--ink-soft);font-weight:700;}
+
+/* ---------- 番茄仓库（12-07） ----------
+   罐子只装本周、总结只报数字，那些番茄本身得有个地方待着。
+   一整面按时间从上往下铺的墙：往下滚就是往回翻日子，滚到底能看见第一颗。
+   ⚠️ 墙用 canvas 画，不是 DOM。三千颗铺成 div，光布局就能把手机拖死；
+      canvas 一次画完，滚动由外层 .store-wall 负责，滚起来是纯位移。
+   ⚠️ 只盖住自己（z-index 120 > 番茄钟的 100），不改 #pomoMask 一行样式。 */
+.store-page{
+  position:fixed;inset:0;z-index:120;display:none;flex-direction:column;
+  background:var(--bg);
+  background-image:
+    radial-gradient(72% 42% at 50% -6%, rgba(224,170,112,.18), transparent 62%),
+    radial-gradient(64% 40% at 50% 106%, rgba(165,192,162,.22), transparent 64%);
+}
+.store-page.show{display:flex;animation:pageIn .46s var(--ease) both;}
+.store-bar{display:flex;align-items:center;justify-content:space-between;
+  padding:calc(12px + var(--safe-t)) 16px 6px;flex:0 0 auto;}
+.store-title{font-size:var(--fs-4);font-weight:800;color:var(--ink);letter-spacing:3px;}
+.store-bar-sp{width:34px;height:34px;flex:0 0 auto;}
+.store-head{flex:0 0 auto;text-align:center;padding:4px 20px 12px;}
+.store-hero b{font-size:36px;font-weight:800;line-height:1.04;letter-spacing:.5px;
+  color:var(--green-dark);font-variant-numeric:tabular-nums;}
+.store-hero span{display:block;margin-top:3px;font-size:var(--fs-1);color:var(--ink-soft);letter-spacing:1px;}
+.store-sub{margin-top:6px;font-size:var(--fs-1);color:var(--ink-faint);line-height:1.6;}
+.store-seg{display:inline-flex;gap:3px;padding:3px;margin-top:11px;
+  border-radius:var(--radius-pill);background:rgba(92,115,89,.09);border:1px solid rgba(255,255,255,.62);}
+.store-seg button{border:none;background:none;font-family:var(--font);font-size:11.5px;font-weight:700;
+  color:var(--ink-soft);padding:5px 13px;border-radius:var(--radius-pill);cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease),transform .16s var(--ease);}
+.store-seg button.on{background:rgba(255,255,255,.94);color:var(--green-dark);box-shadow:0 2px 7px rgba(92,115,89,.13);}
+.store-seg button:active{transform:scale(.96);}
+.store-wall{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding:0 12px;}
+#storeCanvas{display:block;width:100%;}
+/* 墙顶与墙脚的柔化：番茄堆进暗处，也压住滚到边上的硬切。
+   用 mask 不用伪元素 —— 伪元素在滚动容器里会占流、还会被算进 scrollHeight。 */
+.store-wall{
+  -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  mask-image:linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%);
+}
+.store-empty{position:absolute;left:0;right:0;top:38%;text-align:center;
+  font-size:var(--fs-3);color:var(--ink-faint);line-height:2;}
+.store-empty i{font-style:normal;font-size:var(--fs-1);}
+.store-foot{flex:0 0 auto;text-align:center;font-size:9.5px;color:var(--ink-faint);
+  letter-spacing:.6px;padding:8px 0 calc(10px + var(--safe-b));}
 /* 飞叶（完成番茄时从环沿弧线落进小园，WAAPI 驱动） */
 .fly-leaf{
   position:fixed;z-index:120;pointer-events:none;
@@ -3090,7 +3277,7 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
   .pomo-garden{height:clamp(235px,44vh,300px);}
   /* 罐子模式矮屏：卡片没了、上下留白也省了，罐子多吃 2vh 才不至于压成一条；
      同时把 head/统计 的间距收紧，把高度全让给罐腔（640 高的机器上差 10px 就是一行番茄） */
-  #pomoMask.jar-mode .pomo-garden{height:clamp(280px,48vh,320px);}
+  #pomoMask.jar-mode .pomo-garden{height:auto;}
   #pomoMask.jar-mode .pg-head{margin-bottom:6px;}
   #pomoMask.jar-mode .pg-stats{margin-top:8px;}
 }
@@ -5379,8 +5566,43 @@ textarea.jg-inp{min-height:52px;resize:vertical;}
         <span><b id="pgJarStreak">0</b>连续天数</span>
       </div>
       <div class="pg-hint">点罐子摇一摇 · 倾斜手机番茄会滚动</div>
+    </div><!-- /#pgViewJar -->
+  </div><!-- /#pomoGarden -->
+  <!-- 专注总结（12-07）：罐子只管「本周」，周一清零；被清掉的那些并没消失，
+       全在 pomoData.sessions 里。点手柄 / 往上拉，就地把它们翻出来看。 -->
+  <div class="pg-sum-wrap" id="pgSumWrap">
+    <button type="button" class="pg-sum-pull" id="pgSumPull" onclick="pomoSumToggle()"
+            aria-expanded="false" aria-controls="pgSumBox">
+      <i class="pgs-grip" aria-hidden="true"></i>
+      <span class="pgs-pull-txt"><span id="pgSumPullTxt">专注总结</span>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.4 L6 8.4 L10 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </button>
+    <div class="pg-sum" id="pgSumBox" aria-hidden="true">
+      <div class="pgs-clip"><div class="pgs-card" id="pgSumCard"></div></div>
     </div>
   </div>
+</div>
+
+<!-- 番茄仓库（12-07）：罐子只装本周，总结只报数字 —— 那些番茄本身得有个地方待着。
+     一面按时间从上往下铺的墙，每一颗＝一次真正坐下来的专注；往下滚就是往回翻日子。
+     ⚠️ 用 canvas 画，不用 DOM：三千颗如果铺成 div，光是布局就能把手机拖死。 -->
+<div class="store-page" id="storeMask" aria-hidden="true">
+  <div class="store-bar">
+    <button type="button" class="pomo-iconbtn" onclick="closeStore()" aria-label="返回">‹</button>
+    <div class="store-title">番 茄 仓 库</div>
+    <span class="store-bar-sp" aria-hidden="true"></span>
+  </div>
+  <div class="store-head">
+    <div class="store-hero"><b id="storeCount">0</b><span>颗番茄，都在这里</span></div>
+    <div class="store-sub" id="storeSub"></div>
+    <div class="store-seg" id="storeSeg"></div>
+  </div>
+  <div class="store-wall" id="storeWall">
+    <canvas id="storeCanvas"></canvas>
+    <div class="store-empty" id="storeEmpty">还没有番茄<br><i>完成第一个，它会安静地待在仓库最底下</i></div>
+  </div>
+  <div class="store-foot">每一颗，都是一次坐下来的专注</div>
 </div>
 
 <!-- 专注节奏（2026-12-03）：点时间下方「学习 25/5 ›」打开。
@@ -24114,7 +24336,7 @@ function openPomodoro(){
   if(pomo.running && pomo.phase==='focus') pomoWakeRequest();
   refreshPomoEggBtn(); // 有未看的彩蛋就在番茄钟页里亮出 🥚
   // 上次停在番茄罐就接着看罐子：等一整帧让容器有尺寸再激活（否则测到 0×0）
-  if(pomoTabCur==='jar') requestAnimationFrame(()=>{ try{ JarModule.activate(); }catch(e){ console.error(e); } });
+  if(pomoTabCur==='jar') requestAnimationFrame(()=>{ try{ JarModule.activate(); PomoSummary.refresh(); }catch(e){ console.error(e); } });
 }
 function closePomodoro(){
   // 只收起页面：计时在后台继续走，阶段完成照样提醒+长叶子
@@ -24280,6 +24502,12 @@ function openPomoMenu(ev){
   openMask(document.getElementById('pomoMenuMask'));
 }
 function closePomoMenu(){ closeMask(document.getElementById('pomoMenuMask')); }
+/* 从「···」菜单进总结：先落到罐子 tab（总结只属于罐子），再展开 */
+function pomoSumFromMenu(){
+  closePomoMenu();
+  if(pomoTabCur!=='jar'){ try{ pomoSwitchTab('jar'); }catch(e){ console.error(e); } }
+  setTimeout(function(){ try{ PomoSummary.toggle(true); }catch(e){ console.error(e); } }, 80);
+}
 function renderPomoMenu(view){
   const box = document.getElementById('pomoMenuList');
   const title = document.getElementById('pomoMenuTitle');
@@ -24319,6 +24547,9 @@ function renderPomoMenu(view){
       <span class="rm-txt">绑定任务</span><span class="rm-len">${f0.title ? (f0.temp?'临时':'已绑') : '›'}</span></button>`;
   html += `<button type="button" class="rm-item" onclick="pomoMenuAct('companion')">
       <span class="rm-txt">一起陪伴</span><span class="rm-len">›</span></button>`;
+  /* 总结的第二个入口：不切 tab 也能直接翻（切到罐子再展开，视觉上落点一致） */
+  html += `<button type="button" class="rm-item" onclick="pomoSumFromMenu()">
+      <span class="rm-txt">专注总结</span><span class="rm-len">累计 ${(pomoData&&pomoData.sessions)?pomoData.sessions.length:0} 个 ›</span></button>`;
   box.innerHTML = html;
 }
 function pomoMenuAct(what){
@@ -25239,6 +25470,543 @@ var JarModule = (function(){
   };
 })();
 
+/* ============================================================
+   番茄罐 · 专注总结（12-07）
+   罐子只装「本周」：周一零点一过玻璃就空。用户原话「一个星期就全清空了，有点可惜」。
+   其实一条都没丢，全在 pomoData.sessions —— 这里把它们按
+   「累计 / 区间 / 近 8 周 / 内容 / 时段 / 最近」重新排一遍，挂在罐子下面，往下拉就能看。
+   ⚠️ 与 JarModule 同一条铁律：不落任何新字段，全部由 sessions 现算。
+      （展开状态、当前分段只是内存态，关掉页面就没了，不需要持久化）
+   ⚠️ ts 是 ISO 字符串（带 Z，UTC）。判「哪一天 / 哪一周 / 哪个小时」必须
+      new Date(ts) 取本地字段，绝不能对字符串 substr —— 香港晚 8 点之后 UTC 已经是第二天。
+   ⚠️ 「时长」一律按记录里的 min 累加（不是按 25 猜）；缺 min 的老记录才回落 25。
+   ============================================================ */
+var PomoSummary = (function(){
+  var seg = 'week';                 // today | week | month | all
+  var opened = false;
+  var SEGS = [['today','今日'],['week','本周'],['month','本月'],['all','全部']];
+  var HOUR_BANDS = ['夜','上午','下午','晚'];
+  /* 分布条配色：暖橙打头（和罐子里的番茄同一支色），后面按顺序取，不随机 */
+  var DIST_COLORS = ['#cd8f54','#8fae85','#a5b7bd','#d9b46a','#b79cc0','#c3c8b6'];
+
+  function p2(n){ return n<10 ? '0'+n : ''+n; }
+  function dkey(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
+  function dayStartMs(ts){ var d=new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+  function weekStartMs(ts){ var d=new Date(ts); var k=(d.getDay()+6)%7; d.setHours(0,0,0,0); d.setDate(d.getDate()-k); return d.getTime(); }
+  function monthStartMs(ts){ var d=new Date(ts); d.setHours(0,0,0,0); d.setDate(1); return d.getTime(); }
+  function fmtMin(m){
+    m = Math.round(Number(m)||0);
+    if(m < 60) return m + 'm';
+    var h = Math.floor(m/60), r = m%60;
+    return r ? h + 'h' + p2(r) : h + 'h';
+  }
+
+  /* 归一化：脏数据（ts 解析失败 / min 非数字）在这里一次性挡掉，后面各函数不必再防 */
+  function rows(){
+    var ss = (typeof pomoData!=='undefined' && pomoData && Array.isArray(pomoData.sessions)) ? pomoData.sessions : [];
+    var out = [];
+    for(var i=0;i<ss.length;i++){
+      var s = ss[i] || {};
+      var t = new Date(s.ts).getTime();
+      if(!isFinite(t)) continue;
+      var m = Number(s.min);
+      out.push({
+        t:t,
+        min:(isFinite(m) && m>0) ? Math.round(m) : 25,
+        preset:s.preset || 'study',
+        kind:s.kind || 'free',
+        task:String(s.task || '').trim()
+      });
+    }
+    out.sort(function(a,b){ return a.t-b.t; });
+    return out;
+  }
+
+  function rangeNow(){
+    var now = Date.now();
+    if(seg==='today') return [dayStartMs(now), now+1];
+    if(seg==='week')  return [weekStartMs(now), now+1];
+    if(seg==='month') return [monthStartMs(now), now+1];
+    return [0, now+1];
+  }
+
+  function stats(){
+    var R = rows(), now = Date.now();
+    var totalMin = 0, daySet = {};
+    for(var i=0;i<R.length;i++){ totalMin += R[i].min; daySet[dkey(new Date(R[i].t))] = 1; }
+
+    /* 最长连续：先把「有番茄的日子」去重排序，再逐日比 1 天差 */
+    var keys = Object.keys(daySet).sort();
+    var best = 0, cur = 0, prev = null;
+    for(var k=0;k<keys.length;k++){
+      var ymd = keys[k].split('-');
+      var dt = new Date(+ymd[0], +ymd[1]-1, +ymd[2]).getTime();
+      if(prev!==null && Math.round((dt-prev)/864e5)===1) cur++; else cur = 1;
+      if(cur>best) best = cur;
+      prev = dt;
+    }
+
+    var rg = rangeNow(), a = rg[0], b = rg[1];
+    if(seg==='all' && R.length) a = dayStartMs(R[0].t);
+    var rs = R.filter(function(r){ return r.t>=a && r.t<b; });
+    var rMin = 0;
+    for(var j=0;j<rs.length;j++) rMin += rs[j].min;
+
+    return {
+      rows:R, total:R.length, totalMin:totalMin, activeDays:keys.length,
+      bestStreak:best, firstTs:R.length?R[0].t:0,
+      rs:rs, count:rs.length, min:rMin
+    };
+  }
+
+  /* 近 8 周（含本周）：一周一根柱，周一 00:00 起算，与罐子同一套周界 */
+  function weekBars(R){
+    var w0 = weekStartMs(Date.now()), out = [];
+    for(var i=7;i>=0;i--){
+      var ws = weekStartMs(w0 - i*7*864e5), we = ws + 7*864e5;
+      var c = 0, m = 0;
+      for(var j=0;j<R.length;j++){ if(R[j].t>=ws && R[j].t<we){ c++; m += R[j].min; } }
+      out.push({ ws:ws, c:c, m:m, now:(i===0) });
+    }
+    return out;
+  }
+
+  /* 内容分布：优先按绑定的任务名；没绑的归「自由专注」。
+     只留前 5 项，尾巴合并成「其他 N 项」，否则任务名一多就是一堵墙。 */
+  function distOf(rs){
+    var map = {}, order = [];
+    for(var i=0;i<rs.length;i++){
+      var k = rs[i].task || '自由专注';
+      if(!map[k]){ map[k] = 0; order.push(k); }
+      map[k]++;
+    }
+    var arr = order.map(function(k){ return { k:k, c:map[k] }; })
+      .sort(function(x,y){
+        /* 「自由专注」＝没绑任务的那部分，永远垫底：它是"没分类"，不该霸占第一名 */
+        var xe = (x.k==='自由专注') ? 1 : 0, ye = (y.k==='自由专注') ? 1 : 0;
+        if(xe!==ye) return xe-ye;
+        return y.c-x.c || (x.k<y.k?-1:1);
+      });
+    if(arr.length>5){
+      var restN = 0;
+      for(var i2=5;i2<arr.length;i2++) restN += arr[i2].c;
+      arr = arr.slice(0,5);
+      if(restN) arr.push({ k:'其他 '+(order.length-5)+' 项', c:restN, rest:true });
+    }
+    return arr;
+  }
+
+  /* 时段：夜 0–6 / 上午 6–12 / 下午 12–18 / 晚 18–24，按本地时钟分 */
+  function bandsOf(rs){
+    var H = [0,0,0,0];
+    for(var i=0;i<rs.length;i++){
+      var h = new Date(rs[i].t).getHours();
+      H[h<6?0:(h<12?1:(h<18?2:3))]++;
+    }
+    return H;
+  }
+
+  function when(ts){
+    var d = new Date(ts), now = new Date();
+    var hh = p2(d.getHours())+':'+p2(d.getMinutes());
+    if(dkey(d)===dkey(now)) return '今天 '+hh;
+    var yd = new Date(now.getTime()-864e5);
+    if(dkey(d)===dkey(yd)) return '昨天 '+hh;
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+hh;
+  }
+
+  function render(){
+    var card = document.getElementById('pgSumCard');
+    if(!card) return;
+    var st = stats();
+
+    if(!st.total){
+      card.innerHTML = '<div class="pgs-empty"><b>还没有番茄</b>完成第一个专注，统计就从这里长出来</div>';
+      return;
+    }
+
+    /* ① 累计三数：番茄 / 时长 / 最长连续。
+       一小时以内的新用户，时长按分钟给 —— 显示 "0.3h" 不如 "18m" 有实感；
+       上十小时之后不再留小数位（"46.0h" 多出来的 .0 只是噪音）。 */
+    var hours = st.totalMin/60;
+    var durTxt = st.totalMin < 60
+      ? (Math.round(st.totalMin)+'<em>m</em>')
+      : ((hours < 10 ? (Math.round(hours*10)/10) : Math.round(hours))+'<em>h</em>');
+    var html = '<div class="pgs-hero">'
+      + '<div><b>'+st.total+'</b><span>累计番茄</span></div>'
+      + '<div><b>'+durTxt+'</b><span>累计时长</span></div>'
+      + '<div><b>'+st.bestStreak+'</b><span>最长连续</span></div>'
+      + '</div>';
+
+    /* ② 区间：今日 / 本周 / 本月 / 全部 */
+    html += '<div class="pgs-seg">' + SEGS.map(function(s){
+      return '<button type="button" class="'+(seg===s[0]?'on':'')+'" onclick="PomoSummary.setSeg(\''+s[0]+'\')">'+s[1]+'</button>';
+    }).join('') + '</div>';
+
+    html += '<div class="pgs-range">'
+      + '<div><b>'+st.count+'</b><span>番茄</span></div>'
+      + '<div><b>'+fmtMin(st.min)+'</b><span>时长</span></div>'
+      + '<div><b>'+(st.count?(Math.round(st.min/st.count)+'<em>m</em>'):'—')+'</b><span>单个均长</span></div>'
+      + '</div>';
+
+    /* ③ 近 8 周柱：这就是「被清空的那部分」的直接证据。
+       标题右边挂一个「周均 N 个」—— 只算有番茄的周，空周会把均值拉低到没意义。 */
+    var wb = weekBars(st.rows), maxC = 0, sumW = 0, liveW = 0;
+    for(var i=0;i<wb.length;i++){
+      if(wb[i].c>maxC) maxC = wb[i].c;
+      if(wb[i].c>0){ sumW += wb[i].c; liveW++; }
+    }
+    var weekAvg = liveW ? Math.round(sumW/liveW*10)/10 : 0;
+    html += '<div class="pgs-sec"><h4><span>近 8 周</span><em>'+(liveW?'周均 '+weekAvg+' 个':'还没有记录')+'</em></h4><div class="pgs-bars">'
+      + wb.map(function(w){
+          var hpx = maxC ? Math.max(3, Math.round(w.c/maxC*56)) : 3;
+          var d = new Date(w.ws);
+          var lab = w.now ? '本周' : ((d.getMonth()+1)+'/'+d.getDate());
+          return '<div class="pgs-bar'+(w.now?' now':'')+'">'
+            + '<em>'+(w.c||'')+'</em>'
+            + '<i style="height:'+hpx+'px"></i>'
+            + '<span>'+lab+'</span></div>';
+        }).join('')
+      + '</div></div>';
+
+    /* ④ 时段分布 */
+    var bands = bandsOf(st.rs), maxB = 1;
+    for(var b2=0;b2<bands.length;b2++){ if(bands[b2]>maxB) maxB = bands[b2]; }
+    html += '<div class="pgs-sec"><h4>专注时段</h4><div class="pgs-hours">'
+      + bands.map(function(c,idx){
+          var hpx = Math.max(3, Math.round(c/maxB*36));
+          return '<div class="pgs-hour"><em>'+(c||'')+'</em>'
+            + '<i style="height:'+hpx+'px"></i><span>'+HOUR_BANDS[idx]+'</span></div>';
+        }).join('')
+      + '</div></div>';
+
+    /* ⑤ 内容分布（按任务名） */
+    var ds = distOf(st.rs);
+    html += '<div class="pgs-sec"><h4>时间都花在</h4>';
+    if(ds.length){
+      var maxD = ds[0].c;
+      html += '<ul class="pgs-dist">' + ds.map(function(d,idx){
+        var w = Math.max(4, Math.round(d.c/maxD*100));
+        var share = st.count ? Math.round(d.c/st.count*100) : 0;
+        return '<li><div class="t"><span>'+escHtml(d.k)+'</span><em>'+d.c+' 次 · '+share+'%</em></div>'
+          + '<div class="b"><i style="width:'+w+'%;--c:'+DIST_COLORS[idx%DIST_COLORS.length]+'"></i></div></li>';
+      }).join('') + '</ul>';
+    }else{
+      html += '<div class="pgs-empty" style="padding:6px 0 2px;">这段时间还没有番茄</div>';
+    }
+    html += '</div>';
+
+    /* ⑥ 最近完成（读全量，不跟区间走：想看的永远是「我最近干了什么」） */
+    var last = st.rows.slice(-8).reverse();
+    html += '<div class="pgs-sec"><h4>最近完成</h4><ul class="pgs-log">'
+      + last.map(function(r){
+          var nm = r.task || (CAT_NAME && CAT_NAME[r.kind] ? CAT_NAME[r.kind] : '自由专注');
+          return '<li><span class="d">'+when(r.t)+'</span>'
+            + '<span class="n">'+escHtml(nm)+'</span>'
+            + '<span class="m">'+r.min+' 分</span></li>';
+        }).join('')
+      + '</ul></div>';
+
+    /* 仓库入口：总结只报数字，想看「那些番茄本身」就往里走一步 */
+    html += '<div class="pgs-store"><a onclick="openStore()">番茄仓库 <em>· 全部 '+st.total+' 颗</em> ›</a></div>';
+
+    /* 罐子那行提示（「点罐子摇一摇」）在一屏里让位给手柄了，搬到面板末尾留个念 */
+    html += '<div class="pgs-tip">点罐子摇一摇 · 倾斜手机番茄会滚动</div>';
+
+    card.innerHTML = html;
+  }
+
+  function paintOpen(){
+    var box = document.getElementById('pgSumBox');
+    var pull = document.getElementById('pgSumPull');
+    var txt = document.getElementById('pgSumPullTxt');
+    if(box){ box.classList.toggle('on', opened); box.setAttribute('aria-hidden', String(!opened)); }
+    if(pull){ pull.classList.toggle('on', opened); pull.setAttribute('aria-expanded', String(opened)); }
+    if(txt) txt.textContent = opened ? '收起总结' : '专注总结';
+  }
+
+  function toggle(force){
+    opened = (typeof force==='boolean') ? force : !opened;
+    if(opened) render();
+    paintOpen();
+    if(opened){
+      /* 罐子差不多占掉半屏：展开后不滚一下，用户只能看到手柄。
+         滚的是 #pomoMask（它本身就是 overflow-y:auto 的滚动容器），不是 window。 */
+      setTimeout(function(){
+        var m = document.getElementById('pomoMask');
+        var w = document.getElementById('pgSumWrap');
+        if(!m || !w) return;
+        var top = w.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 8;
+        top = Math.max(0, top);
+        try{ m.scrollTo({ top:top, behavior:'smooth' }); }catch(e){ m.scrollTop = top; }
+      }, 120);
+    }
+  }
+
+  function setSeg(k){
+    if(!k || k===seg) return;
+    seg = k;
+    render();
+    if(navigator.vibrate){ try{ navigator.vibrate(6); }catch(e){} }
+  }
+
+  return {
+    toggle:toggle,
+    setSeg:setSeg,
+    render:render,
+    rows:rows,                                  // 仓库要跟总结用同一套归一化，不另写一份
+    refresh:function(){ if(opened) render(); },
+    isOpen:function(){ return opened; }
+  };
+})();
+function pomoSumToggle(){ PomoSummary.toggle(); }
+
+/* ============================================================
+   番茄仓库（12-07）
+   罐子只装本周、总结只报数字，番茄本身得住进一个地方 —— 就是这里。
+   一面按时间从上往下铺的墙：最新的一行在最上面，往下滚就是往回翻日子，
+   滚到底能看见第一颗。番茄的大小按那一次的时长分三档，所以墙上有疏有密，
+   一眼扫过去能看出「哪几天真的坐住了」。
+   ⚠️ 一律 canvas，不建 DOM。三千颗 div 光是布局就能把手机拖死；
+      这里一次画完，滚动交给外层容器，纯位移。
+   ⚠️ 分段（全部/今年/近 90 天）只影响墙上画什么，不动数据、不落盘。
+   ============================================================ */
+var PomoStore = (function(){
+  var seg = 'all';
+  var SEGS = [['all','全部'],['year','今年'],['d90','近 90 天']];
+  var PADL = 36, SIZE = 14, GAP = 5, ROWH = 20, MONTH_GAP = 26;
+  /* 三档暖橙：不是随机色，是「同一筐番茄晒得深浅不一」的那种差 */
+  var SKIN = [['#de8049','#bf6435'],['#d37242','#b2582c'],['#e89a60','#cf7f47']];
+
+  function inSeg(r){
+    if(seg==='all') return true;
+    if(seg==='year'){
+      var y0 = new Date(new Date().getFullYear(),0,1).getTime();
+      return r.t >= y0;
+    }
+    return r.t >= Date.now() - 90*864e5;
+  }
+
+  function monthTag(d){ return (d.getMonth()+1)+'月'; }
+
+  function fmtH(min){
+    min = Math.round(min||0);
+    if(min < 60) return min + ' 分钟';
+    var h = min/60;
+    return (h<10 ? (Math.round(h*10)/10) : Math.round(h)) + ' 小时';
+  }
+
+  function renderSeg(){
+    var box = document.getElementById('storeSeg');
+    if(!box) return;
+    box.innerHTML = SEGS.map(function(s){
+      return '<button type="button" class="'+(seg===s[0]?'on':'')+'" onclick="PomoStore.setSeg(\''+s[0]+'\')">'+s[1]+'</button>';
+    }).join('');
+  }
+
+  function draw(){
+    var wall = document.getElementById('storeWall');
+    var cv = document.getElementById('storeCanvas');
+    if(!wall || !cv) return;
+
+    var all = PomoSummary.rows();
+    var picked = all.filter(inSeg);
+    var list = picked.slice().reverse();              // 新 → 旧，最新的落在最上面
+    var head = document.getElementById('storeCount');
+    var sub = document.getElementById('storeSub');
+    var empty = document.getElementById('storeEmpty');
+
+    var W = wall.clientWidth - 24;                    // 减掉 .store-wall 的左右 padding
+    if(W < 120) return;                               // 还没上屏（display:none）就别画
+
+    if(head) head.textContent = list.length;
+    if(sub){
+      if(!list.length){
+        sub.textContent = '这一段还没有番茄';
+      }else{
+        var mins = 0;
+        for(var i=0;i<list.length;i++) mins += list[i].min;
+        /* 用 picked[0]（该段最早）而不是 list 的尾部：list 已经 reverse 过，
+           这里再取末尾等于把「最早」算成「最新」，8月能写成5月。 */
+        var f = new Date(picked[0].t);
+        var days = {};
+        for(var j=0;j<list.length;j++) days[new Date(list[j].t).toDateString()] = 1;
+        sub.textContent = fmtH(mins) + ' · ' + Object.keys(days).length + ' 天 · 最早一颗在 '
+          + (f.getMonth()+1)+'月'+f.getDate()+'日';
+      }
+    }
+    if(empty) empty.style.display = list.length ? 'none' : '';
+
+    /* 分行：一行只放同一个月，换月就新起一行 —— 月份标签才有地方站 */
+    var cols = Math.max(6, Math.floor((W - PADL) / (SIZE + GAP)));
+    var lines = [], cur = null, lastM = -1;
+    for(var k=0;k<list.length;k++){
+      var r = list[k], d = new Date(r.t);
+      var m = d.getFullYear()*12 + d.getMonth();
+      if(!cur || cur.m !== m || cur.items.length >= cols){
+        cur = { m:m, items:[], first:(m!==lastM), tag:monthTag(d) };
+        lines.push(cur);
+        lastM = m;
+      }
+      cur.items.push(r);
+    }
+
+    /* 排高度：月份首行上面留一条空，给标签喘口气 */
+    var y = 2;
+    for(var L=0;L<lines.length;L++){
+      if(lines[L].first && L>0) y += MONTH_GAP;
+      lines[L].y = y;
+      y += ROWH;
+    }
+    var H = Math.max(80, y + 8);
+
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    cv.width = Math.round(W*dpr);
+    cv.height = Math.round(H*dpr);
+    var ctx = cv.getContext('2d');
+    if(!ctx) return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    /* 一次遍历把坐标算好，后面按「色号」分三遍画 —— 每颗都切一次 fillStyle 太浪费 */
+    var cells = [], bySkin = [[],[],[]];
+    for(var L2=0;L2<lines.length;L2++){
+      var ln = lines[L2];
+      for(var i2=0;i2<ln.items.length;i2++){
+        var it = ln.items[i2];
+        var sc = it.min<=15 ? .82 : (it.min<=32 ? 1 : 1.18);   // 15 分钟小一圈，50 分钟大一圈
+        var rr = SIZE*.5*sc;
+        var cxp = PADL + i2*(SIZE+GAP) + SIZE*.5;
+        var cyp = ln.y + ROWH*.5;
+        cells.push({x:cxp, y:cyp, r:rr});
+        bySkin[i2 % 3].push(cells.length-1);
+      }
+    }
+
+    /* ① 果实 */
+    for(var s=0;s<3;s++){
+      ctx.fillStyle = SKIN[s][0];
+      for(var a=0;a<bySkin[s].length;a++){
+        var c = cells[bySkin[s][a]];
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    /* ② 底缘压暗：13px 里画不出球体的明暗，只在下缘扫一道极淡的弧。
+       早先画的是右下大半个弧，放大看像每颗都抿着嘴 —— 那圈删了，只留最底一小段。 */
+    ctx.strokeStyle = 'rgba(150,84,45,.22)';
+    ctx.lineWidth = 1.2;
+    for(var b=0;b<cells.length;b++){
+      var c2 = cells[b];
+      ctx.beginPath();
+      ctx.arc(c2.x, c2.y, Math.max(1, c2.r-0.6), 1.08, 2.06);
+      ctx.stroke();
+    }
+    /* ③ 蒂：两笔小折线就够，画成叶子反而在 13px 里糊成一团 */
+    ctx.strokeStyle = '#7e9a68';
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for(var g=0;g<cells.length;g++){
+      var c3 = cells[g];
+      var tw = c3.r*0.62;
+      ctx.beginPath();
+      ctx.moveTo(c3.x-tw, c3.y-c3.r*0.78);
+      ctx.lineTo(c3.x, c3.y-c3.r*1.16);
+      ctx.lineTo(c3.x+tw, c3.y-c3.r*0.78);
+      ctx.stroke();
+    }
+    /* ④ 高光 */
+    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    for(var h=0;h<cells.length;h++){
+      var c4 = cells[h];
+      ctx.beginPath();
+      ctx.arc(c4.x - c4.r*0.34, c4.y - c4.r*0.42, Math.max(.7, c4.r*0.24), 0, 6.2832);
+      ctx.fill();
+    }
+    /* ⑤ 月份标签（只画在左栏，不压番茄）+ 一条细竖线把月份和当月番茄连起来 */
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 10.5px "Songti SC","STSong","Noto Serif SC",serif';
+    for(var L3=0;L3<lines.length;L3++){
+      var ln2 = lines[L3];
+      if(!ln2.first) continue;
+      ctx.fillStyle = 'rgba(92,115,89,.62)';
+      ctx.fillText(ln2.tag, 3, ln2.y + ROWH*.5);
+      ctx.strokeStyle = 'rgba(92,115,89,.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(31.5, ln2.y + 3);
+      ctx.lineTo(31.5, ln2.y + ROWH - 3);
+      ctx.stroke();
+    }
+  }
+
+  function open(){
+    var m = document.getElementById('storeMask');
+    if(!m) return;
+    /* 罐子的物理引擎在仓库页开着就是白烧电：先停，回去再接上 */
+    try{ JarModule.deactivate(); }catch(e){}
+    renderSeg();
+    m.classList.add('show');
+    m.setAttribute('aria-hidden','false');
+    /* 先上屏再量宽 —— display:none 里 clientWidth 是 0，画出来是一片空白 */
+    requestAnimationFrame(function(){
+      draw();
+      var wall = document.getElementById('storeWall');
+      if(wall) wall.scrollTop = 0;      // 最新的在最上面，开门先看今天
+    });
+  }
+  function close(){
+    var m = document.getElementById('storeMask');
+    if(!m) return;
+    m.classList.remove('show');
+    m.setAttribute('aria-hidden','true');
+    if(pomoTabCur==='jar'){ try{ JarModule.activate(); }catch(e){} }
+  }
+  function setSeg(k){
+    if(!k || k===seg) return;
+    seg = k;
+    renderSeg();
+    draw();
+    var wall = document.getElementById('storeWall');
+    if(wall) wall.scrollTop = 0;
+    if(navigator.vibrate){ try{ navigator.vibrate(6); }catch(e){} }
+  }
+
+  var rz = null;
+  window.addEventListener('resize', function(){
+    var m = document.getElementById('storeMask');
+    if(!m || !m.classList.contains('show')) return;
+    clearTimeout(rz);
+    rz = setTimeout(draw, 180);
+  });
+
+  return { open:open, close:close, setSeg:setSeg, draw:draw };
+})();
+function openStore(){ PomoStore.open(); }
+function closeStore(){ PomoStore.close(); }
+/* 手柄上还认一个手势：往上推 24px 即展开（下拉提示条本该能拉） */
+(function bindSumPull(){
+  var el = document.getElementById('pgSumPull');
+  if(!el || !el.addEventListener) return;
+  var y0 = null;
+  el.addEventListener('touchstart', function(e){
+    if(e.touches && e.touches.length===1) y0 = e.touches[0].clientY;
+  }, { passive:true });
+  el.addEventListener('touchmove', function(e){
+    if(y0===null || !e.touches || !e.touches.length) return;
+    if(y0 - e.touches[0].clientY > 24){
+      y0 = null;
+      if(!PomoSummary.isOpen()) PomoSummary.toggle();
+    }
+  }, { passive:true });
+  el.addEventListener('touchend', function(){ y0 = null; }, { passive:true });
+})();
+
 /* 下半屏 tab 切换：小园 / 番茄罐互斥。切走罐子必须先停 rAF 再隐藏，
    否则容器尺寸变 0，位置会被算坏（返回时整罐挤到左上角）。 */
 var pomoTabCur = 'garden';
@@ -25260,6 +26028,8 @@ function pomoSwitchTab(tab, ev){
   if(tg){ tg.classList.toggle('on', !isJar); tg.setAttribute('aria-selected', String(!isJar)); }
   if(tj){ tj.classList.toggle('on', isJar); tj.setAttribute('aria-selected', String(isJar)); }
   if(isJar && prev!=='jar'){ try{ JarModule.activate(); }catch(e){ console.error(e); } }
+  /* 总结面板只属于罐子：切回来时数据可能已经变了（这段时间又完成过番茄） */
+  if(isJar){ try{ PomoSummary.refresh(); }catch(e){ console.error(e); } }
   if(navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
 }
 /* 点罐子：命中单颗 → 那颗弹跳挤压；点空白 → 整罐摇一摇 */
@@ -25339,6 +26109,7 @@ function pomoRecordFocus(){
   pomoData.garden.push({ id:'p'+Date.now(), level:1, species:pickPomoSpecies(1), kind:rec.kind, min:rec.min, ts:rec.ts });
   // 番茄罐：本周落一颗（尺寸由本次专注分钟数决定）
   try{ JarModule.drop(rec.min); }catch(e){ console.error(e); }
+  try{ PomoSummary.refresh(); }catch(e){ console.error(e); }   // 总结面板开着就立刻记上这一笔
   const today = todayStr();
   if(pomoData.lastDate !== today){
     const y = new Date(); y.setDate(y.getDate()-1);
