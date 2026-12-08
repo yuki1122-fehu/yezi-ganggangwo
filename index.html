@@ -3015,21 +3015,11 @@ input[type="range"]::-moz-range-thumb{
   content:'·';position:absolute;left:-13px;top:4px;font-size:17px;color:var(--ink-faint);font-weight:700;
 }
 /* 去卡片之后统计直接压在水面上。
-   12-09 改：这层白色径向雾原本常驻且浓（.82），水没涨满的时候它就是多余的一团白 ——
-   雾比字本身还显眼。现在两件事一起收：① 跟着水位淡入，60% 之前完全透明、93% 才到最浓；
-   ② 浓度砍一档（.82→.58），只当「一层薄托光」，不再是白团。
-   为什么要留一点：满水位时水体是 rgba(62,98,58,.78)，深绿字压上去几乎读不出来（实测截图为证）。
-   --tide 由 pomoPaint 每 250ms 写一次；opacity 自带 0~1 夹紧，不用再套 clamp。
-   ⚠️ 雾用负 z-index，靠 .pomo-garden 的 z-index:2 建立层叠上下文托管，
-      所以它压在水的上面、字的下面 —— 别给 .pg-stats 自己加 z-index。 */
-#pomoMask.jar-mode .pg-stats{position:relative;}
-#pomoMask.jar-mode .pg-stats::after{
-  content:'';position:absolute;z-index:-1;pointer-events:none;filter:blur(9px);
-  left:-8px;right:-8px;top:-6px;bottom:-6px;
-  background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.58) 0%, rgba(255,255,255,.30) 58%, rgba(255,255,255,0) 78%);
-  opacity:calc((var(--tide,0) - .60) * 3);
-  transition:opacity .9s linear;
-}
+   12-09：这里原来垫着一层白色径向雾（防水位高时深绿吃字），叶子看过直接判「没必要」——
+   水没涨满时它是一团多余的白，涨满了也只是把字底糊得更白，雾比字本身还显眼。
+   ⇒ 整块删掉，统计行干干净净压在水面上。别再加回来，也别用等价的 text-shadow 光环替代。
+   ⚠️ 按照这个取舍：满水位时数字会偏淡（水体 rgba(62,98,58,.78) + 深绿字）。
+      如果哪天觉得读不出来，要加的是「水线以上放统计」，不是再铺一层白雾。 */
 #pomoMask.jar-mode .pg-hint{color:var(--ink-soft);}
 
 /* ---------- 番茄罐 · 专注总结（12-07） ----------
@@ -3526,8 +3516,8 @@ input[type="range"]::-moz-range-thumb{
 #pomoMask.gd-earth.sky-night .pg-soil{
   background:linear-gradient(180deg,rgba(96,128,106,.48) 0%,rgba(58,84,68,.62) 100%);
 }
-/* 夜间罐 tab：深蓝天上那层白雾会变成一块白板（雾顶还有一道横带）⇒ 夜里关掉雾，改用字投影 */
-#pomoMask.gd-earth.sky-night.jar-mode .pg-stats::after{background:none;}
+/* 夜间罐 tab：深蓝天上白雾会变成一块白板 ⇒ 从来不用雾，只给字投影
+   （白雾 12-09 已整块删掉，白天夜里都不会再出现） */
 #pomoMask.gd-earth.sky-night.jar-mode .pg-stats,
 #pomoMask.gd-earth.sky-night.jar-mode .pg-hint{text-shadow:0 1px 6px rgba(16,26,44,.5);}
 #pomoMask.gd-earth.sky-night.jar-mode .pg-hint{color:#c9d6e4;}
