@@ -3059,13 +3059,9 @@ input[type="range"]::-moz-range-thumb{
   width:100%;padding:5px 0 9px;border:none;background:none;cursor:pointer;
   font-family:var(--font);color:var(--green-dark);-webkit-tap-highlight-color:transparent;
 }
-/* 白雾：折叠时看不出（背后就是页面底色），展开后手柄浮在卡片上，靠它把字托干净。
-   与 .pg-stats::after 同一套做法 —— 没有边界的一层光，不是一块白板。 */
-.pg-sum-pull::before{
-  content:'';position:absolute;z-index:-1;pointer-events:none;filter:blur(8px);
-  left:-26px;right:-26px;top:-16px;bottom:-10px;
-  background:radial-gradient(ellipse at 50% 56%, rgba(255,255,255,.94) 0%, rgba(255,255,255,.62) 54%, rgba(255,255,255,0) 84%);
-}
+/* 12-09：手柄原来也垫着一层白雾（跟统计行同一套），叶子看过说这行字后面的白也删掉
+   ⇒ 折叠态背后就是页面底色，展开后手柄压在卡片上（白纸 + 深绿字，本来就分得开），
+   这层雾只是为了「保险」而存在，删掉后页面反而更干净。别再加回来。 */
 .pgs-grip{display:block;width:34px;height:4px;border-radius:2px;background:rgba(92,115,89,.42);
   box-shadow:0 1px 0 rgba(255,255,255,.7);
   transition:width .3s var(--ease),background .3s var(--ease);}
