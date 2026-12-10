@@ -3718,6 +3718,11 @@ input[type="range"]::-moz-range-thumb{
     <stop offset="48%" stop-color="#9e87cc" stop-opacity=".92"/>
     <stop offset="100%" stop-color="#685296" stop-opacity=".90"/>
   </linearGradient>
+  <linearGradient id="g-lavender" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0%" stop-color="#5e3d8f" stop-opacity=".96"/>
+    <stop offset="50%" stop-color="#8a6fc0" stop-opacity=".93"/>
+    <stop offset="100%" stop-color="#c3b0e6" stop-opacity=".90"/>
+  </linearGradient>
   <linearGradient id="g-peony-blush" x1="0" y1="0" x2="0.8" y2="1">
     <stop offset="0%" stop-color="#fff7fa" stop-opacity=".97"/>
     <stop offset="55%" stop-color="#f5c6d6" stop-opacity=".92"/>
@@ -22918,22 +22923,22 @@ const POMO_PRESETS = {
 };
 const pomoOrigTitle = document.title;
 const POMO_SIMPLE_FLOWERS = ['knotweed','daylily','astragalus']; // L3 小花：红蓼/萱草/紫云英
-const POMO_FLOWERS = ['sunflower','lily','daisy','tulip','hydrangea_blue','hydrangea_pink','iris','lily_of_valley','peony']; // L4 繁花：9 种
-const POMO_FLOWER_NAME = { redflower:'红蓼', yellowflower:'萱草', leaf_point:'尖叶芽', leaf_round:'圆叶芽', fern:'蕨芽', pampas:'蒲苇', miscanthus:'芒草', pennisetum:'狼尾草', chasmanthium:'小盼草', knotweed:'红蓼', daylily:'萱草', astragalus:'紫云英', sunflower:'向日葵', lily:'百合', daisy:'雏菊', tulip:'郁金香', hydrangea_blue:'蓝绣球', hydrangea_pink:'粉绣球', iris:'鸢尾', lily_of_valley:'铃兰', peony:'芍药', bouquet:'手扎花束', wreath:'花环' };
+const POMO_FLOWERS = ['sunflower','lily','daisy','tulip','lavender','hydrangea_pink','iris','lily_of_valley','peony']; // L4 繁花：9 种
+const POMO_FLOWER_NAME = { redflower:'红蓼', yellowflower:'萱草', leaf_point:'尖叶芽', leaf_round:'圆叶芽', fern:'蕨芽', pampas:'蒲苇', miscanthus:'芒草', pennisetum:'狼尾草', chasmanthium:'小盼草', knotweed:'红蓼', daylily:'萱草', astragalus:'紫云英', sunflower:'向日葵', lily:'百合', daisy:'雏菊', tulip:'郁金香', lavender:'薰衣草', hydrangea_pink:'粉绣球', iris:'鸢尾', lily_of_valley:'铃兰', peony:'芍药', bouquet:'手扎花束', wreath:'花环' };
 const POMO_LEVEL_NAME = { 1:'嫩芽', 2:'草境', 3:'小花', 4:'繁花', 5:'花艺' };
 
 const POMO_SPECIES_BY_LV = {
   1:['leaf_point','leaf_round','fern'],
   2:['pampas','miscanthus','pennisetum','chasmanthium'],
   3:['knotweed','daylily','astragalus'],
-  4:['sunflower','lily','daisy','tulip','hydrangea_blue','hydrangea_pink','iris','lily_of_valley','peony'],
+  4:['sunflower','lily','daisy','tulip','lavender','hydrangea_pink','iris','lily_of_valley','peony'],
   5:['bouquet','wreath']
 };
 const POMO_SPECIES_OLD = {
   '1:':'leaf_point', '2:':'chasmanthium',
   '3:redflower':'knotweed', '3:yellowflower':'daylily',
   '4:sunflower':'sunflower', '4:lily':'lily', '4:daisy':'daisy',
-  '4:tulip':'tulip', '4:hydrangea_blue':'hydrangea_blue', '4:hydrangea_pink':'hydrangea_pink',
+  '4:tulip':'tulip', '4:lavender':'lavender', '4:hydrangea_pink':'hydrangea_pink',
   '5:':'bouquet'
 };
 function pickPomoSpecies(lv){
@@ -23741,6 +23746,8 @@ const POMO_SPECIES_SVG = {
     <ellipse cx="28" cy="29" rx="22" ry="19" fill="url(#g-wc-wash-pink)"/>
     <ellipse cx="45" cy="40" rx="15" ry="14" fill="url(#g-wc-wash-pink)"/>
     <ellipse cx="32" cy="64" rx="18" ry="12" fill="url(#g-wc-wash-green)"/>
+    <!-- 重做（水彩软晕染）：三朵一丛，轮廓干净、边缘带淡晕；整体略缩小，与芍药、薰衣草差不多高 -->
+    <g transform="translate(32,78) scale(0.95) translate(-32,-78)">
     <ellipse cx="32" cy="77.5" rx="13" ry="2.5" fill="url(#g-root-sh)"/>
     <ellipse cx="32" cy="76.5" rx="8" ry="2.2" fill="#899c7a" opacity=".28"/>
     <!-- 宽大波浪抱茎郁金香叶 -->
@@ -23774,91 +23781,58 @@ const POMO_SPECIES_SVG = {
       <!-- 左右丰腴抱合外瓣 -->
       <path d="M-.6,1.4 C-9.6,.2 -14.6,-7.8 -12.6,-17.2 C-11.4,-21.4 -8.6,-24.6 -5.4,-25.8 C-3,-19 -2,-9.6 -.6,1.4 Z" fill="url(#g-petal-pink-soft)" stroke="#b85a76" stroke-width=".38" stroke-opacity=".34" opacity=".95"/>
       <path d="M.6,1.4 C9.6,.2 14.6,-7.8 12.6,-17.2 C11.4,-21.4 8.6,-24.6 5.4,-25.8 C3,-19 2,-9.6 .6,1.4 Z" fill="url(#g-petal-pink-soft)" stroke="#b85a76" stroke-width=".38" stroke-opacity=".34" opacity=".95"/>
-      <!-- 中央圆鼓前瓣 -->
+      <!-- 中央圆鼓前瓣（淡晕描边：浅粉宽边在后，深粉细边在前） -->
+      <path d="M0,2 C-6.8,-0.2 -9,-9 -7.6,-17.8 C-6.4,-23.6 -2.4,-27.4 0,-28.6 C2.4,-27.4 6.4,-23.6 7.6,-17.8 C9,-9 6.8,-0.2 0,2 Z" fill="#f6cddc" opacity=".38" transform="translate(0,-.4) scale(1.06)"/>
       <path d="M0,2 C-6.8,-0.2 -9,-9 -7.6,-17.8 C-6.4,-23.6 -2.4,-27.4 0,-28.6 C2.4,-27.4 6.4,-23.6 7.6,-17.8 C9,-9 6.8,-0.2 0,2 Z" fill="url(#g-tulip-coral)" stroke="#b85a76" stroke-width=".48" stroke-opacity=".44"/>
       <path d="M-3.6,-12 C-3.2,-17.8 -1.6,-22.6 0,-25.2" stroke="rgba(255,255,255,.84)" stroke-width="1.25" fill="none" stroke-linecap="round"/>
       <path d="M3.8,-6.5 C4.8,-11.4 4.6,-16.8 3.4,-21.2" stroke="rgba(255,255,255,.38)" stroke-width=".85" fill="none" stroke-linecap="round"/>
     </g>
-    <circle cx="14" cy="20" r=".8" fill="#f2b2c4" opacity=".52"/>
+    </g>
   </svg>`,
 
-  // 15. 蓝绣球 (Lv.4 - 水彩大叶重瓣花团绣球)
-  "hydrangea_blue":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
-    <ellipse cx="32" cy="33" rx="24" ry="20" fill="url(#g-wc-wash-blue)"/>
-    <ellipse cx="32" cy="61" rx="20" ry="12" fill="url(#g-wc-wash-green)"/>
-    <ellipse cx="32" cy="77.5" rx="13" ry="2.5" fill="url(#g-root-sh)"/>
-    <ellipse cx="32" cy="76.5" rx="8" ry="2.2" fill="#899c7a" opacity=".28"/>
-    <!-- 粗壮木质花枝 -->
-    <path d="M32,78 C31.6,67 32,57 32,46" stroke="#62805b" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- 宽大带锯齿脉络的绣球叶（三片烘托花球） -->
-    <path d="M31.6,64 C22.5,64.8 13.8,60.2 9.4,52.2 C9,50.8 10.2,49.6 11.8,50 C19.8,52 26.8,56.6 31.6,64 Z" fill="url(#g-sprout-deep)" opacity=".90"/>
-    <path d="M30.2,62.6 C23.6,59.8 17.2,55.8 12.2,51.2" stroke="rgba(255,255,255,.58)" stroke-width=".8" fill="none" stroke-linecap="round"/>
-    <path d="M32.4,61 C41.5,61.8 50.2,57.2 54.6,49.2 C55,47.8 53.8,46.6 52.2,47 C44.2,49 37.2,53.6 32.4,61 Z" fill="url(#g-sprout-jade)" opacity=".94"/>
-    <path d="M33.8,59.6 C40.4,56.8 46.8,52.8 51.8,48.2" stroke="rgba(255,255,255,.62)" stroke-width=".8" fill="none" stroke-linecap="round"/>
-    <path d="M31.5,52 C25.2,49.4 19.6,45.6 16.4,40.4 C21,41.6 26.6,45.4 31.5,52 Z" fill="url(#g-sprout-sun)" opacity=".90"/>
-    <!-- 绣球花团底层水彩底晕 -->
-    <ellipse cx="32" cy="33.5" rx="17" ry="14" fill="url(#g-petal-blue-soft)" opacity=".32"/>
-    <!-- 11 朵深浅叠色、朝向各异的四瓣小花（非机械印章） -->
-    <!-- 后缘小花（略淡、半透） -->
-    <g opacity=".88" stroke="#6b84ab" stroke-width=".32" stroke-opacity=".35">
-      <g transform="translate(22,22) rotate(-18) scale(.86)">
-        <path d="M0,-.5 C-2.2,-3.2 -1.4,-6.2 0,-6.4 C1.4,-6.2 2.2,-3.2 0,-.5 Z M0,.5 C-2.2,3.2 -1.4,6.2 0,6.4 C1.4,6.2 2.2,3.2 0,.5 Z M-.5,0 C-3.2,-2.2 -6.2,-1.4 -6.4,0 C-6.2,1.4 -3.2,2.2 -.5,0 Z M.5,0 C3.2,-2.2 6.2,-1.4 6.4,0 C6.2,1.4 3.2,2.2 .5,0 Z" fill="url(#g-petal-blue-soft)"/>
-        <circle r="1.1" fill="#f2f7fc"/>
+  // 15. 薰衣草 (Lv.4 - 水彩九枝紫穗，取代蓝绣球)
+  "lavender":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
+    <ellipse cx="32" cy="30" rx="22" ry="19" fill="url(#g-wc-wash-purple)"/>
+    <ellipse cx="32" cy="77.5" rx="12" ry="2.5" fill="url(#g-root-sh)"/>
+    <ellipse cx="32" cy="76.5" rx="7" ry="2" fill="#899c7a" opacity=".28"/>
+    <!-- 薰衣草：九枝紫穗，一枝花穗定义一次、复用九次；花苞由穗底深紫渐到穗尖浅紫 -->
+    <defs>
+      <g id="lav-spike">
+        <path d="M0,0 C-3,-4 -3.5,-14 0,-20 C3.5,-14 3,-4 0,0 Z" fill="url(#g-lavender)"/>
+        <circle cx="-1.4" cy="-5" r="1.15" fill="#8a6fc0"/>
+        <circle cx="1.4" cy="-9" r="1.15" fill="#b9a3d9"/>
+        <circle cx="-1" cy="-13" r="1" fill="#c3b0e6"/>
+        <circle cx="0" cy="-17.5" r="1" fill="#d6c8f0"/>
       </g>
-      <g transform="translate(33,19.5) rotate(12) scale(.9)">
-        <path d="M0,-.5 C-2.4,-3.4 -1.4,-6.4 0,-6.6 C1.4,-6.4 2.4,-3.4 0,-.5 Z M0,.5 C-2.4,3.4 -1.4,6.4 0,6.6 C1.4,6.4 2.4,3.4 0,.5 Z M-.5,0 C-3.4,-2.4 -6.4,-1.4 -6.6,0 C-6.4,1.4 -3.4,2.4 -.5,0 Z M.5,0 C3.4,-2.4 6.4,-1.4 6.6,0 C6.4,1.4 3.4,2.4 .5,0 Z" fill="url(#g-petal-blue)"/>
-        <circle r="1.1" fill="#f2f7fc"/>
-      </g>
-      <g transform="translate(42.5,23.5) rotate(26) scale(.84)">
-        <path d="M0,-.5 C-2.2,-3.2 -1.4,-6.2 0,-6.4 C1.4,-6.2 2.2,-3.2 0,-.5 Z M0,.5 C-2.2,3.2 -1.4,6.2 0,6.4 C1.4,6.2 2.2,3.2 0,.5 Z M-.5,0 C-3.2,-2.2 -6.2,-1.4 -6.4,0 C-6.2,1.4 -3.2,2.2 -.5,0 Z M.5,0 C3.2,-2.2 6.2,-1.4 6.4,0 C6.2,1.4 3.2,2.2 .5,0 Z" fill="url(#g-petal-purple-soft)"/>
-        <circle r="1" fill="#f2f7fc"/>
-      </g>
+    </defs>
+    <!-- 九支花茎（细、微弯，根部藏进小叶丛） -->
+    <g stroke="#6f8d68" stroke-width="1.1" fill="none" stroke-linecap="round">
+      <path d="M24,76 C22,64 20,56 18,48"/>
+      <path d="M27,76 C25,62 24,52 23,42"/>
+      <path d="M30,76 C29,60 28,48 27,36"/>
+      <path d="M32,76 C32,58 31,46 31,32"/>
+      <path d="M34,76 C35,60 35,48 35,34"/>
+      <path d="M37,76 C38,62 38,50 39,38"/>
+      <path d="M40,76 C41,64 42,54 43,44"/>
+      <path d="M43,76 C44,66 45,58 47,50"/>
+      <path d="M28,76 C26,68 23,62 20,54"/>
     </g>
-    <!-- 中层饱满花簇 -->
-    <g stroke="#6b84ab" stroke-width=".36" stroke-opacity=".38">
-      <g transform="translate(16.8,31.5) rotate(-24) scale(.92)">
-        <path d="M0,-.5 C-2.5,-3.6 -1.6,-6.6 0,-6.8 C1.6,-6.6 2.5,-3.6 0,-.5 Z M0,.5 C-2.5,3.6 -1.6,6.6 0,6.8 C1.6,6.6 2.5,3.6 0,.5 Z M-.5,0 C-3.6,-2.5 -6.6,-1.6 -6.8,0 C-6.6,1.6 -3.6,2.5 -.5,0 Z M.5,0 C3.6,-2.5 6.6,-1.6 6.8,0 C6.6,1.6 3.6,2.5 .5,0 Z" fill="url(#g-petal-blue)"/>
-        <circle r="1.15" fill="#fff"/>
-      </g>
-      <g transform="translate(47.2,32.5) rotate(18) scale(.9)">
-        <path d="M0,-.5 C-2.5,-3.6 -1.6,-6.6 0,-6.8 C1.6,-6.6 2.5,-3.6 0,-.5 Z M0,.5 C-2.5,3.6 -1.6,6.6 0,6.8 C1.6,6.6 2.5,3.6 0,.5 Z M-.5,0 C-3.6,-2.5 -6.6,-1.6 -6.8,0 C-6.6,1.6 -3.6,2.5 -.5,0 Z M.5,0 C3.6,-2.5 6.6,-1.6 6.8,0 C6.6,1.6 3.6,2.5 .5,0 Z" fill="url(#g-petal-blue-soft)"/>
-        <circle r="1.15" fill="#fff"/>
-      </g>
-      <g transform="translate(26.5,29) rotate(-8) scale(1.04)">
-        <path d="M0,-.5 C-2.6,-3.8 -1.6,-6.8 0,-7 C1.6,-6.8 2.6,-3.8 0,-.5 Z M0,.5 C-2.6,3.8 -1.6,6.8 0,7 C1.6,6.8 2.6,3.8 0,.5 Z M-.5,0 C-3.8,-2.6 -6.8,-1.6 -7,0 C-6.8,1.6 -3.8,2.6 -.5,0 Z M.5,0 C3.8,-2.6 6.8,-1.6 7,0 C6.8,1.6 3.8,2.6 .5,0 Z" fill="url(#g-petal-blue-soft)"/>
-        <circle r="1.2" fill="#fff"/>
-      </g>
-      <g transform="translate(38.2,29.5) rotate(22) scale(1.02)">
-        <path d="M0,-.5 C-2.6,-3.8 -1.6,-6.8 0,-7 C1.6,-6.8 2.6,-3.8 0,-.5 Z M0,.5 C-2.6,3.8 -1.6,6.8 0,7 C1.6,6.8 2.6,3.8 0,.5 Z M-.5,0 C-3.8,-2.6 -6.8,-1.6 -7,0 C-6.8,1.6 -3.8,2.6 -.5,0 Z M.5,0 C3.8,-2.6 6.8,-1.6 7,0 C6.8,1.6 3.8,2.6 .5,0 Z" fill="url(#g-petal-blue)"/>
-        <circle r="1.2" fill="#f2f7fc"/>
-      </g>
-    </g>
-    <!-- 前排受光主花朵 -->
-    <g stroke="#6b84ab" stroke-width=".38" stroke-opacity=".4">
-      <g transform="translate(21.5,39.5) rotate(8) scale(.96)">
-        <path d="M0,-.5 C-2.5,-3.6 -1.6,-6.6 0,-6.8 C1.6,-6.6 2.5,-3.6 0,-.5 Z M0,.5 C-2.5,3.6 -1.6,6.6 0,6.8 C1.6,6.6 2.5,3.6 0,.5 Z M-.5,0 C-3.6,-2.5 -6.6,-1.6 -6.8,0 C-6.6,1.6 -3.6,2.5 -.5,0 Z M.5,0 C3.6,-2.5 6.6,-1.6 6.8,0 C6.6,1.6 3.6,2.5 .5,0 Z" fill="url(#g-petal-purple-soft)"/>
-        <circle r="1.15" fill="#fff"/>
-      </g>
-      <g transform="translate(41.8,40) rotate(-14) scale(.96)">
-        <path d="M0,-.5 C-2.5,-3.6 -1.6,-6.6 0,-6.8 C1.6,-6.6 2.5,-3.6 0,-.5 Z M0,.5 C-2.5,3.6 -1.6,6.6 0,6.8 C1.6,6.6 2.5,3.6 0,.5 Z M-.5,0 C-3.6,-2.5 -6.6,-1.6 -6.8,0 C-6.6,1.6 -3.6,2.5 -.5,0 Z M.5,0 C3.6,-2.5 6.6,-1.6 6.8,0 C6.6,1.6 3.6,2.5 .5,0 Z" fill="url(#g-petal-blue)"/>
-        <circle r="1.15" fill="#fff"/>
-      </g>
-      <g transform="translate(32,37) rotate(-4) scale(1.1)">
-        <path d="M0,-.5 C-2.6,-3.8 -1.6,-6.8 0,-7 C1.6,-6.8 2.6,-3.8 0,-.5 Z M0,.5 C-2.6,3.8 -1.6,6.8 0,7 C1.6,6.8 2.6,3.8 0,.5 Z M-.5,0 C-3.8,-2.6 -6.8,-1.6 -7,0 C-6.8,1.6 -3.8,2.6 -.5,0 Z M.5,0 C3.8,-2.6 6.8,-1.6 7,0 C6.8,1.6 3.8,2.6 .5,0 Z" fill="url(#g-petal-blue)"/>
-        <circle r="1.25" fill="#fff"/>
-      </g>
-      <g transform="translate(32,45.5) rotate(14) scale(.92)">
-        <path d="M0,-.5 C-2.5,-3.6 -1.6,-6.6 0,-6.8 C1.6,-6.6 2.5,-3.6 0,-.5 Z M0,.5 C-2.5,3.6 -1.6,6.6 0,6.8 C1.6,6.6 2.5,3.6 0,.5 Z M-.5,0 C-3.6,-2.5 -6.6,-1.6 -6.8,0 C-6.6,1.6 -3.6,2.5 -.5,0 Z M.5,0 C3.6,-2.5 6.6,-1.6 6.8,0 C6.6,1.6 3.6,2.5 .5,0 Z" fill="url(#g-petal-blue-soft)"/>
-        <circle r="1.1" fill="#fff"/>
-      </g>
-    </g>
-    <!-- 几颗未开小花蕾点缀 -->
-    <circle cx="27.2" cy="21" r="1.2" fill="url(#g-petal-blue-soft)"/>
-    <circle cx="48.4" cy="27.5" r="1.1" fill="url(#g-petal-blue)"/>
-    <circle cx="14.5" cy="25" r="1" fill="url(#g-petal-purple-soft)"/>
+    <!-- 九枝花穗，高低错落 -->
+    <use href="#lav-spike" transform="translate(18,48) rotate(-7) scale(.85)"/>
+    <use href="#lav-spike" transform="translate(23,42) rotate(-4) scale(.95)"/>
+    <use href="#lav-spike" transform="translate(27,36) rotate(-2) scale(1.05)"/>
+    <use href="#lav-spike" transform="translate(31,33) scale(1.02)"/>
+    <use href="#lav-spike" transform="translate(35,34) rotate(2) scale(1)"/>
+    <use href="#lav-spike" transform="translate(39,38) rotate(4) scale(1)"/>
+    <use href="#lav-spike" transform="translate(43,44) rotate(6) scale(.92)"/>
+    <use href="#lav-spike" transform="translate(47,50) rotate(8) scale(.85)"/>
+    <use href="#lav-spike" transform="translate(20,54) rotate(-9) scale(.8)"/>
+    <!-- 根部只留一小簇银绿窄叶，盖住茎根即可，不堆大坨 -->
+    <path d="M32,78 C28,74 25,70 24,65 C27,68 30,72 32,78 Z" fill="#9ab096" opacity=".92"/>
+    <path d="M32,78 C36,74 39,70 40,65 C37,68 34,72 32,78 Z" fill="#8a9a7a" opacity=".92"/>
+    <path d="M32,78 C31,73 30,69 30,64 C32,68 33,73 32,78 Z" fill="#a8b8a0" opacity=".9"/>
   </svg>`,
 
-  // 16. 粉绣球 (Lv.4 - 水彩大叶重瓣花团绣球)
   "hydrangea_pink":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
     <ellipse cx="32" cy="33" rx="24" ry="20" fill="url(#g-wc-wash-pink)"/>
     <ellipse cx="32" cy="61" rx="20" ry="12" fill="url(#g-wc-wash-green)"/>
@@ -24076,7 +24050,7 @@ const POMO_SPECIES_SVG = {
       <path d="M-3.8,-.6 C-5.2,-2.2 -4.8,-4.2 -3.4,-4.8 C-2.4,-2.8 -1.2,-1.6 0,-1.4 C1.2,-1.6 2.4,-2.8 3.4,-4.8 C4.8,-4.2 5.2,-2.2 3.8,-.6 L0,.8 Z" fill="url(#g-sprout-jade)"/>
     </g>
 
-    <!-- 3/4 侧仰盛开芍药：浅碗状外瓣托起不规则皱褶绸缎内瓣（彻底摒弃同心圆叠层） -->
+    <!-- 3/4 侧仰盛开芍药（重做）：浅碗状外瓣托起三层同一花瓣，轮廓干净、边缘淡晕 -->
     <g transform="translate(28.5,33)">
       <!-- 后排高耸锯齿波浪背瓣 -->
       <path d="M-6.4,-8.2 C-8.4,-13.6 -5.8,-19 -1.4,-19.8 C.2,-20.2 1.6,-18.8 2.6,-19.8 C6.8,-19.6 9.8,-14.6 7.8,-8.8 Z" fill="url(#g-petal-pink-soft)" stroke="#c47892" stroke-width=".35" stroke-opacity=".35" opacity=".92"/>
@@ -24088,9 +24062,11 @@ const POMO_SPECIES_SVG = {
       <path d="M1.2,5.6 C8.4,6.4 15.8,3.6 17.8,-2.2 C18.8,-5.2 16.4,-8.2 12.8,-7.4 C9.4,-6.6 5.4,-2.8 1.2,2.4 Z" fill="url(#g-petal-pink-soft)" stroke="#c47892" stroke-width=".4" stroke-opacity=".38"/>
       <path d="M-8.8,3.4 C-6.4,8.6 6.4,8.6 8.8,3.4 C5.4,1 -5.4,1 -8.8,3.4 Z" fill="url(#g-peony-blush)" stroke="#c47892" stroke-width=".4" stroke-opacity=".4"/>
 
-      <!-- 中央错落皱褶绸缎内瓣（不对称撕纸感波浪边 + 深粉基部积色） -->
-      <path d="M-8.8,-2.4 C-11.2,-6.8 -8.6,-12.2 -3.8,-12.6 C-1.4,-12.8 .4,-10.8 1.2,-8.2 C-.6,-4.4 -4.6,-1.6 -8.8,-2.4 Z" fill="url(#g-petal-pink)" stroke="#bd6886" stroke-width=".38" stroke-opacity=".42"/>
-      <path d="M8.8,-2.4 C11.2,-6.8 8.6,-12.2 3.8,-12.6 C1.4,-12.8 -.4,-10.8 -1.2,-8.2 C.6,-4.4 4.6,-1.6 8.8,-2.4 Z" fill="url(#g-petal-pink)" stroke="#bd6886" stroke-width=".38" stroke-opacity=".42"/>
+      <!-- 中央内瓣（重做）：同一片花瓣拼出三层，错开缩放，轮廓干净、边缘淡晕 -->
+      <defs><path id="peony-petal" d="M0,0 C-6,-2 -8,-10 -2,-16 C0,-17 2,-17 4,-14 C7,-9 4,-2 0,0 Z"/></defs>
+      <use href="#peony-petal" transform="translate(-4,-2) rotate(-20) scale(.92)" fill="url(#g-petal-pink)" opacity=".95"/>
+      <use href="#peony-petal" transform="translate(0,-4) scale(1)" fill="url(#g-peony-blush)"/>
+      <use href="#peony-petal" transform="translate(4,-2) rotate(20) scale(.92)" fill="url(#g-petal-pink)" opacity=".95"/>
       <!-- 前缘翻卷大瓣 -->
       <path d="M-5.8,1.8 C-7.8,-1.8 -5.4,-5.8 -1.2,-5.6 C.6,-5.4 1.8,-4.2 3,-5.4 C6.4,-5.4 8.2,-1.2 5.4,2.2 C2.4,4.8 -3.2,4.6 -5.8,1.8 Z" fill="url(#g-peony-blush)" stroke="#bd6886" stroke-width=".42" stroke-opacity=".44"/>
 
@@ -24131,14 +24107,14 @@ const POMO_SPECIES_SVG = {
       </g>
       <circle r="3.4" fill="#967452"/>
     </g>
-    <!-- 蓝绣球 -->
+    <!-- 薰衣草（取代蓝绣球） -->
     <g transform="translate(45.6,34) rotate(18) scale(.76)">
-      <ellipse cx="0" cy="-2.8" rx="1.7" ry="2.4" fill="url(#g-petal-blue)"/><ellipse cx="0" cy="2.8" rx="1.7" ry="2.4" fill="url(#g-petal-blue)"/>
-      <ellipse cx="-2.8" cy="0" rx="2.4" ry="1.7" fill="url(#g-petal-blue)"/><ellipse cx="2.8" cy="0" rx="2.4" ry="1.7" fill="url(#g-petal-blue)"/><circle r="1.1" fill="#fff"/>
+      <path d="M0,0 C-1.8,-2 -2.2,-7 0,-11 C2.2,-7 1.8,-2 0,0 Z" fill="url(#g-lavender)"/>
+      <circle cx="-1" cy="-4" r=".9" fill="#b9a3d9"/><circle cx="0" cy="-8" r=".9" fill="#c3b0e6"/>
     </g>
     <g transform="translate(48.8,29.4) rotate(10) scale(.62)">
-      <ellipse cx="0" cy="-2.8" rx="1.7" ry="2.4" fill="url(#g-petal-blue-soft)"/><ellipse cx="0" cy="2.8" rx="1.7" ry="2.4" fill="url(#g-petal-blue-soft)"/>
-      <ellipse cx="-2.8" cy="0" rx="2.4" ry="1.7" fill="url(#g-petal-blue-soft)"/><ellipse cx="2.8" cy="0" rx="2.4" ry="1.7" fill="url(#g-petal-blue-soft)"/><circle r="1.1" fill="#fff"/>
+      <path d="M0,0 C-1.8,-2 -2.2,-7 0,-11 C2.2,-7 1.8,-2 0,0 Z" fill="url(#g-lavender)"/>
+      <circle cx="-1" cy="-4" r=".9" fill="#b9a3d9"/><circle cx="0" cy="-8" r=".9" fill="#c3b0e6"/>
     </g>
     <!-- 淡彩牛皮纸与丝带 -->
     <path d="M19.4,56 C26,60.8 38,60.8 44.6,56 C40,62.8 36,70.2 32,77.2 C28,70.2 24,62.8 19.4,56 Z" fill="#f5efe2" stroke="#ded5c0" stroke-width=".75"/>
@@ -24219,7 +24195,7 @@ const POMO_SPECIES_INFO = {
   lily:{name:'百合',lv:4,desc:'六片反卷的粉白花瓣，花蕊上沾着一点金黄花粉。'},
   daisy:{name:'雏菊',lv:4,desc:'一圈细白花瓣围着鹅黄花心，风吹过来一颤一颤的。'},
   tulip:{name:'郁金香',lv:4,desc:'像一只合拢的粉色小酒杯，把晨光盛在花瓣里。'},
-  hydrangea_blue:{name:'蓝绣球',lv:4,desc:'数十朵四瓣小花攒成圆球，像把一小片晴空捧在枝头。'},
+  lavender:{name:'薰衣草',lv:4,desc:'九枝紫穗高低错落，傍晚时香气最浓，像把一片暮色立在枝头。'},
   hydrangea_pink:{name:'粉绣球',lv:4,desc:'偏暖的浅粉绣球，花瓣边缘透出一点淡淡的奶白。'},
   iris:{name:'鸢尾',lv:4,desc:'三片直立、三片下垂的蓝紫花瓣，像停在枝头的一只蝶。'},
   lily_of_valley:{name:'铃兰',lv:4,desc:'弯弯花茎上垂着一串白色小铃铛，风过仿佛有声音。'},
@@ -26362,6 +26338,11 @@ function headTulip(){
     + '<path d="M-1,-0.5 C-6,-2 -8,-8 -5,-13 C-2,-9 -1,-4 -1,-0.5 Z" fill="#e393af"/>'
     + '<path d="M1,-0.5 C6,-2 8,-8 5,-13 C2,-9 1,-4 1,-0.5 Z" fill="#e393af"/>';
 }
+// L4 薰衣草：小紫穗（深紫底、浅紫尖）
+function headLavender(){
+  return '<path d="M0,0 C-2,-2 -2.5,-8 0,-12 C2.5,-8 2,-2 0,0 Z" fill="#8a6fc0"/>'
+    + '<circle cx="-1" cy="-4" r="1" fill="#b9a3d9"/><circle cx="1" cy="-8" r=".9" fill="#c3b0e6"/><circle cx="0" cy="-11" r=".9" fill="#6b4a9e"/>';
+}
 // L4 绣球：球状小花团（深浅两色 + 高光）
 function headHydrangea(c1, c2){
   return `<circle cx="0" cy="-6" r="3" fill="${c1}"/>`
@@ -26376,7 +26357,7 @@ function flowerHead(type){
   if(type==='lily') return headLily();
   if(type==='daisy') return headDaisy();
   if(type==='tulip') return headTulip();
-  if(type==='hydrangea_blue') return headHydrangea('#a9c2e8','#8faede');
+  if(type==='lavender') return headLavender();
   if(type==='hydrangea_pink') return headHydrangea('#eab9d2','#dda0c0');
   if(type==='redflower') return headSimple('#e07a7a','#f0c46a');
   if(type==='yellowflower') return headSimple('#f0c46a','#cd8f54');
@@ -26393,7 +26374,7 @@ function bloomSVG(p, i){
     <g transform="translate(22,26)"><g class="sleaf" style="${HEAD_SHADOW}animation-delay:${((i%5)*0.22).toFixed(2)}s">${flowerHead(type)}</g></g>
   </svg>`;
 }
-// L5 花束：太阳花 + 郁金香 + 蓝绣球绑在一起
+// L5 花束：太阳花 + 郁金香 + 薰衣草绑在一起
 function bouquetSVG(p, i){
   return `<svg viewBox="0 0 44 64">
     <g stroke="#6b8563" stroke-width="2" fill="none" stroke-linecap="round">
@@ -26403,7 +26384,7 @@ function bouquetSVG(p, i){
     </g>
     <g transform="translate(13,30) scale(.62)"><g class="sleaf" style="${HEAD_SHADOW}">${flowerHead('tulip')}</g></g>
     <g transform="translate(22,24) scale(.68)"><g class="sleaf" style="${HEAD_SHADOW}animation-delay:.3s">${flowerHead('sunflower')}</g></g>
-    <g transform="translate(31,30) scale(.62)"><g class="sleaf" style="${HEAD_SHADOW}animation-delay:.6s">${flowerHead('hydrangea_blue')}</g></g>
+    <g transform="translate(31,30) scale(.62)"><g class="sleaf" style="${HEAD_SHADOW}animation-delay:.6s">${flowerHead('lavender')}</g></g>
     <path d="M17,50 L27,50 L25,55 L19,55 Z" fill="#cd8f54"/>
   </svg>`;
 }
