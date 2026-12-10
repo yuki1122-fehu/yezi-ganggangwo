@@ -22938,7 +22938,7 @@ const POMO_SPECIES_OLD = {
   '1:':'leaf_point', '2:':'chasmanthium',
   '3:redflower':'knotweed', '3:yellowflower':'daylily',
   '4:sunflower':'sunflower', '4:lily':'lily', '4:daisy':'daisy',
-  '4:tulip':'tulip', '4:lavender':'lavender', '4:hydrangea_pink':'hydrangea_pink',
+  '4:tulip':'tulip', '4:lavender':'lavender', '4:hydrangea_blue':'lavender', '4:hydrangea_pink':'hydrangea_pink',
   '5:':'bouquet'
 };
 function pickPomoSpecies(lv){
@@ -24270,6 +24270,13 @@ function ensurePomoGarden(){
   // 旧数据迁移：无 species 的植物按 level+flower 映射到新物种
   let mig = false;
   pomoData.garden.forEach(p=>{
+    // 2026-12-10 修复：已有蓝绣球植物不会走上面的无 species 迁移，
+    // 否则 species 仍是 hydrangea_blue、SVG 已删，会回退成嫩芽叶。
+    if(p && (p.species==='hydrangea_blue' || p.flower==='hydrangea_blue')){
+      p.species = 'lavender';
+      if(p.flower==='hydrangea_blue') p.flower = 'lavender';
+      mig = true;
+    }
     if(p && !p.species){
       const key = (p.level||1) + ':' + (p.flower||'');
       p.species = POMO_SPECIES_OLD[key] || 'leaf_point';
@@ -26358,6 +26365,7 @@ function flowerHead(type){
   if(type==='daisy') return headDaisy();
   if(type==='tulip') return headTulip();
   if(type==='lavender') return headLavender();
+  if(type==='hydrangea_blue') return headLavender(); // 兜底：旧蓝绣球按薰衣草画
   if(type==='hydrangea_pink') return headHydrangea('#eab9d2','#dda0c0');
   if(type==='redflower') return headSimple('#e07a7a','#f0c46a');
   if(type==='yellowflower') return headSimple('#f0c46a','#cd8f54');
@@ -26390,7 +26398,8 @@ function bouquetSVG(p, i){
 }
 // 21 种植物绘制：64x80 画布等比缩放到小园 44x64（scale 0.6875，下移 6 贴地）
 function plantSVG(p, i){
-  const sp = (p && p.species) || 'leaf_point';
+  let sp = (p && p.species) || 'leaf_point';
+  if(sp==='hydrangea_blue') sp = 'lavender'; // 兜底：旧蓝绣球永不回退成嫩芽
   const svg = POMO_SPECIES_SVG[sp] || POMO_SPECIES_SVG.leaf_point;
   const m = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/);
   const inner = m ? m[1] : svg;
@@ -26519,7 +26528,8 @@ function initGardenAtmosphere(){
 function showPlantInfo(p){
   const el = document.getElementById('pomoPlantMask');
   if(!el || !p) return;
-  const sp = p.species || 'leaf_point';
+  let sp = p.species || 'leaf_point';
+  if(sp==='hydrangea_blue') sp = 'lavender'; // 兜底：旧蓝绣球按薰衣草显示
   const info = POMO_SPECIES_INFO[sp] || {name:(POMO_FLOWER_NAME[sp]||'植物'), lv:p.level||1, desc:''};
   document.getElementById('pomoPlantSVG').innerHTML = POMO_SPECIES_SVG[sp] || POMO_SPECIES_SVG.leaf_point;
   document.getElementById('pomoPlantName').textContent = info.name;
@@ -26595,7 +26605,8 @@ function pomoCommitMerge(next){
   if(mbtn) mbtn.classList.remove('active');
   savePomoData();
   renderGarden(next.id);
-  const info = next.species ? POMO_SPECIES_INFO[next.species] : null;
+  const _msp = next.species==='hydrangea_blue' ? 'lavender' : next.species;
+  const info = _msp ? POMO_SPECIES_INFO[_msp] : null;
   const name = (info && info.name) ? info.name : (POMO_LEVEL_NAME[next.level]||'新植物');
   toast(`合成成功：${name} ✨`);
   if(navigator.vibrate){ try{ navigator.vibrate([30,40,30]); }catch(e){} }
