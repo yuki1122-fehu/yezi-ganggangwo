@@ -23220,63 +23220,41 @@ const POMO_SPECIES_SVG = {
   </svg>`,
 
   // 8. 红蓼 (Lv.3 - 繁盛多枝水彩垂穗红蓼丛)
-  "knotweed":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
+  "knotweed":`<svg viewBox=\"0 0 64 80\" width=\"104\" height=\"130\" style=\"display:block;margin:0 auto 4px;\">
     <defs>
-      <linearGradient id="rkLeafGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c29b"/><stop offset="1" stop-color="#7fa171"/></linearGradient>
-      <linearGradient id="rkLeafPaleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2d8b4"/><stop offset="1" stop-color="#93b483"/></linearGradient>
-      <linearGradient id="rkShineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6" stop-opacity="0"/><stop offset=".2" stop-color="#fffdf6" stop-opacity=".85"/><stop offset=".6" stop-color="#fffdf6" stop-opacity=".55"/><stop offset="1" stop-color="#fffdf6" stop-opacity="0"/></linearGradient>
-      <radialGradient id="rkFloretDeep" cx=".42" cy=".38" r=".78"><stop offset="0" stop-color="#f9b8cd"/><stop offset=".48" stop-color="#e0507f"/><stop offset="1" stop-color="#bc2c5f"/></radialGradient>
-      <radialGradient id="rkFloretMid" cx=".42" cy=".38" r=".78"><stop offset="0" stop-color="#fbc9d8"/><stop offset=".48" stop-color="#ec7398"/><stop offset="1" stop-color="#d64a7a"/></radialGradient>
-      <radialGradient id="rkFloretPale" cx=".42" cy=".38" r=".78"><stop offset="0" stop-color="#fcdbe5"/><stop offset=".48" stop-color="#f49ab4"/><stop offset="1" stop-color="#e4739a"/></radialGradient>
-      <g id="rkFloretD"><path d="M.6,-7.2 C4.2,-6.8 6.9,-3.4 6.6,1.2 C6.3,5.4 3.4,7.8 -.4,7.6 C-4,7.4 -6.8,4.6 -6.6,.2 C-6.4,-3.8 -3.4,-7.4 .6,-7.2 Z" transform="scale(1.24)" fill="#d63f6e" opacity=".15"/><path d="M.6,-7.2 C4.2,-6.8 6.9,-3.4 6.6,1.2 C6.3,5.4 3.4,7.8 -.4,7.6 C-4,7.4 -6.8,4.6 -6.6,.2 C-6.4,-3.8 -3.4,-7.4 .6,-7.2 Z" fill="url(#rkFloretDeep)"/><path d="M-3.4,-4.4 C-4.7,-1.9 -4.7,1.3 -3.2,3.8 C-3.8,1.1 -3.8,-1.9 -3.4,-4.4 Z" fill="url(#rkShineGrad)" opacity=".8"/></g>
-      <g id="rkFloretM"><path d="M.6,-7.2 C4.2,-6.8 6.9,-3.4 6.6,1.2 C6.3,5.4 3.4,7.8 -.4,7.6 C-4,7.4 -6.8,4.6 -6.6,.2 C-6.4,-3.8 -3.4,-7.4 .6,-7.2 Z" transform="scale(1.24)" fill="#e0507f" opacity=".15"/><path d="M.6,-7.2 C4.2,-6.8 6.9,-3.4 6.6,1.2 C6.3,5.4 3.4,7.8 -.4,7.6 C-4,7.4 -6.8,4.6 -6.6,.2 C-6.4,-3.8 -3.4,-7.4 .6,-7.2 Z" fill="url(#rkFloretMid)"/><path d="M-3.4,-4.4 C-4.7,-1.9 -4.7,1.3 -3.2,3.8 C-3.8,1.1 -3.8,-1.9 -3.4,-4.4 Z" fill="url(#rkShineGrad)" opacity=".8"/></g>
-      <g id="rkFloretP"><path d="M.6,-7.2 C4.2,-6.8 6.9,-3.4 6.6,1.2 C6.3,5.4 3.4,7.8 -.4,7.6 C-4,7.4 -6.8,4.6 -6.6,.2 C-6.4,-3.8 -3.4,-7.4 .6,-7.2 Z" transform="scale(1.24)" fill="#ec7398" opacity=".15"/><path d="M.6,-7.2 C4.2,-6.8 6.9,-3.4 6.6,1.2 C6.3,5.4 3.4,7.8 -.4,7.6 C-4,7.4 -6.8,4.6 -6.6,.2 C-6.4,-3.8 -3.4,-7.4 .6,-7.2 Z" fill="url(#rkFloretPale)"/><path d="M-3.4,-4.4 C-4.7,-1.9 -4.7,1.3 -3.2,3.8 C-3.8,1.1 -3.8,-1.9 -3.4,-4.4 Z" fill="url(#rkShineGrad)" opacity=".8"/></g>
-      <g id="rkSpike">
-        <path d="M0,-6 C-17,10 -19,58 -10,102 C-6,118 6,118 10,102 C19,58 17,10 0,-6 Z" fill="#e75480" fill-opacity=".22" stroke="#c92f5f" stroke-width="6" stroke-opacity=".14" stroke-linejoin="round" paint-order="stroke"/>
-      <use href="#rkFloretD" transform="translate(0,0) rotate(0) scale(1.05)"/>
-      <use href="#rkFloretD" transform="translate(-7,11) rotate(-30) scale(1.0)"/>
-      <use href="#rkFloretM" transform="translate(7,11) rotate(25) scale(1.0)"/>
-      <use href="#rkFloretD" transform="translate(-9,22) rotate(-55) scale(0.98)"/>
-      <use href="#rkFloretM" transform="translate(0,22) rotate(10) scale(0.98)"/>
-      <use href="#rkFloretD" transform="translate(9,22) rotate(60) scale(0.98)"/>
-      <use href="#rkFloretM" transform="translate(-8,33) rotate(-40) scale(0.95)"/>
-      <use href="#rkFloretD" transform="translate(8,33) rotate(35) scale(0.95)"/>
-      <use href="#rkFloretM" transform="translate(-9,44) rotate(-65) scale(0.92)"/>
-      <use href="#rkFloretM" transform="translate(0,44) rotate(0) scale(0.92)"/>
-      <use href="#rkFloretD" transform="translate(9,44) rotate(70) scale(0.92)"/>
-      <use href="#rkFloretM" transform="translate(-8,55) rotate(-45) scale(0.88)"/>
-      <use href="#rkFloretP" transform="translate(8,55) rotate(40) scale(0.88)"/>
-      <use href="#rkFloretM" transform="translate(-9,66) rotate(-60) scale(0.85)"/>
-      <use href="#rkFloretP" transform="translate(0,66) rotate(15) scale(0.85)"/>
-      <use href="#rkFloretM" transform="translate(9,66) rotate(65) scale(0.85)"/>
-      <use href="#rkFloretP" transform="translate(-7,77) rotate(-35) scale(0.8)"/>
-      <use href="#rkFloretM" transform="translate(7,77) rotate(30) scale(0.8)"/>
-      <use href="#rkFloretP" transform="translate(-8,88) rotate(-50) scale(0.75)"/>
-      <use href="#rkFloretP" transform="translate(0,88) rotate(5) scale(0.75)"/>
-      <use href="#rkFloretM" transform="translate(8,88) rotate(55) scale(0.75)"/>
-      <use href="#rkFloretP" transform="translate(-6,98) rotate(-30) scale(0.7)"/>
-      <use href="#rkFloretP" transform="translate(0,98) rotate(0) scale(0.7)"/>
-      <use href="#rkFloretP" transform="translate(6,98) rotate(35) scale(0.7)"/>
+      <linearGradient id=\"kw-wash\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d96a8d\" stop-opacity=\"0.88\"/><stop offset=\"0.45\" stop-color=\"#e995ae\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"#f3c3d2\" stop-opacity=\"0.7\"/></linearGradient>
+      <g id=\"kw-spike\">
+        <path d=\"M0,-8 C-8,-6 -14,2 -15,14 C-19,22 -18,32 -14,40 C-18,50 -16,62 -11,70 C-14,82 -8,96 0,106 C8,96 14,82 11,70 C16,62 18,50 14,40 C18,32 19,22 15,14 C14,2 8,-6 0,-8 Z\" fill=\"url(#kw-wash)\" stroke=\"#d97b9b\" stroke-width=\"5\" stroke-opacity=\"0.16\" style=\"paint-order:stroke\"/>
+        <ellipse cx=\"-7\" cy=\"10\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-12 -7 10)\"/>
+      <ellipse cx=\"6\" cy=\"16\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(8 6 16)\"/>
+      <ellipse cx=\"-4\" cy=\"26\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-20 -4 26)\"/>
+      <ellipse cx=\"8\" cy=\"34\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(15 8 34)\"/>
+      <ellipse cx=\"-9\" cy=\"40\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-28 -9 40)\"/>
+      <ellipse cx=\"2\" cy=\"46\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(5 2 46)\"/>
+      <ellipse cx=\"-6\" cy=\"58\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-18 -6 58)\"/>
+      <ellipse cx=\"7\" cy=\"62\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(20 7 62)\"/>
+      <ellipse cx=\"-3\" cy=\"72\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-8 -3 72)\"/>
+      <ellipse cx=\"5\" cy=\"80\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(12 5 80)\"/>
+      <ellipse cx=\"-2\" cy=\"90\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-4 -2 90)\"/>
       </g>
     </defs>
-    <!-- 圆润版（预览同款）：四枝垂下花穗，小花密攒、根部深粉尖上渐淡；每朵高光为细弯渐隐亮线，非高斯模糊 -->
-    <g transform="translate(6.7,6.4) scale(0.23)">
-      <ellipse cx="110" cy="304" rx="56" ry="9" fill="#7fa171" opacity=".3"/>
-      <path d="M104,304 C80,258 62,196 54,128 C52,114 54,106 58,112" fill="none" stroke="#5f8159" stroke-width="4" stroke-linecap="round"/>
-      <path d="M108,304 C98,226 92,140 92,72 C92,56 97,48 104,56" fill="none" stroke="#5f8159" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M112,304 C120,240 128,168 132,108 C134,94 140,86 146,94" fill="none" stroke="#5f8159" stroke-width="4" stroke-linecap="round"/>
-      <path d="M116,304 C140,238 162,156 172,84 C176,68 182,60 188,66" fill="none" stroke="#5f8159" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M110,306 C78,284 56,242 50,198 C50,188 60,186 65,196 C84,234 100,270 114,304 Z" fill="url(#rkLeafGrad)" stroke="#5d7f57" stroke-width="7" stroke-opacity=".16" stroke-linejoin="round" paint-order="stroke" fill-opacity=".94"/>
-      <path d="M112,306 C138,268 162,234 186,212 C194,204 202,212 196,224 C176,260 146,292 120,307 Z" fill="url(#rkLeafGrad)" stroke="#5d7f57" stroke-width="7" stroke-opacity=".16" stroke-linejoin="round" paint-order="stroke" fill-opacity=".94"/>
-      <path d="M110,306 C102,266 100,226 106,190 C108,180 118,180 120,190 C124,230 120,270 117,305 Z" fill="url(#rkLeafGrad)" stroke="#5d7f57" stroke-width="7" stroke-opacity=".16" stroke-linejoin="round" paint-order="stroke" fill-opacity=".94" opacity=".85"/>
-      <use href="#rkSpike" transform="translate(58,112) rotate(18) scale(.74,.8)"/>
-      <use href="#rkSpike" transform="translate(104,56) rotate(7) scale(.99,1.08)"/>
-      <use href="#rkSpike" transform="translate(146,94) rotate(-10) scale(.78,.85)"/>
-      <use href="#rkSpike" transform="translate(188,66) rotate(-20) scale(.88,.96)"/>
-      <path d="M110,307 C86,301 68,287 60,266 C75,266 97,281 112,301 Z" fill="url(#rkLeafGrad)" stroke="#5d7f57" stroke-width="7" stroke-opacity=".16" stroke-linejoin="round" paint-order="stroke" fill-opacity=".94"/>
-      <path d="M112,307 C138,301 158,285 166,263 C150,263 126,279 110,301 Z" fill="url(#rkLeafGrad)" stroke="#5d7f57" stroke-width="7" stroke-opacity=".16" stroke-linejoin="round" paint-order="stroke" fill-opacity=".94"/>
-      <path d="M108,294 C86,262 68,230 58,202" fill="none" stroke="#5d7f57" stroke-width="2" opacity=".3"/>
-      <path d="M116,294 C140,264 164,238 190,218" fill="none" stroke="#5d7f57" stroke-width="2" opacity=".3"/>
+    <g transform=\"translate(4.5,0) scale(0.25)\">
+    <ellipse cx=\"110\" cy=\"304\" rx=\"56\" ry=\"9\" fill=\"#7fa171\" opacity=\"0.22\"/>
+    <g stroke=\"#7d9b74\" stroke-width=\"3.6\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.85\">
+      <path d=\"M104,304 C80,258 62,196 54,128\"/>
+      <path d=\"M108,304 C98,226 92,140 92,72\"/>
+      <path d=\"M112,304 C120,240 128,168 132,108\"/>
+      <path d=\"M116,304 C140,238 162,156 172,84\"/>
+    </g>
+    <path d=\"M110,306 C78,284 56,242 50,198 C50,188 60,186 65,196 C84,234 100,270 114,304 Z\" fill=\"#a3c295\" opacity=\"0.86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
+    <path d=\"M112,306 C138,268 162,234 186,212 C194,204 202,212 196,224 C176,260 146,292 120,307 Z\" fill=\"#a3c295\" opacity=\"0.86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
+    <path d=\"M110,306 C102,266 100,226 106,190 C108,180 118,180 120,190 C124,230 120,270 117,305 Z\" fill=\"#bcd3ac\" opacity=\"0.8\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
+    <path d=\"M110,307 C86,301 68,287 60,266 C75,266 97,281 112,301 Z\" fill=\"#a3c295\" opacity=\"0.86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
+    <path d=\"M112,307 C136,301 154,287 162,266 C147,266 125,281 110,301 Z\" fill=\"#bcd3ac\" opacity=\"0.8\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
+    <use href=\"#kw-spike\" transform=\"translate(58,112) rotate(18) scale(0.74,0.8)\"/>
+    <use href=\"#kw-spike\" transform=\"translate(104,56) rotate(7) scale(0.99,1.08)\"/>
+    <use href=\"#kw-spike\" transform=\"translate(146,94) rotate(-10) scale(0.78,0.85)\"/>
+    <use href=\"#kw-spike\" transform=\"translate(188,66) rotate(-20) scale(0.88,0.96)\"/>
     </g>
   </svg>`,
 
@@ -23731,46 +23709,76 @@ const POMO_SPECIES_SVG = {
   </svg>`,
 
   // 15. 薰衣草 (Lv.4 - 水彩九枝紫穗，取代蓝绣球)
-  "lavender":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
-    <ellipse cx="32" cy="30" rx="22" ry="19" fill="url(#g-wc-wash-purple)"/>
-    <ellipse cx="32" cy="77.5" rx="12" ry="2.5" fill="url(#g-root-sh)"/>
-    <ellipse cx="32" cy="76.5" rx="7" ry="2" fill="#899c7a" opacity=".28"/>
-    <!-- 薰衣草：九枝紫穗，一枝花穗定义一次、复用九次；花苞由穗底深紫渐到穗尖浅紫 -->
+  "lavender":`<svg viewBox=\"0 0 64 80\" width=\"104\" height=\"130\" style=\"display:block;margin:0 auto 4px;\">
     <defs>
-      <g id="lav-spike">
-        <path d="M0,0 C-3,-4 -3.5,-14 0,-20 C3.5,-14 3,-4 0,0 Z" fill="url(#g-lavender)"/>
-        <circle cx="-1.4" cy="-5" r="1.15" fill="#8a6fc0"/>
-        <circle cx="1.4" cy="-9" r="1.15" fill="#b9a3d9"/>
-        <circle cx="-1" cy="-13" r="1" fill="#c3b0e6"/>
-        <circle cx="0" cy="-17.5" r="1" fill="#d6c8f0"/>
+      <linearGradient id=\"lw-stem\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#87a87c\"/><stop offset=\"1\" stop-color=\"#5d7f57\"/></linearGradient>
+      <linearGradient id=\"lw-leafg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b9d2a8\"/><stop offset=\"0.55\" stop-color=\"#7fa171\"/><stop offset=\"1\" stop-color=\"#5d7f57\"/></linearGradient>
+      <linearGradient id=\"lw-leafp\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b9d2a8\"/><stop offset=\"1\" stop-color=\"#7fa171\"/></linearGradient>
+      <path id=\"lw-bud\" d=\"M0,0 C-7,-5 -9.5,-19 -5,-31 C-2,-38 2,-38 5,-31 C9.5,-19 7,-5 0,0 Z\"/>
+      <path id=\"lw-core\" d=\"M0,8 Q12.6,0.6 8.4,-4.8 Q14.1,-10.2 9.9,-15.6 Q15.1,-21 10.9,-26.4 Q15.6,-31.8 11.4,-37.2 Q15.5,-42.6 11.3,-48 Q14.7,-53.4 10.5,-58.8 Q13.5,-64.2 9.3,-69.6 Q11.9,-75 7.7,-80.4 Q10,-85.8 5.8,-91.2 Q8,-96.6 0,-105 Q-10,-96.6 -5.8,-91.2 Q-11.9,-85.8 -7.7,-80.4 Q-13.5,-75 -9.3,-69.6 Q-14.7,-64.2 -10.5,-58.8 Q-15.5,-53.4 -11.3,-48 Q-15.6,-42.6 -11.4,-37.2 Q-15.1,-31.8 -10.9,-26.4 Q-14.1,-21 -9.9,-15.6 Q-12.6,-10.2 -8.4,-4.8 Q-10.8,0.6 0,8 Z\"/>
+      <path id=\"lw-leaf\" d=\"M0,0 C-25,-72 -23,-158 -7,-232 C-3,-244 3,-244 7,-232 C23,-158 25,-72 0,0 Z\"/>
+      <g id=\"lw-sprig\">
+        <path d=\"M0,0 C-10,-120 -6,-250 10,-378\" stroke=\"url(#lw-stem)\" stroke-width=\"4.6\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.78\"/>
+        <g transform=\"translate(10,-376) rotate(4)\">
+          <use href=\"#lw-core\" transform=\"scale(1.32,1.5)\" fill=\"#c3b2e8\" opacity=\"0.52\" stroke=\"#6d55ad\" stroke-width=\"5\" stroke-opacity=\"0.1\"/>
+          <use href=\"#lw-bud\" transform=\"translate(-6.2,3.0) rotate(-22) scale(0.870)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-1.5) rotate(22) scale(0.861)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-6.0) rotate(3) scale(0.851)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-10.5) rotate(-22) scale(0.842)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-15.0) rotate(22) scale(0.833)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-19.5) rotate(3) scale(0.823)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-24.0) rotate(-22) scale(0.814)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-28.5) rotate(22) scale(0.805)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-33.0) rotate(3) scale(0.795)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-37.5) rotate(-22) scale(0.786)\" fill=\"#6d55ad\" opacity=\"0.76\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-51.0) rotate(-22) scale(0.780)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-55.5) rotate(22) scale(0.768)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-60.0) rotate(3) scale(0.757)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-64.5) rotate(-22) scale(0.745)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-69.0) rotate(22) scale(0.734)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-73.5) rotate(3) scale(0.722)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-78.0) rotate(-22) scale(0.711)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-82.5) rotate(22) scale(0.699)\" fill=\"#967fd0\" opacity=\"0.84\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-91.5) rotate(-22) scale(0.675)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-97.8) rotate(22) scale(0.648)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-104.1) rotate(3) scale(0.621)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-110.4) rotate(-22) scale(0.594)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-116.7) rotate(22) scale(0.567)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-123.0) rotate(3) scale(0.540)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-129.3) rotate(-22) scale(0.513)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-135.6) rotate(22) scale(0.486)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(0,-141.9) rotate(3) scale(0.459)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(-6.2,-148.2) rotate(-22) scale(0.432)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        <use href=\"#lw-bud\" transform=\"translate(6.2,-148.5) rotate(22) scale(0.405)\" fill=\"#c3b2e8\" opacity=\"0.92\"/>
+        </g>
       </g>
     </defs>
-    <!-- 九支花茎（细、微弯，根部藏进小叶丛） -->
-    <g stroke="#6f8d68" stroke-width="1.1" fill="none" stroke-linecap="round">
-      <path d="M24,76 C22,64 20,56 18,48"/>
-      <path d="M27,76 C25,62 24,52 23,42"/>
-      <path d="M30,76 C29,60 28,48 27,36"/>
-      <path d="M32,76 C32,58 31,46 31,32"/>
-      <path d="M34,76 C35,60 35,48 35,34"/>
-      <path d="M37,76 C38,62 38,50 39,38"/>
-      <path d="M40,76 C41,64 42,54 43,44"/>
-      <path d="M43,76 C44,66 45,58 47,50"/>
-      <path d="M28,76 C26,68 23,62 20,54"/>
+    <g transform=\"translate(5.33,0) scale(0.102564)\">
+    <ellipse cx=\"260\" cy=\"730\" rx=\"88\" ry=\"30\" fill=\"#7fa171\" opacity=\"0.22\"/>
+    <ellipse cx=\"260\" cy=\"716\" rx=\"62\" ry=\"22\" fill=\"#7fa171\" opacity=\"0.16\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(190,748) rotate(-18) scale(0.82)\" opacity=\"0.68\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(226,748) rotate(-7) scale(-0.97)\" opacity=\"0.68\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(258,748) rotate(2) scale(0.9)\" opacity=\"0.68\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(298,748) rotate(11) scale(0.95)\" opacity=\"0.68\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(328,748) rotate(20) scale(-0.78)\" opacity=\"0.68\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(208,748) rotate(-13) scale(-0.92)\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(240,748) rotate(-4) scale(1.08)\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(268,748) rotate(5) scale(1.14)\"/>
+    <use href=\"#lw-sprig\" transform=\"translate(302,748) rotate(14) scale(-0.98)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(232,748) rotate(-32) scale(0.62)\" fill=\"url(#lw-leafg)\" opacity=\"0.72\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(246,748) rotate(-16) scale(0.68)\" fill=\"url(#lw-leafg)\" opacity=\"0.72\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(260,748) rotate(0) scale(0.74)\" fill=\"url(#lw-leafg)\" opacity=\"0.72\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(274,748) rotate(14) scale(0.68)\" fill=\"url(#lw-leafg)\" opacity=\"0.72\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(288,748) rotate(29) scale(0.62)\" fill=\"url(#lw-leafg)\" opacity=\"0.72\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(212,748) rotate(-46) scale(0.6)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(224,748) rotate(-32) scale(0.66)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(238,748) rotate(-18) scale(0.72)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(252,748) rotate(-6) scale(0.78)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(268,748) rotate(6) scale(0.76)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(282,748) rotate(18) scale(0.72)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(296,748) rotate(30) scale(0.66)\" fill=\"url(#lw-leafp)\"/>
+    <use href=\"#lw-leaf\" transform=\"translate(308,748) rotate(43) scale(0.6)\" fill=\"url(#lw-leafp)\"/>
     </g>
-    <!-- 九枝花穗，高低错落 -->
-    <use href="#lav-spike" transform="translate(18,48) rotate(-7) scale(.85)"/>
-    <use href="#lav-spike" transform="translate(23,42) rotate(-4) scale(.95)"/>
-    <use href="#lav-spike" transform="translate(27,36) rotate(-2) scale(1.05)"/>
-    <use href="#lav-spike" transform="translate(31,33) scale(1.02)"/>
-    <use href="#lav-spike" transform="translate(35,34) rotate(2) scale(1)"/>
-    <use href="#lav-spike" transform="translate(39,38) rotate(4) scale(1)"/>
-    <use href="#lav-spike" transform="translate(43,44) rotate(6) scale(.92)"/>
-    <use href="#lav-spike" transform="translate(47,50) rotate(8) scale(.85)"/>
-    <use href="#lav-spike" transform="translate(20,54) rotate(-9) scale(.8)"/>
-    <!-- 根部只留一小簇银绿窄叶，盖住茎根即可，不堆大坨 -->
-    <path d="M32,78 C28,74 25,70 24,65 C27,68 30,72 32,78 Z" fill="#9ab096" opacity=".92"/>
-    <path d="M32,78 C36,74 39,70 40,65 C37,68 34,72 32,78 Z" fill="#8a9a7a" opacity=".92"/>
-    <path d="M32,78 C31,73 30,69 30,64 C32,68 33,73 32,78 Z" fill="#a8b8a0" opacity=".9"/>
   </svg>`,
 
   "hydrangea_pink":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
@@ -23968,56 +23976,65 @@ const POMO_SPECIES_SVG = {
   </svg>`,
 
   // 19. 芍药 (Lv.4 - 水彩侧仰皱褶绸缎芍药)
-  "peony":`<svg viewBox="0 0 64 80" width="104" height="130" style="display:block;margin:0 auto 4px;">
-    <ellipse cx="28" cy="29" rx="22" ry="18" fill="url(#g-wc-wash-pink)"/>
-    <ellipse cx="48" cy="40" rx="12" ry="11" fill="url(#g-wc-wash-pink)"/>
-    <ellipse cx="32" cy="63" rx="19" ry="12" fill="url(#g-wc-wash-green)"/>
-    <ellipse cx="32" cy="77.5" rx="13" ry="2.5" fill="url(#g-root-sh)"/>
-    <ellipse cx="32" cy="76.5" rx="8" ry="2.2" fill="#899c7a" opacity=".28"/>
-    <!-- 芍药枝干与分叉花苞梗 -->
-    <path d="M31.5,78 C31.2,66 30.2,54 29,42" stroke="#62805b" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-    <path d="M30.5,56 C36.8,51 42.4,46.2 47.4,40.8" stroke="#6f8d68" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-    <!-- 真实芍药二回三出羽状深裂复叶（尖锐多裂小叶） -->
-    <path d="M30.4,66 C23,66.4 15.8,63.2 10.6,57.8 C13.4,56.2 17,56.4 20.4,58.2 C17.6,55 16.4,51.8 17.8,49.4 C21.8,51.8 26.6,58.2 30.4,66 Z" fill="url(#g-sprout-deep)" opacity=".90"/>
-    <path d="M29.4,57 C23.2,53.6 18.2,49.2 15.6,43.8 C19.4,44.8 24.4,48.8 29.4,57 Z" fill="url(#g-sprout-jade)" opacity=".92"/>
-    <path d="M32,61 C39.4,61.8 46.8,59 52,53.6 C49,52 45.2,52.2 41.6,54 C44.4,51 45.6,48 44.4,45.6 C40.4,48 35.6,54 32,61 Z" fill="url(#g-sprout-jade)" opacity=".94"/>
-    <path d="M34.2,59.4 C39.8,57.2 45,54.8 49.4,53.2" stroke="rgba(255,255,255,.55)" stroke-width=".7" fill="none" stroke-linecap="round"/>
-
-    <!-- 右侧带萼片饱满芍药蕾 -->
-    <g transform="translate(47.4,40.8) rotate(24)">
-      <path d="M0,0 C-4.2,-.6 -5.4,-4.4 -3.6,-7.8 C-1.8,-9.8 1.8,-9.8 3.6,-7.8 C5.4,-4.4 4.2,-.6 0,0 Z" fill="url(#g-peony-blush)" stroke="#c47892" stroke-width=".4" stroke-opacity=".4"/>
-      <path d="M-2.8,-3.2 C-1.4,-6.4 1.6,-6.6 2.8,-3.2" fill="url(#g-petal-pink)" opacity=".75"/>
-      <path d="M-3.8,-.6 C-5.2,-2.2 -4.8,-4.2 -3.4,-4.8 C-2.4,-2.8 -1.2,-1.6 0,-1.4 C1.2,-1.6 2.4,-2.8 3.4,-4.8 C4.8,-4.2 5.2,-2.2 3.8,-.6 L0,.8 Z" fill="url(#g-sprout-jade)"/>
+  "peony":`<svg viewBox=\"0 0 64 80\" width=\"104\" height=\"130\" style=\"display:block;margin:0 auto 4px;\">
+    <defs>
+      <linearGradient id=\"pn-grad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0f2\"/><stop offset=\"0.55\" stop-color=\"#f9cdd2\"/><stop offset=\"1\" stop-color=\"#f09aa8\"/></linearGradient>
+      <linearGradient id=\"pn-deep\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f9cdd2\"/><stop offset=\"0.6\" stop-color=\"#f09aa8\"/><stop offset=\"1\" stop-color=\"#cf6478\"/></linearGradient>
+      <linearGradient id=\"pn-pale\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0f2\"/><stop offset=\"1\" stop-color=\"#f9cdd2\"/></linearGradient>
+      <linearGradient id=\"pn-stem\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#87a87c\"/><stop offset=\"1\" stop-color=\"#5d7f57\"/></linearGradient>
+      <linearGradient id=\"pn-leaf\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b9d2a8\"/><stop offset=\"0.55\" stop-color=\"#7fa171\"/><stop offset=\"1\" stop-color=\"#5d7f57\"/></linearGradient>
+      <linearGradient id=\"pn-leafpale\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b9d2a8\"/><stop offset=\"1\" stop-color=\"#7fa171\"/></linearGradient>
+      <path id=\"pn-petal\" d=\"M0,0 C-52,-18 -78,-70 -70,-118 C-66,-142 -48,-156 -32,-150 C-24,-162 -8,-166 0,-156 C8,-166 24,-162 32,-150 C48,-156 66,-142 70,-118 C78,-70 52,-18 0,0 Z\"/>
+    </defs>
+    <g transform=\"translate(4.31,0) scale(0.102564)\">
+    <ellipse cx=\"270\" cy=\"754\" rx=\"172\" ry=\"24\" fill=\"#5d7f57\" opacity=\"0.16\"/>
+    <ellipse cx=\"270\" cy=\"282\" rx=\"168\" ry=\"150\" fill=\"#cf6478\" opacity=\"0.07\"/>
+    <path d=\"M270,748 C268,620 268,470 270,312\" stroke=\"url(#pn-stem)\" stroke-width=\"14\" fill=\"none\" stroke-linecap=\"round\"/>
+    <path d=\"M270,748 C224,648 186,556 154,446\" stroke=\"url(#pn-stem)\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.84\"/>
+    <path d=\"M270,748 C316,656 366,574 406,484\" stroke=\"url(#pn-stem)\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.84\"/>
+    <path d=\"M270,748 C246,646 240,552 254,470 C258,452 274,452 278,470 C290,562 288,656 282,746 Z\" fill=\"url(#pn-leafpale)\" opacity=\"0.6\"/>
+    <path d=\"M270,748 C190,716 118,652 92,556 C88,540 100,528 114,536 C128,520 148,522 156,540 C172,522 194,528 198,550 C232,612 256,680 278,740 Z\" fill=\"url(#pn-leaf)\"/>
+    <path d=\"M270,748 C350,716 422,652 448,556 C452,540 440,528 426,536 C412,520 392,522 384,540 C368,522 346,528 342,550 C308,612 284,680 262,740 Z\" fill=\"url(#pn-leaf)\"/>
+    <path d=\"M262,728 C204,684 152,622 122,556\" stroke=\"#5d7f57\" stroke-width=\"4\" fill=\"none\" opacity=\"0.5\"/>
+    <path d=\"M278,728 C336,684 388,622 418,556\" stroke=\"#5d7f57\" stroke-width=\"4\" fill=\"none\" opacity=\"0.5\"/>
+    <g transform=\"translate(150,460) rotate(-18)\">
+      <use href=\"#pn-petal\" transform=\"scale(0.46) rotate(-20)\" fill=\"url(#pn-grad)\"/>
+      <use href=\"#pn-petal\" transform=\"scale(0.46) rotate(20)\" fill=\"url(#pn-grad)\"/>
+      <use href=\"#pn-petal\" transform=\"scale(0.5)\" fill=\"url(#pn-pale)\"/>
+      <path d=\"M-40,-8 C-60,-30 -58,-60 -40,-80 C-20,-60 -16,-30 -8,-6 Z\" fill=\"url(#pn-leaf)\" opacity=\"0.9\"/>
+      <path d=\"M40,-8 C60,-30 58,-60 40,-80 C20,-60 16,-30 8,-6 Z\" fill=\"url(#pn-leaf)\" opacity=\"0.9\"/>
     </g>
-
-    <!-- 3/4 侧仰盛开芍药（重做）：浅碗状外瓣托起三层同一花瓣，轮廓干净、边缘淡晕 -->
-    <g transform="translate(28.5,33)">
-      <!-- 后排高耸锯齿波浪背瓣 -->
-      <path d="M-6.4,-8.2 C-8.4,-13.6 -5.8,-19 -1.4,-19.8 C.2,-20.2 1.6,-18.8 2.6,-19.8 C6.8,-19.6 9.8,-14.6 7.8,-8.8 Z" fill="url(#g-petal-pink-soft)" stroke="#c47892" stroke-width=".35" stroke-opacity=".35" opacity=".92"/>
-      <path d="M-12,-3.2 C-14.6,-8.4 -12.6,-14.6 -7.8,-15.6 C-4.8,-16.2 -2.2,-13.4 -1.4,-9.2 Z" fill="url(#g-peony-blush)" opacity=".88"/>
-      <path d="M12,-3.2 C14.6,-8.4 12.6,-14.6 7.8,-15.6 C4.8,-16.2 2.2,-13.4 1.4,-9.2 Z" fill="url(#g-peony-blush)" opacity=".88"/>
-
-      <!-- 底部托碗状宽外瓣（带微翘荷叶卷边） -->
-      <path d="M-1.2,5.6 C-8.4,6.4 -15.8,3.6 -17.8,-2.2 C-18.8,-5.2 -16.4,-8.2 -12.8,-7.4 C-9.4,-6.6 -5.4,-2.8 -1.2,2.4 Z" fill="url(#g-petal-pink-soft)" stroke="#c47892" stroke-width=".4" stroke-opacity=".38"/>
-      <path d="M1.2,5.6 C8.4,6.4 15.8,3.6 17.8,-2.2 C18.8,-5.2 16.4,-8.2 12.8,-7.4 C9.4,-6.6 5.4,-2.8 1.2,2.4 Z" fill="url(#g-petal-pink-soft)" stroke="#c47892" stroke-width=".4" stroke-opacity=".38"/>
-      <path d="M-8.8,3.4 C-6.4,8.6 6.4,8.6 8.8,3.4 C5.4,1 -5.4,1 -8.8,3.4 Z" fill="url(#g-peony-blush)" stroke="#c47892" stroke-width=".4" stroke-opacity=".4"/>
-
-      <!-- 中央内瓣（重做）：同一片花瓣拼出三层，错开缩放，轮廓干净、边缘淡晕 -->
-      <defs><path id="peony-petal" d="M0,0 C-6,-2 -8,-10 -2,-16 C0,-17 2,-17 4,-14 C7,-9 4,-2 0,0 Z"/></defs>
-      <use href="#peony-petal" transform="translate(-4,-2) rotate(-20) scale(.92)" fill="url(#g-petal-pink)" opacity=".95"/>
-      <use href="#peony-petal" transform="translate(0,-4) scale(1)" fill="url(#g-peony-blush)"/>
-      <use href="#peony-petal" transform="translate(4,-2) rotate(20) scale(.92)" fill="url(#g-petal-pink)" opacity=".95"/>
-      <!-- 前缘翻卷大瓣 -->
-      <path d="M-5.8,1.8 C-7.8,-1.8 -5.4,-5.8 -1.2,-5.6 C.6,-5.4 1.8,-4.2 3,-5.4 C6.4,-5.4 8.2,-1.2 5.4,2.2 C2.4,4.8 -3.2,4.6 -5.8,1.8 Z" fill="url(#g-peony-blush)" stroke="#bd6886" stroke-width=".42" stroke-opacity=".44"/>
-
-      <!-- 皱褶边缘亮白水彩高光 -->
-      <path d="M-6.4,-10.6 C-4.4,-12.2 -2,-11.8 -.6,-10.2 M2.4,-11.4 C4.6,-12.4 7,-11.4 8.2,-9.4 M-4.2,-4.4 C-1.8,-5.4 .8,-4.8 2.8,-4.2" stroke="rgba(255,255,255,.78)" stroke-width=".8" fill="none" stroke-linecap="round"/>
-
-      <!-- 藏在褶皱花心里的碎金花蕊 -->
-      <g fill="#f5d57a">
-        <circle cx="0" cy="-7.2" r="1.1"/><circle cx="-2.2" cy="-8.2" r=".8"/><circle cx="2.2" cy="-8.2" r=".8"/>
-        <circle cx="-1.6" cy="-6.2" r=".75"/><circle cx="1.6" cy="-6.2" r=".75"/><circle cx="0" cy="-9.2" r=".75"/>
-      </g>
+    <g transform=\"translate(408,500) rotate(14)\">
+      <use href=\"#pn-petal\" transform=\"scale(0.34) rotate(-20)\" fill=\"url(#pn-grad)\"/>
+      <use href=\"#pn-petal\" transform=\"scale(0.37)\" fill=\"url(#pn-pale)\"/>
+    </g>
+    <g transform=\"translate(270,268)\">
+      <use href=\"#pn-petal\" transform=\"rotate(0) scale(1.02)\" fill=\"url(#pn-deep)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(60) scale(1.02)\" fill=\"url(#pn-deep)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(120) scale(1.02)\" fill=\"url(#pn-deep)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(180) scale(1.02)\" fill=\"url(#pn-deep)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(240) scale(1.02)\" fill=\"url(#pn-deep)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(300) scale(1.02)\" fill=\"url(#pn-deep)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(36) scale(0.8)\" fill=\"url(#pn-grad)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(108) scale(0.8)\" fill=\"url(#pn-grad)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(180) scale(0.8)\" fill=\"url(#pn-grad)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(252) scale(0.8)\" fill=\"url(#pn-grad)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(324) scale(0.8)\" fill=\"url(#pn-grad)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(0) scale(0.56)\" fill=\"url(#pn-pale)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(72) scale(0.56)\" fill=\"url(#pn-pale)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(144) scale(0.56)\" fill=\"url(#pn-pale)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(216) scale(0.56)\" fill=\"url(#pn-pale)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <use href=\"#pn-petal\" transform=\"rotate(288) scale(0.56)\" fill=\"url(#pn-pale)\" stroke=\"#cf6478\" stroke-width=\"7\" stroke-opacity=\"0.16\" fill-opacity=\"0.92\" style=\"paint-order:stroke\"/>
+      <circle cx=\"0\" cy=\"0\" r=\"30\" fill=\"#f9cdd2\" opacity=\"0.85\"/>
+      <g fill=\"#e8b84e\"><circle cx=\"17\" cy=\"0\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"0\" cy=\"17\" r=\"4.5\"/><circle cx=\"-12\" cy=\"12\" r=\"4.5\"/><circle cx=\"-17\" cy=\"0\" r=\"4.5\"/><circle cx=\"-12\" cy=\"-12\" r=\"4.5\"/><circle cx=\"0\" cy=\"-17\" r=\"4.5\"/><circle cx=\"12\" cy=\"-12\" r=\"4.5\"/></g>
+      <circle cx=\"0\" cy=\"0\" r=\"5\" fill=\"#d99a35\"/>
+    </g>
+    <path d=\"M205,362 C212,420 238,458 270,462 C302,458 328,420 335,362 C318,386 300,396 270,396 C240,396 222,386 205,362 Z\" fill=\"url(#pn-leaf)\"/>
+    <path d=\"M234,442 C212,424 199,398 196,366 C219,383 235,408 242,436 Z\" fill=\"url(#pn-leaf)\"/>
+    <path d=\"M306,442 C328,424 341,398 344,366 C321,383 305,408 298,436 Z\" fill=\"url(#pn-leaf)\"/>
+    <path d=\"M270,458 C270,440 270,424 270,408\" stroke=\"#5d7f57\" stroke-width=\"4\" fill=\"none\"/>
+    <circle cx=\"168\" cy=\"616\" r=\"4.2\" fill=\"rgba(255,255,255,.5)\"/>
+    <circle cx=\"378\" cy=\"604\" r=\"3.6\" fill=\"rgba(255,255,255,.5)\"/>
     </g>
   </svg>`,
 
@@ -26288,8 +26305,9 @@ function headTulip(){
 }
 // L4 薰衣草：小紫穗（深紫底、浅紫尖）
 function headLavender(){
-  return '<path d="M0,0 C-2,-2 -2.5,-8 0,-12 C2.5,-8 2,-2 0,0 Z" fill="#8a6fc0"/>'
-    + '<circle cx="-1" cy="-4" r="1" fill="#b9a3d9"/><circle cx="1" cy="-8" r=".9" fill="#c3b0e6"/><circle cx="0" cy="-11" r=".9" fill="#6b4a9e"/>';
+  return '<path d="M0,0 C-2.5,-3 -3.5,-9 -2,-14 C-0.8,-17 0.8,-17 2,-14 C3.5,-9 2.5,-3 0,0 Z" fill="#6d55ad"/>'
+    + '<path d="M-2.5,-10 C-4.5,-13 -5,-18 -3,-22 C-1.5,-24 1.5,-24 3,-22 C5,-18 4.5,-13 2.5,-10 Z" fill="#967fd0"/>'
+    + '<path d="M0,-18 C-2,-21 -2.5,-26 0,-30 C2.5,-26 2,-21 0,-18 Z" fill="#c3b2e8"/>';
 }
 // L4 绣球：球状小花团（深浅两色 + 高光）
 function headHydrangea(c1, c2){
