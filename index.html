@@ -23222,39 +23222,47 @@ const POMO_SPECIES_SVG = {
   // 8. 红蓼 (Lv.3 - 繁盛多枝水彩垂穗红蓼丛)
   "knotweed":`<svg viewBox=\"0 0 64 80\" width=\"104\" height=\"130\" style=\"display:block;margin:0 auto 4px;\">
     <defs>
-      <linearGradient id=\"kw-wash\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d96a8d\" stop-opacity=\"0.88\"/><stop offset=\"0.45\" stop-color=\"#e995ae\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"#f3c3d2\" stop-opacity=\"0.7\"/></linearGradient>
-      <g id=\"kw-spike\">
-        <path d=\"M0,-8 C-8,-6 -14,2 -15,14 C-19,22 -18,32 -14,40 C-18,50 -16,62 -11,70 C-14,82 -8,96 0,106 C8,96 14,82 11,70 C16,62 18,50 14,40 C18,32 19,22 15,14 C14,2 8,-6 0,-8 Z\" fill=\"url(#kw-wash)\" stroke=\"#d97b9b\" stroke-width=\"5\" stroke-opacity=\"0.16\" style=\"paint-order:stroke\"/>
-        <ellipse cx=\"-7\" cy=\"10\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-12 -7 10)\"/>
-      <ellipse cx=\"6\" cy=\"16\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(8 6 16)\"/>
-      <ellipse cx=\"-4\" cy=\"26\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-20 -4 26)\"/>
-      <ellipse cx=\"8\" cy=\"34\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(15 8 34)\"/>
-      <ellipse cx=\"-9\" cy=\"40\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-28 -9 40)\"/>
-      <ellipse cx=\"2\" cy=\"46\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(5 2 46)\"/>
-      <ellipse cx=\"-6\" cy=\"58\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-18 -6 58)\"/>
-      <ellipse cx=\"7\" cy=\"62\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(20 7 62)\"/>
-      <ellipse cx=\"-3\" cy=\"72\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-8 -3 72)\"/>
-      <ellipse cx=\"5\" cy=\"80\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(12 5 80)\"/>
-      <ellipse cx=\"-2\" cy=\"90\" rx=\"3.6\" ry=\"2.4\" fill=\"#c95f84\" opacity=\"0.28\" transform=\"rotate(-4 -2 90)\"/>
+      <linearGradient id=\"pv-knot-spikeWash\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">
+        <stop offset=\"0\" stop-color=\"#cf5f87\" stop-opacity=\".92\"/>
+        <stop offset=\".45\" stop-color=\"#e58aa8\" stop-opacity=\".86\"/>
+        <stop offset=\"1\" stop-color=\"#f0b4c6\" stop-opacity=\".78\"/>
+      </linearGradient>
+      <g id=\"pv-knot-spike\">
+        <path d=\"M0,-8 C-8,-6 -14,2 -15,14 C-19,22 -18,32 -14,40 C-18,50 -16,62 -11,70 C-12,84 -6,97 1,107 C7,95 12,83 10,70 C16,62 18,50 14,40 C18,32 19,22 15,14 C14,2 8,-6 0,-8 Z\"
+              fill=\"url(#pv-knot-spikeWash)\" stroke=\"#d97b9b\" stroke-width=\"5\" stroke-opacity=\".2\"
+              stroke-linejoin=\"round\" paint-order=\"stroke\"/>
+        <g fill=\"#c2547c\" opacity=\".85\">
+          <ellipse cx=\"-7\" cy=\"10\" rx=\"4\" ry=\"2.6\" opacity=\".34\" transform=\"rotate(-24 -7 10)\"/>
+          <ellipse cx=\"6\" cy=\"16\" rx=\"4\" ry=\"2.6\" opacity=\".3\" transform=\"rotate(20 6 16)\"/>
+          <ellipse cx=\"-4\" cy=\"26\" rx=\"4.2\" ry=\"2.7\" opacity=\".32\" transform=\"rotate(-12 -4 26)\"/>
+          <ellipse cx=\"8\" cy=\"34\" rx=\"3.8\" ry=\"2.5\" opacity=\".28\" transform=\"rotate(28 8 34)\"/>
+          <ellipse cx=\"-9\" cy=\"40\" rx=\"3.8\" ry=\"2.5\" opacity=\".3\" transform=\"rotate(-30 -9 40)\"/>
+          <ellipse cx=\"2\" cy=\"46\" rx=\"4\" ry=\"2.6\" opacity=\".3\" transform=\"rotate(8 2 46)\"/>
+          <ellipse cx=\"-6\" cy=\"58\" rx=\"3.6\" ry=\"2.4\" opacity=\".26\" transform=\"rotate(-18 -6 58)\"/>
+          <ellipse cx=\"7\" cy=\"62\" rx=\"3.6\" ry=\"2.4\" opacity=\".25\" transform=\"rotate(24 7 62)\"/>
+          <ellipse cx=\"-3\" cy=\"72\" rx=\"3.4\" ry=\"2.3\" opacity=\".24\" transform=\"rotate(-8 -3 72)\"/>
+          <ellipse cx=\"5\" cy=\"80\" rx=\"3.2\" ry=\"2.2\" opacity=\".22\" transform=\"rotate(16 5 80)\"/>
+          <ellipse cx=\"-2\" cy=\"90\" rx=\"3\" ry=\"2\" opacity=\".2\" transform=\"rotate(-14 -2 90)\"/>
+        </g>
       </g>
     </defs>
     <g transform=\"translate(4.5,0) scale(0.25)\">
-    <ellipse cx=\"110\" cy=\"304\" rx=\"56\" ry=\"9\" fill=\"#7fa171\" opacity=\"0.22\"/>
-    <g stroke=\"#7d9b74\" stroke-width=\"3.6\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.85\">
-      <path d=\"M104,304 C80,258 62,196 54,128\"/>
-      <path d=\"M108,304 C98,226 92,140 92,72\"/>
-      <path d=\"M112,304 C120,240 128,168 132,108\"/>
-      <path d=\"M116,304 C140,238 162,156 172,84\"/>
+    <ellipse cx=\"110\" cy=\"304\" rx=\"56\" ry=\"9\" fill=\"#7fa171\" opacity=\".22\"/>
+    <path d=\"M110,306 C78,284 56,242 50,198 C50,188 60,186 65,196 C84,234 100,270 114,304 Z\" fill=\"#a3c295\" fill-opacity=\".86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\".14\" stroke-linejoin=\"round\" paint-order=\"stroke\"/>
+    <path d=\"M112,306 C138,268 162,234 186,212 C194,204 202,212 196,224 C176,260 146,292 120,307 Z\" fill=\"#bcd3ac\" fill-opacity=\".8\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\".12\" stroke-linejoin=\"round\" paint-order=\"stroke\"/>
+    <path d=\"M110,306 C102,266 100,226 106,190 C108,180 118,180 120,190 C124,230 120,270 117,305 Z\" fill=\"#a3c295\" fill-opacity=\".86\" opacity=\".85\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\".14\" stroke-linejoin=\"round\" paint-order=\"stroke\"/>
+    <g fill=\"none\" stroke=\"#7d9b74\" stroke-linecap=\"round\" opacity=\".85\">
+      <path stroke-width=\"3.8\" d=\"M104,304 C80,258 62,196 54,128 C52,114 54,106 58,112\"/>
+      <path stroke-width=\"4.2\" d=\"M108,304 C98,226 92,140 92,72 C92,56 97,48 104,56\"/>
+      <path stroke-width=\"3.8\" d=\"M112,304 C120,240 128,168 132,108 C134,94 140,86 146,94\"/>
+      <path stroke-width=\"4.2\" d=\"M116,304 C138,238 156,156 162,84 C165,68 169,60 174,66\"/>
     </g>
-    <path d=\"M110,306 C78,284 56,242 50,198 C50,188 60,186 65,196 C84,234 100,270 114,304 Z\" fill=\"#a3c295\" opacity=\"0.86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
-    <path d=\"M112,306 C138,268 162,234 186,212 C194,204 202,212 196,224 C176,260 146,292 120,307 Z\" fill=\"#a3c295\" opacity=\"0.86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
-    <path d=\"M110,306 C102,266 100,226 106,190 C108,180 118,180 120,190 C124,230 120,270 117,305 Z\" fill=\"#bcd3ac\" opacity=\"0.8\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
-    <path d=\"M110,307 C86,301 68,287 60,266 C75,266 97,281 112,301 Z\" fill=\"#a3c295\" opacity=\"0.86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
-    <path d=\"M112,307 C136,301 154,287 162,266 C147,266 125,281 110,301 Z\" fill=\"#bcd3ac\" opacity=\"0.8\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\"0.13\"/>
-    <use href=\"#kw-spike\" transform=\"translate(58,112) rotate(18) scale(0.74,0.8)\"/>
-    <use href=\"#kw-spike\" transform=\"translate(104,56) rotate(7) scale(0.99,1.08)\"/>
-    <use href=\"#kw-spike\" transform=\"translate(146,94) rotate(-10) scale(0.78,0.85)\"/>
-    <use href=\"#kw-spike\" transform=\"translate(188,66) rotate(-20) scale(0.88,0.96)\"/>
+    <path d=\"M110,307 C86,301 68,287 60,266 C75,266 97,281 112,301 Z\" fill=\"#a3c295\" fill-opacity=\".86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\".14\" stroke-linejoin=\"round\" paint-order=\"stroke\"/>
+    <path d=\"M112,307 C136,301 154,287 162,266 C147,266 125,281 110,301 Z\" fill=\"#a3c295\" fill-opacity=\".86\" stroke=\"#7fa171\" stroke-width=\"6\" stroke-opacity=\".14\" stroke-linejoin=\"round\" paint-order=\"stroke\"/>
+    <use href=\"#pv-knot-spike\" transform=\"translate(58,112) rotate(18) scale(.79,.8)\"/>
+    <use href=\"#pv-knot-spike\" transform=\"translate(104,56) rotate(7) scale(1.05,1.08)\"/>
+    <use href=\"#pv-knot-spike\" transform=\"translate(146,94) rotate(-10) scale(.83,.85)\"/>
+    <use href=\"#pv-knot-spike\" transform=\"translate(174,66) rotate(-17) scale(.94,.96)\"/>
     </g>
   </svg>`,
 
